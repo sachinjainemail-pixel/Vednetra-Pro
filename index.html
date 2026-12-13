@@ -473,7 +473,7 @@
       </div>
       <div class="space-y-1">
         <h1 id="splash-title" class="font-serif-title text-4xl sm:text-5xl font-bold tracking-tight" style="color: #27375E;">VedNetra Pro</h1>
-        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.0</p>
+        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.1</p>
       </div>
       <button
         id="btn-enter-app"
@@ -1024,6 +1024,22 @@
           </div>
         </div>
       </div>
+
+      <!-- KP Vimshottari Dasha (Strictly KP-Old Ayanamsa & Placidus) -->
+      <div class="vn-dasha-shell">
+        <div class="vn-dasha-titlebar">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="kp-dasha-title">KP Vimshottari Dasha (KP-Old Ayanamsa)</h3>
+            <span id="kp-dasha-pill" class="vn-dasha-pill">10 MD PERIODS</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-kp-dasha-expand" type="button" class="vn-btn-primary px-2.5 py-1 rounded text-xs font-medium">Expand Active</button>
+            <button id="btn-kp-dasha-collapse" type="button" class="vn-btn px-2 py-1 rounded text-xs">Collapse All</button>
+          </div>
+        </div>
+        <div id="kp-dasha-meta" class="px-4 py-2 border-b" style="background: var(--bg-elevated); border-color: var(--border-soft);"></div>
+        <div id="kp-vim-tree" class="vn-dasha-tree"></div>
+      </div>
     </section>
 
     <!-- ==================== TAB 4: MULTI-DASHA EXPLORER ==================== -->
@@ -1031,6 +1047,7 @@
       <div class="vn-card px-3 py-2 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" data-dsys="vimshottari" class="dsys-btn vn-btn-primary px-3 py-1 rounded-md text-xs font-medium">Vimshottari (120y)</button>
+          <button type="button" data-dsys="kp_vimshottari" class="dsys-btn vn-btn px-3 py-1 rounded-md text-xs font-medium">KP Vimshottari (KP-Old)</button>
           <button type="button" data-dsys="yogini" class="dsys-btn vn-btn px-3 py-1 rounded-md text-xs font-medium">Yogini (36y)</button>
           <button type="button" data-dsys="ashtottari" class="dsys-btn vn-btn px-3 py-1 rounded-md text-xs font-medium">Ashtottari (108y)</button>
           <button type="button" data-dsys="chara" class="dsys-btn vn-btn px-3 py-1 rounded-md text-xs font-medium">Jaimini Chara</button>
@@ -2593,6 +2610,10 @@
         const all = Array.from(new Set([...A, ...B, ...C, ...D])).sort((x, y) => x - y);
         kpData.significators[p.name] = { A, B, C, D, all };
       });
+      // Strictly KP Ayanamsa Vimshottari Dasha (computed from KP Moon longitude, NOT Lahiri)
+      const kpMoonLon = kpPlByName.Moon ? kpPlByName.Moon.lon : moonL;
+      kpData.moonLon = kpMoonLon;
+      kpData.vimshottari = computeVimshottari(kpMoonLon, utcDate);
 
       const chart = {
         native, utcDate, jd, ayanKey, ayanamsa, _vcRaw: vcRaw,
@@ -2691,13 +2712,21 @@
           const [cx, cy] = signCoords[s];
           const x = pad + cx * cw, y = pad + cy * ch;
           const h = houseFrom(s, ascSign);
+          let cuspLbl = `H${h}`;
+          if (model.cuspSigns && model.cuspSigns.length === 12) {
+            const matchedHouses = [];
+            for (let chIdx = 0; chIdx < 12; chIdx++) {
+              if (model.cuspSigns[(chIdx + rotOff) % 12] === s) matchedHouses.push("H" + (chIdx + 1));
+            }
+            cuspLbl = matchedHouses.length ? matchedHouses.join(",") : "—";
+          }
           const isHl = highlightHouse === h;
           svg += `<rect class="chart-house-poly" data-house="${h}" x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${isHl ? "var(--chart-highlight)" : "transparent"}" stroke="var(--chart-line)" stroke-width="1.2"/>`;
           if (s === ascSign) {
             svg += `<line x1="${x}" y1="${y+18}" x2="${x+18}" y2="${y}" stroke="var(--accent-crimson)" stroke-width="1.8" pointer-events="none"/>`;
             svg += `<text x="${x+cw-6}" y="${y+14}" text-anchor="end" font-size="10" font-weight="700" fill="var(--accent-crimson)" pointer-events="none">Asc</text>`;
           }
-          svg += `<text x="${x+5}" y="${y+15}" font-size="12.5" font-weight="700" fill="var(--accent-crimson)" pointer-events="none">${locSignShort(s)} <tspan font-size="10" font-weight="500" fill="var(--chart-house-num)">H${h}</tspan></text>`;
+          svg += `<text x="${x+5}" y="${y+15}" font-size="12.5" font-weight="700" fill="var(--accent-crimson)" pointer-events="none">${locSignShort(s)} <tspan font-size="9.5" font-weight="500" fill="var(--chart-house-num)">${cuspLbl}</tspan></text>`;
           const list = bySign[s];
           const lineH = list.length > 4 ? 14 : 16.5;
           list.forEach((it, idx) => {
@@ -2801,7 +2830,9 @@
       svg += `<text x="200" y="203" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--accent-crimson)" pointer-events="none">${rotOff > 0 ? `${baseLabel.split(" ")[0]}·H${rotOff + 1}` : baseLabel.split(" ")[0]}</text>`;
 
       for (let h = 1; h <= 12; h++) {
-        const sNum = ((ascSign + h - 1) % 12) + 1;
+        const sNum = (model.cuspSigns && model.cuspSigns.length === 12)
+          ? (model.cuspSigns[(h - 1 + rotOff) % 12] + 1)
+          : (((ascSign + h - 1) % 12) + 1);
         const [sx, sy] = signPos[h];
         svg += `<text x="${sx}" y="${sy}" text-anchor="middle" font-size="15.5" font-weight="700" fill="var(--accent-crimson)" opacity="0.88" pointer-events="none">${sNum}</text>`;
         const list = byHouse[h];
@@ -3726,13 +3757,52 @@
           </div>
         </div>`;
 
-      // KP Bhava Chalit SVG
+      // KP Bhava Chalit SVG (strictly Placidus cusps + KP Ayanamsa)
       const kpModel = {
         title: "KP Bhava",
         ascSign: kp.cusps[0].sign,
+        cuspSigns: kp.cusps.map(cu => cu.sign),
         items: kp.planets.map(p => ({ name: p.name, sign: p.sign, deg: p.deg, retro: p.retrograde, forceHouse: p.house }))
       };
       document.getElementById("kp-bhava-svg").innerHTML = renderChartSVG(kpModel, state.chartStyle, { showDeg: true, chartKey: "kp-bhava" });
+
+      // KP Vimshottari Dasha (strictly KP-Old Ayanamsa Moon longitude)
+      const kpVim = kp.vimshottari;
+      if (kpVim) {
+        const hi = isHi();
+        const enqDt = new Date(state.enquiryDate + "T12:00:00Z");
+        const kMds = kpVim.timeline;
+        const kMd = kMds.find(x => enqDt >= x.start && enqDt < x.end) || kMds[0];
+        const kAd = expandVimSub(kMd, "AD").find(x => enqDt >= x.start && enqDt < x.end) || expandVimSub(kMd, "AD")[0];
+        const kPd = expandVimSub(kAd, "PD").find(x => enqDt >= x.start && enqDt < x.end) || expandVimSub(kAd, "PD")[0];
+        const kSd = expandVimSub(kPd, "SD").find(x => enqDt >= x.start && enqDt < x.end) || expandVimSub(kPd, "SD")[0];
+        const kPr = expandVimSub(kSd, "PR").find(x => enqDt >= x.start && enqDt < x.end) || expandVimSub(kSd, "PR")[0];
+        const kpTitleEl = document.getElementById("kp-dasha-title");
+        const kpPillEl = document.getElementById("kp-dasha-pill");
+        const kpMetaEl = document.getElementById("kp-dasha-meta");
+        if (kpTitleEl) kpTitleEl.textContent = hi ? "केपी विंशोत्तरी दशा (KP-Old अयनांश)" : "KP Vimshottari Dasha (KP-Old Ayanamsa)";
+        if (kpPillEl) kpPillEl.textContent = `${kMds.length} ${hi ? "महादशा" : "MD PERIODS"}`;
+        if (kpMetaEl) {
+          kpMetaEl.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold">
+                  <span class="pl-${kMd.lord}">${locPlanet(kMd.lord)} MD</span> →
+                  <span class="pl-${kAd.lord}">${locPlanet(kAd.lord)} AD</span> →
+                  <span class="pl-${kPd.lord}">${locPlanet(kPd.lord)} PD</span> →
+                  <span class="pl-${kSd.lord}">${locPlanet(kSd.lord)} SD</span> →
+                  <span class="pl-${kPr.lord}">${locPlanet(kPr.lord)} PR</span>
+                </span>
+              </div>
+              <div class="font-mono-num text-[11px]" style="color: var(--ink-secondary);">
+                ${hi ? "KP अयनांश:" : "KP Ayanamsa:"} <b>${fmtDMS(kp.ayanamsa)}</b> ·
+                ${hi ? "KP चंद्र:" : "KP Moon:"} <b>${locSign(signIdx(kp.moonLon))} ${fmtDMS(degInSign(kp.moonLon), true)}</b> ·
+                ${hi ? "शेष:" : "Balance:"} <b class="pl-${kpVim.balanceLord}">${locPlanet(kpVim.balanceLord)}</b> (${kpVim.balanceYears.toFixed(2)} ${hi ? "वर्ष" : "yrs"})
+              </div>
+            </div>`;
+        }
+        mountVimshottariTree(document.getElementById("kp-vim-tree"), kMds, enqDt, false);
+      }
 
       // Placidus Cusps Table
       document.getElementById("kp-cusps-tbody").innerHTML = kp.cusps.map(cu => {
@@ -3948,8 +4018,10 @@
       if (expBtn) expBtn.textContent = hi ? "सक्रिय दशा खोलें" : "Expand Active";
       if (colBtn) colBtn.textContent = hi ? "सभी बंद करें" : "Collapse All";
 
-      if (state.dashaSys === "vimshottari") {
-        const mds = c.vimshottari.timeline;
+      if (state.dashaSys === "vimshottari" || state.dashaSys === "kp_vimshottari") {
+        const isKpVim = state.dashaSys === "kp_vimshottari";
+        const vimObj = (isKpVim && c.kp && c.kp.vimshottari) ? c.kp.vimshottari : c.vimshottari;
+        const mds = vimObj.timeline;
         const activeMd = mds.find(x => enqDt >= x.start && enqDt < x.end) || mds[0];
         const activeAd = expandVimSub(activeMd, "AD").find(x => enqDt >= x.start && enqDt < x.end) || expandVimSub(activeMd, "AD")[0];
         const activePd = expandVimSub(activeAd, "PD").find(x => enqDt >= x.start && enqDt < x.end) || expandVimSub(activeAd, "PD")[0];
@@ -3969,7 +4041,7 @@
               </div>
             </div>
             <div class="font-mono-num text-[11px]" style="color:var(--ink-secondary);">
-              ${hi ? "जन्म शेष:" : "Birth Balance:"} <b class="pl-${c.vimshottari.balanceLord}">${locPlanet(c.vimshottari.balanceLord)}</b> (${c.vimshottari.balanceYears.toFixed(2)} ${hi ? "वर्ष" : "yrs"}) · ${hi ? "नक्षत्र:" : "Nakshatra:"} <b>${locNak(c.vimshottari.birthNakshatra)}</b>
+              ${isKpVim ? `<b>KP-Old (${fmtDMS(c.kp.ayanamsa)})</b> · ` : `<b>${state.ayanKey.toUpperCase()} (${fmtDMS(c.ayanamsa)})</b> · `}${hi ? "जन्म शेष:" : "Birth Balance:"} <b class="pl-${vimObj.balanceLord}">${locPlanet(vimObj.balanceLord)}</b> (${vimObj.balanceYears.toFixed(2)} ${hi ? "वर्ष" : "yrs"}) · ${hi ? "नक्षत्र:" : "Nakshatra:"} <b>${locNak(vimObj.birthNakshatra)}</b>
             </div>
           </div>`;
 
@@ -3977,7 +4049,7 @@
         container.innerHTML = `
           <div class="vn-dasha-shell">
             <div class="vn-dasha-titlebar">
-              <h3>${hi ? "विंशोत्तरी" : "Vimshottari"}</h3>
+              <h3>${isKpVim ? (hi ? "केपी विंशोत्तरी (KP-Old)" : "KP Vimshottari (KP-Old)") : (hi ? "विंशोत्तरी" : "Vimshottari")}</h3>
               <span class="vn-dasha-pill">${mds.length} ${hi ? "महादशा" : "MD PERIODS"}</span>
             </div>
             <div id="vn-vim-tree" class="vn-dasha-tree"></div>
@@ -4924,7 +4996,7 @@
       const ss = document.getElementById("splash-subtitle");
       const eb = document.getElementById("btn-enter-app");
       if (st) st.textContent = hi ? "वेदनेत्र प्रो" : "VedNetra Pro";
-      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.0" : "Brihat Parashara & KP Jyotish Studio · v3.0";
+      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.1" : "Brihat Parashara & KP Jyotish Studio · v3.1";
       if (eb) eb.textContent = hi ? "प्रवेश करें" : "Enter";
 
       // Tab labels
@@ -5389,6 +5461,22 @@
 
       // KP controls
       document.getElementById("kp-domain-select").addEventListener("change", e => { state.kpDomain = e.target.value; renderKpStudio(); });
+      document.getElementById("btn-kp-dasha-expand").addEventListener("click", () => {
+        const root = document.getElementById("kp-vim-tree");
+        if (!root) return;
+        let cur = root.querySelector("details.vn-dasha-group.is-active");
+        let lastOpened = null;
+        for (let depth = 0; depth < 5 && cur; depth++) {
+          cur.open = true;
+          cur.dispatchEvent(new Event("toggle"));
+          lastOpened = cur;
+          cur = cur.querySelector(":scope > [data-lazy] > details.vn-dasha-group.is-active");
+        }
+        if (lastOpened) lastOpened.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      document.getElementById("btn-kp-dasha-collapse").addEventListener("click", () => {
+        document.querySelectorAll("#kp-vim-tree details.vn-dasha-group[open]").forEach(d => { d.open = false; });
+      });
       document.getElementById("btn-run-horary").addEventListener("click", renderKpHorary);
       document.getElementById("btn-random-horary").addEventListener("click", () => {
         document.getElementById("kp-horary-num").value = String(Math.floor(Math.random() * 249) + 1);
