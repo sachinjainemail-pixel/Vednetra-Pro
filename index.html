@@ -177,6 +177,38 @@
       visibility: hidden;
       pointer-events: none;
     }
+    #vn-launcher {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 20%, #FFFBF0 0%, #EFE6D4 60%, #E2D4BA 100%);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+      overflow-y: auto;
+    }
+    [data-theme="night"] #vn-launcher {
+      background: radial-gradient(circle at 50% 20%, #1E293E 0%, #0D121B 75%);
+    }
+    #vn-launcher.vn-launcher-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .vn-launcher-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(28, 35, 49, 0.10);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .vn-launcher-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-gold);
+      box-shadow: 0 14px 34px rgba(28, 35, 49, 0.15);
+    }
     .vn-splash-frame {
       border: 2px solid #C8A24A;
       box-shadow: 0 20px 50px rgba(28, 35, 49, 0.22), 0 0 0 6px rgba(200, 162, 74, 0.16);
@@ -221,6 +253,59 @@
       <div class="inline-flex rounded-lg p-0.5 border" style="background: rgba(255,253,248,0.85); border-color: #C8A24A;">
         <button type="button" data-lang-pick="en" class="lang-pick-btn px-3 py-1 text-xs font-semibold rounded-md">English</button>
         <button type="button" data-lang-pick="hi" class="lang-pick-btn px-3 py-1 text-xs font-semibold rounded-md">हिन्दी</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART LAUNCHER PAGE (CREATE NEW OR SELECT EXISTING) -->
+  <div id="vn-launcher" class="vn-launcher-hidden" role="dialog" aria-modal="true" aria-label="Select or Create Horoscope">
+    <div class="w-full max-w-2xl mx-auto space-y-5">
+      <div class="text-center space-y-1">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider" style="background: var(--accent-gold-bg); color: var(--accent-gold); border: 1px solid var(--border-soft);">
+          <span id="ln-badge">VedNetra Pro Studio</span>
+        </div>
+        <h2 id="ln-heading" class="font-serif-title text-3xl sm:text-4xl font-bold" style="color: var(--ink-primary);">Begin Your Chart Session</h2>
+        <p id="ln-sub" class="text-xs sm:text-sm" style="color: var(--ink-secondary);">Create a new birth chart or open one from your saved library to enter the studio.</p>
+      </div>
+
+      <!-- STEP A: TWO-OPTION CHOICE CARDS -->
+      <div id="vn-launcher-choice" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button id="btn-ln-new" type="button" class="vn-launcher-card p-6 text-left flex flex-col items-start gap-3 cursor-pointer">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #27375E, #8C2634); color: #FFF8EB;">
+            <i data-lucide="user-plus" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1">
+            <div id="ln-new-title" class="text-lg font-bold" style="color: var(--ink-primary);">Create New Chart</div>
+            <div id="ln-new-desc" class="text-xs leading-relaxed" style="color: var(--ink-secondary);">Enter birth date, exact HH:MM:SS time, and pick from 238 Indian &amp; global cities with DMS coordinates.</div>
+          </div>
+          <span id="ln-new-cta" class="mt-auto text-xs font-semibold inline-flex items-center gap-1" style="color: var(--accent-crimson);">Enter Birth Details →</span>
+        </button>
+
+        <button id="btn-ln-existing" type="button" class="vn-launcher-card p-6 text-left flex flex-col items-start gap-3 cursor-pointer">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: var(--accent-gold-bg); color: var(--accent-gold); border: 1px solid var(--border-strong);">
+            <i data-lucide="folder-open" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span id="ln-ex-title" class="text-lg font-bold" style="color: var(--ink-primary);">Select Existing Chart</span>
+              <span id="ln-saved-count" class="text-[11px] font-mono-num font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-gold-bg); color: var(--accent-gold);">3</span>
+            </div>
+            <div id="ln-ex-desc" class="text-xs leading-relaxed" style="color: var(--ink-secondary);">Open any previously saved birth chart from your library and jump straight into Persona &amp; Worksheet.</div>
+          </div>
+          <span id="ln-ex-cta" class="mt-auto text-xs font-semibold inline-flex items-center gap-1" style="color: var(--accent-primary);">Browse Saved Charts →</span>
+        </button>
+      </div>
+
+      <!-- STEP B: SAVED CHARTS PICKER VIEW -->
+      <div id="vn-launcher-saved" class="hidden vn-card overflow-hidden">
+        <div class="vn-panel-header px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-ln-back" type="button" class="vn-btn px-2.5 py-1 rounded text-xs font-medium inline-flex items-center gap-1">← <span id="ln-back-lbl">Back</span></button>
+            <span id="ln-saved-heading" class="text-sm font-semibold">Select a Saved Chart</span>
+          </div>
+          <input id="ln-saved-search" type="text" class="vn-input text-xs py-1 px-2.5" style="width: 210px;" placeholder="Filter by name or city..." />
+        </div>
+        <div id="ln-saved-list" class="p-3 space-y-2 max-h-[55vh] overflow-y-auto"></div>
       </div>
     </div>
   </div>
@@ -1135,7 +1220,7 @@
   </main>
 
   <!-- ==================== MODAL: NEW / EDIT NATIVE CHART ==================== -->
-  <div id="native-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3" style="background: rgba(13, 18, 27, 0.62); backdrop-filter: blur(2px);">
+  <div id="native-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-3" style="background: rgba(13, 18, 27, 0.62); backdrop-filter: blur(2px);">
     <div class="vn-card w-full max-w-lg overflow-hidden">
       <div class="vn-panel-header px-4 py-2.5 flex items-center justify-between">
         <span class="text-sm font-semibold">Birth Data &amp; Chart Parameters</span>
@@ -2429,6 +2514,7 @@
       theme: "ivory",
       lang: (function(){ try { return localStorage.getItem("vednetra_pro_lang") || "en"; } catch(_) { return "en"; } }()),
       activeTab: "persona",
+      inLauncher: true,
       wsChart1Varga: 1,
       wsChart2Varga: 9,
       showDegrees: true,
@@ -2500,7 +2586,86 @@
       if (state.activeTab === "matchpanchang") renderMatchPanchangTab();
       if (state.activeTab === "remedies") renderRemediesTab();
       if (state.activeTab === "reports") renderReport();
+      // Launcher localization
+      const lh = document.getElementById("ln-heading");
+      const ls = document.getElementById("ln-sub");
+      const lnt = document.getElementById("ln-new-title");
+      const lnd = document.getElementById("ln-new-desc");
+      const lnc = document.getElementById("ln-new-cta");
+      const leti = document.getElementById("ln-ex-title");
+      const led = document.getElementById("ln-ex-desc");
+      const lec = document.getElementById("ln-ex-cta");
+      const lsh = document.getElementById("ln-saved-heading");
+      const lblk = document.getElementById("ln-back-lbl");
+      if (lh) lh.textContent = hi ? "कुंडली सत्र प्रारंभ करें" : "Begin Your Chart Session";
+      if (ls) ls.textContent = hi ? "नई जन्म कुंडली बनाएं या अपनी सहेजी गई कुंडलियों में से चुनें।" : "Create a new birth chart or open one from your saved library to enter the studio.";
+      if (lnt) lnt.textContent = hi ? "नई कुंडली बनाएं" : "Create New Chart";
+      if (lnd) lnd.textContent = hi ? "जन्म तिथि, सटीक समय (घं:मि:से) और 238 भारतीय व विश्व शहरों में से चुनें।" : "Enter birth date, exact HH:MM:SS time, and pick from 238 Indian & global cities with DMS coordinates.";
+      if (lnc) lnc.textContent = hi ? "जन्म विवरण भरें →" : "Enter Birth Details →";
+      if (leti) leti.textContent = hi ? "सहेजी गई कुंडली चुनें" : "Select Existing Chart";
+      if (led) led.textContent = hi ? "अपनी लाइब्रेरी से पहले से सहेजी गई किसी भी कुंडली को खोलें।" : "Open any previously saved birth chart from your library and jump straight into Persona & Worksheet.";
+      if (lec) lec.textContent = hi ? "सहेजी गई कुंडलियां देखें →" : "Browse Saved Charts →";
+      if (lsh) lsh.textContent = hi ? "सहेजी गई कुंडली चुनें" : "Select a Saved Chart";
+      if (lblk) lblk.textContent = hi ? "वापस" : "Back";
       translateDomLanguage();
+    }
+
+    function renderLauncherSavedList() {
+      const listEl = document.getElementById("ln-saved-list");
+      const countEl = document.getElementById("ln-saved-count");
+      if (countEl) countEl.textContent = String(state.savedCharts.length);
+      if (!listEl) return;
+      const q = ((document.getElementById("ln-saved-search") || {}).value || "").trim().toLowerCase();
+      const filtered = state.savedCharts.map((ch, idx) => ({ ch, idx })).filter(({ ch }) => {
+        if (!q) return true;
+        return (ch.name || "").toLowerCase().includes(q) || (ch.place || "").toLowerCase().includes(q) || (ch.date || "").includes(q);
+      });
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="text-xs p-3 text-center" style="color:var(--ink-muted);">${isHi() ? "कोई मेल खाती कुंडली नहीं मिली।" : "No matching saved charts found."}</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(({ ch, idx }) => `
+        <div class="p-3 rounded-lg border flex items-center justify-between gap-2" style="background:var(--bg-elevated);border-color:var(--border-soft);">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold truncate">${ch.name}</div>
+            <div class="text-[11px] font-mono-num truncate" style="color:var(--ink-muted);">${ch.date} · ${ch.time} · ${ch.place || ""} (${fmtCoordDMS(ch.lat, true)}, ${fmtCoordDMS(ch.lon, false)})</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-ln-open="${idx}" class="vn-btn-primary px-3 py-1.5 rounded-md text-xs font-medium">${isHi() ? "खोलें" : "Open"}</button>
+          </div>
+        </div>`).join("");
+      listEl.querySelectorAll("[data-ln-open]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.native = Object.assign({}, state.savedCharts[Number(btn.dataset.lnOpen)]);
+          hideLauncher();
+          recomputeAndRenderAll();
+          showToast(isHi() ? `कुंडली खोली गई: ${state.native.name}` : `Opened chart: ${state.native.name}`);
+        });
+      });
+    }
+
+    function showLauncher(view) {
+      state.inLauncher = true;
+      const ln = document.getElementById("vn-launcher");
+      const ch = document.getElementById("vn-launcher-choice");
+      const sv = document.getElementById("vn-launcher-saved");
+      if (ln) ln.classList.remove("vn-launcher-hidden");
+      if (view === "saved") {
+        if (ch) ch.classList.add("hidden");
+        if (sv) sv.classList.remove("hidden");
+        renderLauncherSavedList();
+      } else {
+        if (sv) sv.classList.add("hidden");
+        if (ch) ch.classList.remove("hidden");
+        const countEl = document.getElementById("ln-saved-count");
+        if (countEl) countEl.textContent = String(state.savedCharts.length);
+      }
+    }
+
+    function hideLauncher() {
+      state.inLauncher = false;
+      const ln = document.getElementById("vn-launcher");
+      if (ln) ln.classList.add("vn-launcher-hidden");
     }
 
     function syncDashaSelectionToDate(dt) {
@@ -4348,8 +4513,19 @@
       if (enterBtn && splashEl) {
         enterBtn.addEventListener("click", () => {
           splashEl.classList.add("vn-splash-hidden");
+          showLauncher("choice");
         });
       }
+      document.getElementById("btn-ln-new").addEventListener("click", () => {
+        openNativeModal(true);
+      });
+      document.getElementById("btn-ln-existing").addEventListener("click", () => {
+        showLauncher("saved");
+      });
+      document.getElementById("btn-ln-back").addEventListener("click", () => {
+        showLauncher("choice");
+      });
+      document.getElementById("ln-saved-search").addEventListener("input", renderLauncherSavedList);
 
       // Tabs
       document.querySelectorAll(".vn-tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.tab)));
@@ -4537,8 +4713,9 @@
           persistSavedCharts(state.savedCharts);
         }
         closeNativeModal();
+        hideLauncher();
         recomputeAndRenderAll();
-        showToast(`Horoscope cast for ${nextNative.name}`);
+        showToast(isHi() ? `${nextNative.name} की कुंडली तैयार है` : `Horoscope cast for ${nextNative.name}`);
       });
       // Sub-tab switchers & new module controls
       document.querySelectorAll(".tsub-btn").forEach(b => b.addEventListener("click", () => {
