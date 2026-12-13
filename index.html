@@ -473,7 +473,7 @@
       </div>
       <div class="space-y-1">
         <h1 id="splash-title" class="font-serif-title text-4xl sm:text-5xl font-bold tracking-tight" style="color: #27375E;">VedNetra Pro</h1>
-        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.1</p>
+        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.2</p>
       </div>
       <button
         id="btn-enter-app"
@@ -1039,6 +1039,22 @@
         </div>
         <div id="kp-dasha-meta" class="px-4 py-2 border-b" style="background: var(--bg-elevated); border-color: var(--border-soft);"></div>
         <div id="kp-vim-tree" class="vn-dasha-tree"></div>
+      </div>
+
+      <!-- KP Jaimini Chara Dasha (Strictly KP-Old Ayanamsa · Full MD -> AD -> PD) -->
+      <div class="vn-dasha-shell">
+        <div class="vn-dasha-titlebar">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="kp-chara-title">KP Chara Dasha (KP-Old Ayanamsa)</h3>
+            <span id="kp-chara-pill" class="vn-dasha-pill">CHARA RASI</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-kp-chara-expand" type="button" class="vn-btn-primary px-2.5 py-1 rounded text-xs font-medium">Expand Active</button>
+            <button id="btn-kp-chara-collapse" type="button" class="vn-btn px-2 py-1 rounded text-xs">Collapse All</button>
+          </div>
+        </div>
+        <div id="kp-chara-meta" class="px-4 py-2 border-b" style="background: var(--bg-elevated); border-color: var(--border-soft);"></div>
+        <div id="kp-chara-tree" class="vn-dasha-tree"></div>
       </div>
     </section>
 
@@ -2330,19 +2346,34 @@
       const ascSign = chart.ascendant.sign;
       const directSigns = [0, 1, 2, 6, 7, 8];
       const isDirect = directSigns.includes((ascSign + 8) % 12);
-      const out = [];
-      let cur = birthDate.getTime();
+      const seq = [];
       for (let i = 0; i < 12; i++) {
         const s = isDirect ? (ascSign + i) % 12 : (ascSign - i + 12) % 12;
         const lordName = SIGNS[s].lord;
-        const lordSign = chart.planetsByName[lordName].sign;
+        const lp = chart.planetsByName[lordName];
+        const lordSign = lp ? lp.sign : s;
         const signDirect = directSigns.includes(s);
         let dist = signDirect ? (lordSign - s + 12) % 12 : (s - lordSign + 12) % 12;
         if (dist === 0) dist = 12;
         const yrs = Math.max(1, Math.min(12, dist));
-        const span = yrs * 365.2425 * DAY_MS;
-        out.push({ lord: `${SIGNS[s].name} (${yrs}y)`, sign: s, yrs, start: new Date(cur), end: new Date(cur + span) });
+        seq.push({ sign: s, yrs, signLord: lordName, lordSign, lordHouse: lp ? lp.house : houseFrom(lordSign, ascSign), signDirect, isDirect });
+      }
+      const out = [];
+      let cur = birthDate.getTime();
+      const limitMs = cur + 110 * 365.25 * DAY_MS;
+      let guard = 0;
+      while (cur < limitMs && guard < 36) {
+        const item = seq[guard % 12];
+        const span = item.yrs * 365.25 * DAY_MS;
+        out.push({
+          lord: `${SIGNS[item.sign].name} (${item.yrs}y)`,
+          sign: item.sign, yrs: item.yrs,
+          signLord: item.signLord, lordSign: item.lordSign, lordHouse: item.lordHouse,
+          signDirect: item.signDirect, isDirect: item.isDirect,
+          start: new Date(cur), end: new Date(cur + span)
+        });
         cur += span;
+        guard += 1;
       }
       return out;
     }
@@ -2614,6 +2645,7 @@
       const kpMoonLon = kpPlByName.Moon ? kpPlByName.Moon.lon : moonL;
       kpData.moonLon = kpMoonLon;
       kpData.vimshottari = computeVimshottari(kpMoonLon, utcDate);
+      kpData.chara = computeCharaDasha({ ascendant: { sign: kpData.cusps[0].sign }, planetsByName: kpPlByName }, utcDate);
 
       const chart = {
         native, utcDate, jd, ayanKey, ayanamsa, _vcRaw: vcRaw,
@@ -3804,6 +3836,36 @@
         mountVimshottariTree(document.getElementById("kp-vim-tree"), kMds, enqDt, false);
       }
 
+      // KP Chara Dasha (strictly KP-Old Ayanamsa Lagna & KP planetary signs · full MD -> AD -> PD)
+      const kpChara = kp.chara;
+      if (kpChara && kpChara.length) {
+        const hi = isHi();
+        const enqDt = new Date(state.enquiryDate + "T12:00:00Z");
+        const cMd = kpChara.find(x => enqDt >= x.start && enqDt < x.end) || kpChara[0];
+        const cAd = expandCharaSub(cMd.sign, cMd.start, cMd.end, cMd.signDirect).find(x => enqDt >= x.start && enqDt < x.end) || expandCharaSub(cMd.sign, cMd.start, cMd.end, cMd.signDirect)[0];
+        const cPd = expandCharaSub(cAd.sign, cAd.start, cAd.end, cMd.signDirect).find(x => enqDt >= x.start && enqDt < x.end) || expandCharaSub(cAd.sign, cAd.start, cAd.end, cMd.signDirect)[0];
+        const chTitleEl = document.getElementById("kp-chara-title");
+        const chPillEl = document.getElementById("kp-chara-pill");
+        const chMetaEl = document.getElementById("kp-chara-meta");
+        if (chTitleEl) chTitleEl.textContent = hi ? "केपी चर दशा (KP-Old अयनांश)" : "KP Chara Dasha (KP-Old Ayanamsa)";
+        if (chPillEl) chPillEl.textContent = `${kpChara.length} ${hi ? "राशि दशा" : "RASI PERIODS"}`;
+        if (chMetaEl) {
+          chMetaEl.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="font-bold">
+                <span>${locSign(cMd.sign)} MD</span> →
+                <span>${locSign(cAd.sign)} AD</span> →
+                <span>${locSign(cPd.sign)} PD</span>
+              </div>
+              <div class="font-mono-num text-[11px]" style="color: var(--ink-secondary);">
+                ${hi ? "KP लग्न:" : "KP Lagna:"} <b>${locSign(kp.cusps[0].sign)}</b> (${cMd.isDirect ? (hi ? "सीधा क्रम" : "Direct") : (hi ? "विपरीत क्रम" : "Reverse")}) ·
+                ${hi ? "KP अयनांश:" : "KP Ayanamsa:"} <b>${fmtDMS(kp.ayanamsa)}</b>
+              </div>
+            </div>`;
+        }
+        mountCharaDashaTree(document.getElementById("kp-chara-tree"), kpChara, enqDt);
+      }
+
       // Placidus Cusps Table
       document.getElementById("kp-cusps-tbody").innerHTML = kp.cusps.map(cu => {
         const isPrimary = cu.house === dom.primary;
@@ -3902,6 +3964,90 @@
         return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold text-white" style="background:var(--accent-crimson);">${isHi() ? "सक्रिय" : "ACTIVE"}</span>`;
       }
       return "";
+    }
+
+    function expandCharaSub(parentSign, startDate, endDate, signDirect) {
+      const totalMs = endDate.getTime() - startDate.getTime();
+      const stepMs = totalMs / 12;
+      const out = [];
+      let cur = startDate.getTime();
+      for (let i = 0; i < 12; i++) {
+        const s = signDirect ? (parentSign + i) % 12 : (parentSign - i + 12) % 12;
+        out.push({ sign: s, start: new Date(cur), end: new Date(cur + stepMs) });
+        cur += stepMs;
+      }
+      return out;
+    }
+
+    function mountCharaDashaTree(targetEl, list, enqDt) {
+      if (!targetEl || !list || !list.length) return;
+      const hi = isHi();
+      targetEl.innerHTML = list.map((md, mdIdx) => {
+        const isAct = enqDt >= md.start && enqDt < md.end;
+        const signLbl = `${locSign(md.sign)} (${md.yrs}${hi ? "व" : "y"})`;
+        const lordNote = md.signLord ? ` · ${locPlanet(md.signLord)} H${md.lordHouse || ""}` : "";
+        return `<details class="vn-dasha-group vn-dasha-md${isAct ? " is-active" : ""}" data-clvl="md" data-cmd-idx="${mdIdx}">
+          <summary>
+            <span>${signLbl}<span class="text-[11px] font-sans font-normal ml-1.5" style="color:var(--ink-muted);">${lordNote}</span></span>
+            ${vnDashaDateSpan(md.start, md.end)}
+          </summary>
+          <div class="vn-dasha-nested" data-lazy="1"></div>
+        </details>`;
+      }).join("");
+
+      if (targetEl._charaToggleHandler) {
+        targetEl.removeEventListener("toggle", targetEl._charaToggleHandler, true);
+      }
+      targetEl._charaToggleHandler = function (ev) {
+        const det = ev.target;
+        if (!det || det.tagName !== "DETAILS" || !det.open) return;
+        const body = det.querySelector(":scope > [data-lazy]");
+        if (!body || body.dataset.rendered === "1") return;
+        const lvl = det.dataset.clvl;
+        const mdIdx = Number(det.dataset.cmdIdx);
+        const md = list[mdIdx];
+        if (!md) return;
+
+        if (lvl === "md") {
+          const ads = expandCharaSub(md.sign, md.start, md.end, md.signDirect);
+          body.innerHTML = ads.map((ad, adIdx) => {
+            const isAct = enqDt >= ad.start && enqDt < ad.end;
+            return `<details class="vn-dasha-group vn-dasha-ad${isAct ? " is-active" : ""}" data-clvl="ad" data-cmd-idx="${mdIdx}" data-cad-idx="${adIdx}">
+              <summary>
+                <span>${locSignShort(md.sign)}–${locSignShort(ad.sign)} <span class="text-[11px] font-sans font-normal" style="color:var(--ink-muted);">(${locSign(ad.sign)})</span></span>
+                ${vnDashaDateSpan(ad.start, ad.end)}
+              </summary>
+              <div class="vn-dasha-nested" data-lazy="1"></div>
+            </details>`;
+          }).join("");
+        } else if (lvl === "ad") {
+          const adIdx = Number(det.dataset.cadIdx);
+          const ad = expandCharaSub(md.sign, md.start, md.end, md.signDirect)[adIdx];
+          const pds = expandCharaSub(ad.sign, ad.start, ad.end, md.signDirect);
+          body.innerHTML = `
+            <div class="vn-dasha-prana-wrap">
+              <div class="vn-dasha-prana-title">${hi ? "प्रत्यंतर दशा (Pratyantardasha)" : "Pratyantardasha (PD)"}</div>
+              <div class="vn-dasha-prana-box">
+                <table class="vn-dasha-prana-table">
+                  <thead><tr><th>#</th><th>MD-AD-PD</th><th>${hi ? "प्रारंभ" : "START"}</th><th>${hi ? "समाप्ति" : "TO"}</th></tr></thead>
+                  <tbody>
+                    ${pds.map((pd, pdIdx) => {
+                      const isAct = enqDt >= pd.start && enqDt < pd.end;
+                      return `<tr class="${isAct ? "is-active" : ""}">
+                        <td>${pdIdx + 1}</td>
+                        <td>${locSignShort(md.sign)}–${locSignShort(ad.sign)}–${locSignShort(pd.sign)} (${locSign(pd.sign)})</td>
+                        <td>${vnDashaDate(pd.start)}</td>
+                        <td>${vnDashaDate(pd.end)}</td>
+                      </tr>`;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>`;
+        }
+        body.dataset.rendered = "1";
+      };
+      targetEl.addEventListener("toggle", targetEl._charaToggleHandler, true);
     }
 
     function mountVimshottariTree(targetEl, mds, enqDt, compact) {
@@ -4996,7 +5142,7 @@
       const ss = document.getElementById("splash-subtitle");
       const eb = document.getElementById("btn-enter-app");
       if (st) st.textContent = hi ? "वेदनेत्र प्रो" : "VedNetra Pro";
-      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.1" : "Brihat Parashara & KP Jyotish Studio · v3.1";
+      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.2" : "Brihat Parashara & KP Jyotish Studio · v3.2";
       if (eb) eb.textContent = hi ? "प्रवेश करें" : "Enter";
 
       // Tab labels
@@ -5476,6 +5622,22 @@
       });
       document.getElementById("btn-kp-dasha-collapse").addEventListener("click", () => {
         document.querySelectorAll("#kp-vim-tree details.vn-dasha-group[open]").forEach(d => { d.open = false; });
+      });
+      document.getElementById("btn-kp-chara-expand").addEventListener("click", () => {
+        const root = document.getElementById("kp-chara-tree");
+        if (!root) return;
+        let cur = root.querySelector("details.vn-dasha-group.is-active");
+        let lastOpened = null;
+        for (let depth = 0; depth < 3 && cur; depth++) {
+          cur.open = true;
+          cur.dispatchEvent(new Event("toggle"));
+          lastOpened = cur;
+          cur = cur.querySelector(":scope > [data-lazy] > details.vn-dasha-group.is-active");
+        }
+        if (lastOpened) lastOpened.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      document.getElementById("btn-kp-chara-collapse").addEventListener("click", () => {
+        document.querySelectorAll("#kp-chara-tree details.vn-dasha-group[open]").forEach(d => { d.open = false; });
       });
       document.getElementById("btn-run-horary").addEventListener("click", renderKpHorary);
       document.getElementById("btn-random-horary").addEventListener("click", () => {
