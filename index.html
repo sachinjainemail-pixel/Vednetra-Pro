@@ -473,7 +473,7 @@
       </div>
       <div class="space-y-1">
         <h1 id="splash-title" class="font-serif-title text-4xl sm:text-5xl font-bold tracking-tight" style="color: #27375E;">VedNetra Pro</h1>
-        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.2</p>
+        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.4</p>
       </div>
       <button
         id="btn-enter-app"
@@ -1023,6 +1023,27 @@
             <div id="kp-horary-output" class="p-2.5 rounded-lg border text-xs space-y-1.5" style="background: var(--bg-elevated); border-color: var(--border-soft);"></div>
           </div>
         </div>
+      </div>
+
+      <!-- KP Significant Life-Event Periods (Dasha - Antara - Pratyantara by Significators) -->
+      <div class="vn-card overflow-hidden">
+        <div class="vn-panel-header px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="kp-sig-events-title" class="text-xs font-bold">KP Significant Event Periods (Dasha · Antara · Pratyantara)</span>
+            <span id="kp-sig-events-sub" class="text-[11px] ml-2" style="color: var(--ink-muted);">Strictly KP-Old Ayanamsa · Placidus 4-Step Significators</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <label id="kp-ev-from-lbl" class="text-[11px] font-medium" for="kp-ev-from">From:</label>
+            <input id="kp-ev-from" type="date" class="vn-input text-xs py-1 px-2 font-mono-num" style="width: auto;" />
+            <label id="kp-ev-to-lbl" class="text-[11px] font-medium" for="kp-ev-to">To:</label>
+            <input id="kp-ev-to" type="date" class="vn-input text-xs py-1 px-2 font-mono-num" style="width: auto;" />
+            <select id="kp-ev-strict" aria-label="Match Filter" class="vn-input text-xs py-1 px-2" style="width: auto;">
+              <option value="strong">Strong (MD+AD+PD Active)</option>
+              <option value="peak">Peak Only (All Houses Covered)</option>
+            </select>
+          </div>
+        </div>
+        <div id="kp-sig-events-body" class="p-3 space-y-2"></div>
       </div>
 
       <!-- KP Vimshottari Dasha (Strictly KP-Old Ayanamsa & Placidus) -->
@@ -3866,6 +3887,9 @@
         mountCharaDashaTree(document.getElementById("kp-chara-tree"), kpChara, enqDt);
       }
 
+      // Render KP Significant Life-Event DBA Periods (MD-AD-PD by Planetary Significators)
+      renderKpSignificantEvents();
+
       // Placidus Cusps Table
       document.getElementById("kp-cusps-tbody").innerHTML = kp.cusps.map(cu => {
         const isPrimary = cu.house === dom.primary;
@@ -3906,6 +3930,160 @@
       }).join("");
 
       renderKpHorary();
+    }
+
+    const KP_EVENT_CATEGORIES = [
+      { key: "disease",    en: "Disease & Health Stress",         hi: "रोग एवं स्वास्थ्य कष्ट",        houses: [6, 8, 12],     minCover: 2, tone: "#B91C1C" },
+      { key: "wealth",     en: "Wealth, Income & Gains",          hi: "धन, आय एवं आर्थिक लाभ",         houses: [2, 6, 11],     minCover: 2, tone: "#047857" },
+      { key: "career",     en: "Job, Service & Career Growth",    hi: "नौकरी एवं करियर उन्नति",       houses: [2, 6, 10, 11], minCover: 3, tone: "#1D4ED8" },
+      { key: "marriage",   en: "Marriage & Relationship Union",   hi: "विवाह एवं संबंध योग",           houses: [2, 7, 11],     minCover: 2, tone: "#9D174D" },
+      { key: "progeny",    en: "Childbirth & Progeny",            hi: "संतान प्राप्ति योग",            houses: [2, 5, 11],     minCover: 2, tone: "#B45309" },
+      { key: "property",   en: "Property, Home & Vehicle",        hi: "संपत्ति, घर एवं वाहन",          houses: [4, 11, 12],    minCover: 2, tone: "#0F766E" },
+      { key: "foreign",    en: "Foreign Travel & Settlement",     hi: "विदेश यात्रा एवं निवास",        houses: [3, 9, 12],     minCover: 2, tone: "#4338CA" },
+      { key: "education",  en: "Education & Exam Success",        hi: "शिक्षा एवं परीक्षा सफलता",       houses: [4, 9, 11],     minCover: 2, tone: "#6D28D9" },
+      { key: "business",   en: "Business & Independent Venture",  hi: "व्यापार एवं स्वतंत्र उद्यम",    houses: [2, 7, 10, 11], minCover: 3, tone: "#0369A1" },
+      { key: "obstacles",  en: "Losses, Debt & Sudden Obstacles", hi: "हानि, ऋण एवं आकस्मिक बाधा",     houses: [5, 8, 12],     minCover: 2, tone: "#991B1B" }
+    ];
+
+    function renderKpSignificantEvents() {
+      const c = state.chart;
+      const kp = c && c.kp;
+      const bodyEl = document.getElementById("kp-sig-events-body");
+      if (!kp || !kp.vimshottari || !bodyEl) return;
+
+      const hi = isHi();
+      const titleEl = document.getElementById("kp-sig-events-title");
+      const subEl = document.getElementById("kp-sig-events-sub");
+      if (titleEl) titleEl.textContent = hi ? "केपी प्रमुख जीवन घटना काल (दशा · अंतर्दशा · प्रत्यंतर)" : "KP Significant Event Periods (Dasha · Antara · Pratyantara)";
+      if (subEl) subEl.textContent = hi ? "KP-Old अयनांश · प्लेसिडस 4-चरणीय ग्रह कारक" : "Strictly KP-Old Ayanamsa · Placidus 4-Step Significators";
+
+      const fromEl = document.getElementById("kp-ev-from");
+      const toEl = document.getElementById("kp-ev-to");
+      const fromLbl = document.getElementById("kp-ev-from-lbl");
+      const toLbl = document.getElementById("kp-ev-to-lbl");
+      if (fromLbl) fromLbl.textContent = hi ? "से:" : "From:";
+      if (toLbl) toLbl.textContent = hi ? "तक:" : "To:";
+
+      const enqDt = new Date(state.enquiryDate + "T12:00:00Z");
+      if (fromEl && !fromEl.value) {
+        fromEl.value = state.enquiryDate;
+      }
+      if (toEl && !toEl.value) {
+        const defTo = new Date(enqDt.getTime() + 5 * 365.25 * DAY_MS);
+        toEl.value = `${defTo.getUTCFullYear()}-${vnPad2(defTo.getUTCMonth() + 1)}-${vnPad2(defTo.getUTCDate())}`;
+      }
+      const strictVal = (document.getElementById("kp-ev-strict") || {}).value || "strong";
+      const fromDate = fromEl && fromEl.value ? new Date(fromEl.value + "T00:00:00Z") : enqDt;
+      const toDate = toEl && toEl.value ? new Date(toEl.value + "T23:59:59Z") : new Date(enqDt.getTime() + 5 * 365.25 * DAY_MS);
+      const winStartMs = Math.min(fromDate.getTime(), toDate.getTime());
+      const winEndMs = Math.max(fromDate.getTime(), toDate.getTime());
+
+      // Collect all KP MD-AD-PD triplets overlapping the chosen horizon
+      const pdPeriods = [];
+      kp.vimshottari.timeline.forEach(md => {
+        if (md.end.getTime() < winStartMs || md.start.getTime() > winEndMs) return;
+        const ads = expandVimSub(md, "AD");
+        ads.forEach(ad => {
+          if (ad.end.getTime() < winStartMs || ad.start.getTime() > winEndMs) return;
+          const pds = expandVimSub(ad, "PD");
+          pds.forEach(pd => {
+            if (pd.end.getTime() < winStartMs || pd.start.getTime() > winEndMs) return;
+            pdPeriods.push({ md: md.lord, ad: ad.lord, pd: pd.lord, start: pd.start, end: pd.end });
+          });
+        });
+      });
+
+      const htmlCards = KP_EVENT_CATEGORIES.map((cat, idx) => {
+        const hSet = new Set(cat.houses);
+        // Qualifying planets whose 4-step KP significators include at least one house in cat.houses
+        const plHits = {};
+        PLANETS.forEach(pl => {
+          const allH = (kp.significators[pl] && kp.significators[pl].all) || [];
+          plHits[pl] = allH.filter(h => hSet.has(h));
+        });
+        const qualPlanets = PLANETS.filter(pl => plHits[pl].length > 0)
+          .sort((a, b) => plHits[b].length - plHits[a].length);
+
+        const matches = [];
+        pdPeriods.forEach(row => {
+          const mH = plHits[row.md] || [];
+          const aH = plHits[row.ad] || [];
+          const pH = plHits[row.pd] || [];
+          if (!mH.length || !aH.length || !pH.length) return;
+          const union = Array.from(new Set([...mH, ...aH, ...pH])).sort((x, y) => x - y);
+          const isPeak = union.length === cat.houses.length;
+          if (strictVal === "peak" && !isPeak) return;
+          if (union.length < cat.minCover) return;
+          const isActiveNow = enqDt >= row.start && enqDt < row.end;
+          matches.push({ row, mH, aH, pH, union, isPeak, isActiveNow });
+        });
+
+        const hasActiveNow = matches.some(m => m.isActiveNow);
+        const houseBadge = cat.houses.join(", ");
+        const qualStr = qualPlanets.length
+          ? qualPlanets.map(pl => `<span class="pl-${pl} font-semibold">${locPlanet(pl)}</span> <span class="font-mono-num text-[10px]" style="color:var(--ink-muted);">[${plHits[pl].join(",")}]</span>`).join(" · ")
+          : (hi ? "कोई प्रत्यक्ष कारक ग्रह नहीं" : "No direct significator planets");
+
+        const shown = matches.slice(0, 60);
+        const rowsHtml = shown.length ? `
+          <div class="vn-dasha-prana-box mt-2">
+            <table class="vn-dasha-prana-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>${hi ? "दशा–अंतर–प्रत्यंतर (MD-AD-PD)" : "Dasha – Antara – Pratyantara"}</th>
+                  <th>${hi ? "प्रारंभ" : "Start"}</th>
+                  <th>${hi ? "समाप्ति" : "To"}</th>
+                  <th>${hi ? "सक्रिय भाव (MD / AD / PD)" : "Active Houses (MD / AD / PD)"}</th>
+                  <th>${hi ? "तीव्रता" : "Strength"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${shown.map((m, rIdx) => `
+                  <tr class="${m.isActiveNow ? "is-active" : ""}">
+                    <td class="font-mono-num">${rIdx + 1}</td>
+                    <td class="font-semibold">
+                      <span class="pl-${m.row.md}">${locPlanet(m.row.md)}</span> –
+                      <span class="pl-${m.row.ad}">${locPlanet(m.row.ad)}</span> –
+                      <span class="pl-${m.row.pd}">${locPlanet(m.row.pd)}</span>
+                    </td>
+                    <td class="font-mono-num">${vnDashaDate(m.row.start)}</td>
+                    <td class="font-mono-num">${vnDashaDate(m.row.end)}</td>
+                    <td class="font-mono-num text-[10.5px]">[${m.mH.join(",")}] / [${m.aH.join(",")}] / [${m.pH.join(",")}]</td>
+                    <td>
+                      ${m.isActiveNow ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold text-white mr-1" style="background:var(--accent-crimson);">${hi ? "सक्रिय" : "NOW"}</span>` : ""}
+                      <span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold" style="background:${m.isPeak ? "rgba(180,130,36,0.18)" : "var(--bg-elevated)"};color:${m.isPeak ? cat.tone : "var(--ink-secondary)"};">
+                        ${m.isPeak ? (hi ? `पूर्ण (${m.union.length}/${cat.houses.length})` : `Peak (${m.union.length}/${cat.houses.length})`) : (hi ? `प्रबल (${m.union.length}/${cat.houses.length})` : `Strong (${m.union.length}/${cat.houses.length})`)}
+                      </span>
+                    </td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+          ${matches.length > 60 ? `<div class="text-[10.5px] mt-1.5" style="color:var(--ink-muted);">${hi ? `कुल ${matches.length} में से प्रथम 60 प्रमुख काल दिखाए गए हैं।` : `Showing first 60 of ${matches.length} qualifying periods in selected window.`}</div>` : ""}`
+        : `<div class="text-xs py-2" style="color:var(--ink-muted);">${hi ? "चयनित तिथि सीमा में इस श्रेणी के लिए कोई प्रमुख MD–AD–PD संयोग सक्रिय नहीं है। तिथि सीमा बढ़ाएँ या 'Strong' फ़िल्टर चुनें।" : "No qualifying MD–AD–PD combination found in the selected date range. Try widening the From/To dates or switching to Strong filter."}</div>`;
+
+        return `
+          <details class="rounded-lg border overflow-hidden" style="border-color: var(--border-soft); background: var(--bg-surface);"${idx < 2 ? " open" : ""}>
+            <summary class="px-3 py-2 cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none" style="background: var(--bg-elevated);">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cat.tone};"></span>
+                <strong class="text-xs" style="color:var(--ink-primary);">${hi ? cat.hi : cat.en}</strong>
+                <span class="px-2 py-0.5 rounded-full font-mono-num text-[10.5px] font-bold" style="background:var(--accent-gold-bg);color:${cat.tone};border:1px solid var(--border-soft);">${hi ? "भाव" : "Houses"}: ${houseBadge}</span>
+                ${hasActiveNow ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold text-white" style="background:var(--accent-crimson);">${hi ? "अभी सक्रिय" : "ACTIVE NOW"}</span>` : ""}
+              </div>
+              <span class="text-[11px] font-mono-num font-semibold" style="color:var(--ink-secondary);">${matches.length} ${hi ? "काल" : "periods"}</span>
+            </summary>
+            <div class="p-3 border-t" style="border-color: var(--border-soft);">
+              <div class="text-[11px] leading-relaxed" style="color:var(--ink-secondary);">
+                <b>${hi ? "सक्रिय कारक ग्रह:" : "Qualifying KP Significators:"}</b> ${qualStr}
+              </div>
+              ${rowsHtml}
+            </div>
+          </details>`;
+      }).join("");
+
+      bodyEl.innerHTML = htmlCards;
     }
 
     function renderKpHorary() {
@@ -5142,7 +5320,7 @@
       const ss = document.getElementById("splash-subtitle");
       const eb = document.getElementById("btn-enter-app");
       if (st) st.textContent = hi ? "वेदनेत्र प्रो" : "VedNetra Pro";
-      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.2" : "Brihat Parashara & KP Jyotish Studio · v3.2";
+      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.4" : "Brihat Parashara & KP Jyotish Studio · v3.4";
       if (eb) eb.textContent = hi ? "प्रवेश करें" : "Enter";
 
       // Tab labels
@@ -5639,6 +5817,9 @@
       document.getElementById("btn-kp-chara-collapse").addEventListener("click", () => {
         document.querySelectorAll("#kp-chara-tree details.vn-dasha-group[open]").forEach(d => { d.open = false; });
       });
+      document.getElementById("kp-ev-from").addEventListener("change", renderKpSignificantEvents);
+      document.getElementById("kp-ev-to").addEventListener("change", renderKpSignificantEvents);
+      document.getElementById("kp-ev-strict").addEventListener("change", renderKpSignificantEvents);
       document.getElementById("btn-run-horary").addEventListener("click", renderKpHorary);
       document.getElementById("btn-random-horary").addEventListener("click", () => {
         document.getElementById("kp-horary-num").value = String(Math.floor(Math.random() * 249) + 1);
