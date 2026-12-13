@@ -388,6 +388,75 @@
     .vn-dasha-compact .vn-dasha-prana-table { font-size: 10.5px; }
     .vn-dasha-compact .vn-dasha-prana-table th, .vn-dasha-compact .vn-dasha-prana-table td { padding: 4px 6px; }
     .chart-house-poly { cursor: pointer; }
+
+    /* Floating Live Time Tool Pop-up (Original VedNetra Style) */
+    #vn-time-tool-popup {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 65;
+      width: 310px;
+      max-width: calc(100vw - 24px);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(28, 35, 49, 0.22), 0 2px 8px rgba(28, 35, 49, 0.1);
+      overflow: hidden;
+    }
+    #vn-time-tool-popup.hidden { display: none; }
+    .vn-tt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: linear-gradient(180deg, var(--accent-gold-bg) 0%, var(--bg-elevated) 100%);
+      border-bottom: 1px solid var(--border-soft);
+      cursor: move;
+      user-select: none;
+      touch-action: none;
+    }
+    .vn-tt-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+    .vn-tt-step-btn {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+    .vn-tt-step-btn:hover { background: var(--accent-gold-bg); border-color: var(--accent-gold); }
+    .vn-tt-step-btn:active { transform: scale(0.97); }
+    .vn-tt-action-btn {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .vn-tt-action-btn:hover { background: var(--bg-hover); }
+    .vn-tt-apply-btn {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--accent-primary);
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .vn-tt-apply-btn:hover { filter: brightness(1.08); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -404,7 +473,7 @@
       </div>
       <div class="space-y-1">
         <h1 id="splash-title" class="font-serif-title text-4xl sm:text-5xl font-bold tracking-tight" style="color: #27375E;">VedNetra Pro</h1>
-        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v2.8</p>
+        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.0</p>
       </div>
       <button
         id="btn-enter-app"
@@ -527,6 +596,12 @@
           <option value="raman">B.V. Raman</option>
           <option value="khullar">Khullar (KCIL)</option>
         </select>
+
+        <!-- Live Time Tool Pop-up Button (Available on Every Screen) -->
+        <button id="btn-open-time-tool" type="button" class="vn-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5" style="border-color: var(--accent-gold); color: var(--accent-crimson);">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span id="hdr-time-tool-lbl">Time Tool</span>
+        </button>
 
         <!-- Saved Charts -->
         <button id="btn-saved-charts" type="button" class="vn-btn px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
@@ -668,17 +743,20 @@
           </div>
         </div>
 
-        <!-- Active Dasha + Chart Details Pane -->
-        <div class="vn-card lg:col-span-4 flex flex-col">
-          <div class="vn-panel-header px-3 py-1.5 flex items-center justify-between">
-            <span class="text-xs font-semibold">Vimshottari Dasha Navigator</span>
-            <button type="button" id="ws-goto-dashas" class="text-[11px] font-medium hover:underline" style="color: var(--accent-crimson);">Full Dasha →</button>
+        <!-- Active Dasha Pane (Identical Classic VedNetra UI as Main Dashas Tab) -->
+        <div class="vn-dasha-shell lg:col-span-4 flex flex-col">
+          <div class="vn-dasha-titlebar" style="padding: 9px 12px;">
+            <div class="flex items-center gap-2">
+              <h3 id="ws-dasha-title" style="font-size: 20px;">Vimshottari</h3>
+              <span id="ws-dasha-count-pill" class="vn-dasha-pill" style="font-size: 10px; padding: 2px 8px;">10 MD</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="ws-dasha-expand-active" class="text-[10.5px] font-semibold px-2 py-0.5 rounded" style="background: var(--accent-primary); color: #fff;">Active</button>
+              <button type="button" id="ws-goto-dashas" class="text-[11px] font-semibold hover:underline" style="color: var(--accent-crimson);">Full Dasha →</button>
+            </div>
           </div>
-          <div class="p-2.5 flex-1 flex flex-col gap-2 overflow-hidden">
-            <div id="ws-active-dasha-cards" class="grid grid-cols-2 gap-1.5"></div>
-            <div class="text-[11px] font-semibold uppercase tracking-wider mt-1" style="color: var(--ink-muted);">Mahadasha Timeline (Click to Expand AD)</div>
-            <div id="ws-md-list" class="flex-1 overflow-y-auto max-h-[340px] border rounded-lg vn-dasha-compact" style="border-color: var(--border-strong);"></div>
-          </div>
+          <div id="ws-active-dasha-cards" class="px-3 py-1.5 text-[11px] border-b flex flex-wrap items-center justify-between gap-1" style="background: var(--bg-elevated); border-color: var(--border-soft);"></div>
+          <div id="ws-md-list" class="flex-1 overflow-y-auto max-h-[430px] vn-dasha-tree vn-dasha-compact"></div>
         </div>
       </div>
 
@@ -1489,6 +1567,55 @@
   </div>
 
   <!-- TOAST -->
+    <!-- FLOATING LIVE TIME TOOL POP-UP (OPENABLE ON ANY SCREEN) -->
+  <div id="vn-time-tool-popup" class="no-print hidden" role="dialog" aria-label="Time Tool">
+    <div id="vn-tt-drag-handle" class="vn-tt-header">
+      <span id="vn-tt-title" class="vn-tt-title">Time Tool</span>
+      <button id="btn-tt-close" type="button" class="vn-btn px-2.5 py-1 rounded-md text-xs font-semibold">Close</button>
+    </div>
+    <div class="p-3 space-y-2.5">
+      <!-- Mode Selector Dropdown: Natal / Transit / Current Date & Time -->
+      <div>
+        <select id="vn-tt-mode" aria-label="Time Tool Mode" class="vn-input text-xs font-semibold py-1.5 px-2.5 w-full">
+          <option value="natal">Change Time of Natal Chart</option>
+          <option value="transit">Change Time of Transit Chart</option>
+          <option value="current">Current Date &amp; Time (Live)</option>
+        </select>
+      </div>
+      <div class="text-center pb-1.5 border-b" style="border-color: var(--border-soft);">
+        <div id="vn-tt-datetime" class="text-base font-bold font-mono-num tracking-tight" style="color: var(--ink-primary);">05 Mar 1981 09:05:00</div>
+        <div id="vn-tt-lagna-live" class="text-[11px] font-medium mt-0.5" style="color: var(--accent-crimson);">Lagna: —</div>
+      </div>
+      <div id="vn-tt-grid" class="grid grid-cols-2 gap-1.5">
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="year" data-tt-delta="-1">-1 Year</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="year" data-tt-delta="1">+1 Year</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="month" data-tt-delta="-1">-1 Month</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="month" data-tt-delta="1">+1 Month</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="day" data-tt-delta="-1">-1 Day</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="day" data-tt-delta="1">+1 Day</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="hour" data-tt-delta="-1">-1 Hour</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="hour" data-tt-delta="1">+1 Hour</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="min" data-tt-delta="-10">-10 Min</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="min" data-tt-delta="10">+10 Min</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="min" data-tt-delta="-1">-1 Min</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="min" data-tt-delta="1">+1 Min</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="sec" data-tt-delta="-10">-10 Sec</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="sec" data-tt-delta="10">+10 Sec</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="sec" data-tt-delta="-1">-1 Sec</button>
+        <button type="button" class="vn-tt-step-btn" data-tt-unit="sec" data-tt-delta="1">+1 Sec</button>
+      </div>
+      <!-- Current Mode Quick Sync Actions -->
+      <div id="vn-tt-current-actions" class="hidden space-y-1.5">
+        <button id="btn-tt-sync-transit-now" type="button" class="vn-tt-apply-btn w-full text-xs">Sync Transit Chart to Now</button>
+        <button id="btn-tt-sync-natal-now" type="button" class="vn-tt-action-btn w-full text-xs">Cast Prashna (Set Natal to Now)</button>
+      </div>
+      <div id="vn-tt-footer-actions" class="grid grid-cols-2 gap-2 pt-1.5 border-t" style="border-color: var(--border-soft);">
+        <button id="btn-tt-reset" type="button" class="vn-tt-action-btn">Reset</button>
+        <button id="btn-tt-apply" type="button" class="vn-tt-apply-btn">Apply</button>
+      </div>
+    </div>
+  </div>
+
   <div id="vn-toast" class="fixed bottom-4 right-4 z-50 hidden px-3.5 py-2 rounded-lg text-xs font-medium shadow-lg" style="background: var(--accent-primary); color: #FFFFFF;"></div>
 
   <!-- Shield legacy app.js DOM bindings so window.VedicCore loads cleanly with zero console errors -->
@@ -2756,10 +2883,11 @@
     // =========================================================================
     // 5. RENDERING FUNCTIONS FOR EACH STUDIO TAB
     // =========================================================================
-    function recomputeAndRenderAll() {
+    function recomputeAndRenderAll(keepRotations) {
       const hi = isHi();
-      state.chartRotations = {};
+      if (!keepRotations) state.chartRotations = {};
       state.chart = buildUnifiedChart(state.native, state.ayanKey);
+      if (typeof updateTimeToolReadout === "function") updateTimeToolReadout();
 
       // Update Engine Badge
       const badge = document.getElementById("engine-status-badge");
@@ -3085,9 +3213,9 @@
       const dt = state.transitInstant;
       const pad2 = n => String(n).padStart(2, "0");
       const dStr = `${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`;
-      const tStr = `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}:00`;
+      const tStr = `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}:${pad2(dt.getSeconds())}`;
       const badge = document.getElementById("ws-transit-date-badge");
-      if (badge) badge.textContent = `${dStr} ${tStr.slice(0,5)}`;
+      if (badge) badge.textContent = `${dStr} ${tStr}`;
 
       const tChart = buildUnifiedChart(Object.assign({}, state.native, { date: dStr, time: tStr }), state.ayanKey);
       const gocharModel = {
@@ -3258,22 +3386,27 @@
       const nowDt = new Date(state.enquiryDate + "T12:00:00Z");
       const sd = sds.find(x => nowDt >= x.start && nowDt < x.end) || sds[0];
 
-      document.getElementById("ws-active-dasha-cards").innerHTML = [
-        { lvl: "Mahadasha", item: md },
-        { lvl: "Antardasha", item: ad },
-        { lvl: "Pratyantardasha", item: pd },
-        { lvl: "Sookshma", item: sd }
-      ].map(x => `
-        <div class="p-2 rounded-md border" style="background: var(--bg-elevated); border-color: var(--border-soft);">
-          <div class="text-[10px] uppercase tracking-wider" style="color: var(--ink-muted);">${x.lvl}</div>
-          <div class="text-sm font-bold pl-${x.item.lord}">${locPlanet(x.item.lord)}</div>
-          <div class="text-[10px] font-mono-num" style="color: var(--ink-secondary);">${fmtDate(x.item.start)} – ${fmtDate(x.item.end)}</div>
-        </div>
-      `).join("");
+      const pr = expandVimSub(sd, "PR").find(x => nowDt >= x.start && nowDt < x.end) || expandVimSub(sd, "PR")[0];
+      const wsTitle = document.getElementById("ws-dasha-title");
+      const wsCount = document.getElementById("ws-dasha-count-pill");
+      const wsExpBtn = document.getElementById("ws-dasha-expand-active");
+      if (wsTitle) wsTitle.textContent = isHi() ? "विंशोत्तरी" : "Vimshottari";
+      if (wsCount) wsCount.textContent = `${mds.length} ${isHi() ? "महादशा" : "MD PERIODS"}`;
+      if (wsExpBtn) wsExpBtn.textContent = isHi() ? "सक्रिय" : "Active";
+
+      document.getElementById("ws-active-dasha-cards").innerHTML = `
+        <span class="font-bold">
+          <span class="pl-${md.lord}">${locPlanet(md.lord)}</span> →
+          <span class="pl-${ad.lord}">${locPlanet(ad.lord)}</span> →
+          <span class="pl-${pd.lord}">${locPlanet(pd.lord)}</span> →
+          <span class="pl-${sd.lord}">${locPlanet(sd.lord)}</span> →
+          <span class="pl-${pr.lord}">${locPlanet(pr.lord)}</span>
+        </span>
+        <span class="font-mono-num text-[10px]" style="color: var(--ink-muted);">${state.enquiryDate}</span>`;
 
       // Interactive 5-Level VedNetra Dasha Tree right inside Worksheet (MD -> AD -> PD -> SD -> Prana)
       const wsMdEl = document.getElementById("ws-md-list");
-      mountVimshottariTree(wsMdEl, mds, new Date(state.enquiryDate + "T12:00:00Z"), true);
+      mountVimshottariTree(wsMdEl, mds, nowDt, true);
 
       // Planetary Table (Ascendant + 9 Planets)
       const asc = c.ascendant;
@@ -4050,7 +4183,7 @@
 
       const tNative = Object.assign({}, state.native, {
         date: `${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`,
-        time: `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}:00`
+        time: `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}:${pad2(dt.getSeconds())}`
       });
       const tChart = buildUnifiedChart(tNative, state.ayanKey);
 
@@ -4791,7 +4924,7 @@
       const ss = document.getElementById("splash-subtitle");
       const eb = document.getElementById("btn-enter-app");
       if (st) st.textContent = hi ? "वेदनेत्र प्रो" : "VedNetra Pro";
-      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v2.8" : "Brihat Parashara & KP Jyotish Studio · v2.8";
+      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.0" : "Brihat Parashara & KP Jyotish Studio · v3.0";
       if (eb) eb.textContent = hi ? "प्रवेश करें" : "Enter";
 
       // Tab labels
@@ -4907,6 +5040,284 @@
 
       // Print
       document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+      // Worksheet Dasha "Active" quick-expand button
+      const wsExpBtnEl = document.getElementById("ws-dasha-expand-active");
+      if (wsExpBtnEl) {
+        wsExpBtnEl.addEventListener("click", () => {
+          const root = document.getElementById("ws-md-list");
+          if (!root) return;
+          let cur = root.querySelector("details.vn-dasha-group.is-active");
+          let lastOpened = null;
+          for (let depth = 0; depth < 5 && cur; depth++) {
+            cur.open = true;
+            cur.dispatchEvent(new Event("toggle"));
+            lastOpened = cur;
+            cur = cur.querySelector(":scope > [data-lazy] > details.vn-dasha-group.is-active");
+          }
+          if (lastOpened) lastOpened.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      }
+
+      // === FLOATING LIVE TIME TOOL POP-UP (NATAL / TRANSIT / CURRENT CLOCK) ===
+      const TT_MONTHS_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const TT_MONTHS_HI = ["जन","फर","मार्च","अप्रै","मई","जून","जुल","अग","सित","अक्टू","नव","दिस"];
+      let _ttOrigin = null;
+      let _ttTransitOrigin = null;
+      let _ttMode = "natal";
+      let _ttClockTimer = null;
+
+      function parseNativeLocalDateTime(nat) {
+        const [y, m, d] = (nat.date || "1990-01-01").split("-").map(Number);
+        const tParts = (nat.time || "12:00:00").split(":").map(Number);
+        return new Date(Date.UTC(y || 1990, (m || 1) - 1, d || 1, tParts[0] || 0, tParts[1] || 0, tParts[2] || 0));
+      }
+      function writeNativeFromUTC(dt) {
+        state.native.date = `${dt.getUTCFullYear()}-${vnPad2(dt.getUTCMonth() + 1)}-${vnPad2(dt.getUTCDate())}`;
+        state.native.time = `${vnPad2(dt.getUTCHours())}:${vnPad2(dt.getUTCMinutes())}:${vnPad2(dt.getUTCSeconds())}`;
+      }
+      function stopTimeToolClock() {
+        if (_ttClockTimer) { clearInterval(_ttClockTimer); _ttClockTimer = null; }
+      }
+      function startTimeToolClockIfNeeded() {
+        stopTimeToolClock();
+        const pop = document.getElementById("vn-time-tool-popup");
+        if (pop && !pop.classList.contains("hidden") && _ttMode === "current") {
+          _ttClockTimer = setInterval(updateTimeToolReadout, 1000);
+        }
+      }
+      function formatLocalDateTimeDisplay(dt, hi) {
+        const mon = (hi ? TT_MONTHS_HI : TT_MONTHS_EN)[dt.getMonth()];
+        return `${vnPad2(dt.getDate())} ${mon} ${dt.getFullYear()} ${vnPad2(dt.getHours())}:${vnPad2(dt.getMinutes())}:${vnPad2(dt.getSeconds())}`;
+      }
+      function syncTransitInputControls() {
+        const dt = state.transitInstant;
+        const badge = document.getElementById("ws-transit-date-badge");
+        if (badge) badge.textContent = `${dt.getFullYear()}-${vnPad2(dt.getMonth() + 1)}-${vnPad2(dt.getDate())} ${vnPad2(dt.getHours())}:${vnPad2(dt.getMinutes())}:${vnPad2(dt.getSeconds())}`;
+      }
+      function updateTimeToolReadout() {
+        const hi = isHi();
+        const lbl = document.getElementById("hdr-time-tool-lbl");
+        if (lbl) lbl.textContent = hi ? "समय टूल" : "Time Tool";
+        const ttTitle = document.getElementById("vn-tt-title");
+        if (ttTitle) ttTitle.textContent = hi ? "समय टूल" : "Time Tool";
+        const cBtn = document.getElementById("btn-tt-close");
+        if (cBtn) cBtn.textContent = hi ? "बंद करें" : "Close";
+        const rBtn = document.getElementById("btn-tt-reset");
+        if (rBtn) rBtn.textContent = hi ? "रीसेट" : "Reset";
+        const aBtn = document.getElementById("btn-tt-apply");
+        if (aBtn) aBtn.textContent = hi ? "लागू करें" : "Apply";
+
+        const modeSel = document.getElementById("vn-tt-mode");
+        if (modeSel) {
+          modeSel.options[0].textContent = hi ? "जन्म कुंडली का समय बदलें (Natal)" : "Change Time of Natal Chart";
+          modeSel.options[1].textContent = hi ? "गोचर कुंडली का समय बदलें (Transit)" : "Change Time of Transit Chart";
+          modeSel.options[2].textContent = hi ? "वर्तमान तिथि एवं समय (Live)" : "Current Date & Time (Live)";
+        }
+        const syncTrBtn = document.getElementById("btn-tt-sync-transit-now");
+        const syncNtBtn = document.getElementById("btn-tt-sync-natal-now");
+        if (syncTrBtn) syncTrBtn.textContent = hi ? "गोचर को वर्तमान समय पर सेट करें" : "Sync Transit Chart to Now";
+        if (syncNtBtn) syncNtBtn.textContent = hi ? "प्रश्न कुंडली (जन्म समय को वर्तमान करें)" : "Cast Prashna (Set Natal to Now)";
+
+        const unitLabels = hi
+          ? { year: "वर्ष", month: "माह", day: "दिन", hour: "घंटा", min: "मि.", sec: "से." }
+          : { year: "Year", month: "Month", day: "Day", hour: "Hour", min: "Min", sec: "Sec" };
+        document.querySelectorAll(".vn-tt-step-btn").forEach(b => {
+          const u = b.dataset.ttUnit;
+          const d = Number(b.dataset.ttDelta);
+          b.textContent = `${d > 0 ? "+" : ""}${d} ${unitLabels[u] || u}`;
+        });
+
+        const gridEl = document.getElementById("vn-tt-grid");
+        const curActEl = document.getElementById("vn-tt-current-actions");
+        const footEl = document.getElementById("vn-tt-footer-actions");
+        if (gridEl) gridEl.classList.toggle("hidden", _ttMode === "current");
+        if (curActEl) curActEl.classList.toggle("hidden", _ttMode !== "current");
+        if (footEl) footEl.classList.toggle("hidden", _ttMode === "current");
+
+        const dtEl = document.getElementById("vn-tt-datetime");
+        const lgEl = document.getElementById("vn-tt-lagna-live");
+        if (!dtEl || !state.native) return;
+
+        if (_ttMode === "natal") {
+          const dt = parseNativeLocalDateTime(state.native);
+          const mon = (hi ? TT_MONTHS_HI : TT_MONTHS_EN)[dt.getUTCMonth()];
+          dtEl.textContent = `${vnPad2(dt.getUTCDate())} ${mon} ${dt.getUTCFullYear()} ${vnPad2(dt.getUTCHours())}:${vnPad2(dt.getUTCMinutes())}:${vnPad2(dt.getUTCSeconds())}`;
+          if (lgEl && state.chart && state.chart.ascendant) {
+            const asc = state.chart.ascendant;
+            lgEl.textContent = `${hi ? "जन्म लग्न" : "Natal Lagna"}: ${locSign(asc.sign)} ${fmtDMS(asc.deg, true)} · ${locNak(asc.kp.nakshatra)} (${hi ? "सब" : "Sub"}: ${locPlanet(asc.kp.subLord)})`;
+          }
+        } else if (_ttMode === "transit") {
+          const dt = state.transitInstant || new Date();
+          dtEl.textContent = formatLocalDateTimeDisplay(dt, hi);
+          if (lgEl) {
+            const tNat = Object.assign({}, state.native, {
+              date: `${dt.getFullYear()}-${vnPad2(dt.getMonth() + 1)}-${vnPad2(dt.getDate())}`,
+              time: `${vnPad2(dt.getHours())}:${vnPad2(dt.getMinutes())}:${vnPad2(dt.getSeconds())}`
+            });
+            const tc = buildUnifiedChart(tNat, state.ayanKey);
+            lgEl.textContent = `${hi ? "गोचर चंद्र" : "Gochar Moon"}: ${locSign(tc.planetsByName.Moon.sign)} (${locNak(tc.planetsByName.Moon.nakshatra)}) · ${hi ? "लग्न" : "Asc"}: ${locSign(tc.ascendant.sign)}`;
+          }
+        } else {
+          const now = new Date();
+          dtEl.textContent = formatLocalDateTimeDisplay(now, hi);
+          if (lgEl) {
+            const cNat = Object.assign({}, state.native, {
+              date: `${now.getFullYear()}-${vnPad2(now.getMonth() + 1)}-${vnPad2(now.getDate())}`,
+              time: `${vnPad2(now.getHours())}:${vnPad2(now.getMinutes())}:${vnPad2(now.getSeconds())}`
+            });
+            const cc = buildUnifiedChart(cNat, state.ayanKey);
+            lgEl.textContent = `${hi ? "वर्तमान लग्न" : "Live Lagna"}: ${locSign(cc.ascendant.sign)} ${fmtDMS(cc.ascendant.deg, true)} · ${hi ? "चंद्र" : "Moon"}: ${locSign(cc.planetsByName.Moon.sign)}`;
+          }
+        }
+      }
+      window.updateTimeToolReadout = updateTimeToolReadout;
+
+      function openTimeTool() {
+        const pop = document.getElementById("vn-time-tool-popup");
+        if (!pop) return;
+        if (!_ttOrigin || _ttOrigin.id !== state.native.id) {
+          _ttOrigin = { id: state.native.id, date: state.native.date, time: state.native.time };
+        }
+        if (!_ttTransitOrigin) {
+          _ttTransitOrigin = new Date((state.transitInstant || new Date()).getTime());
+        }
+        pop.classList.remove("hidden");
+        updateTimeToolReadout();
+        startTimeToolClockIfNeeded();
+      }
+      document.getElementById("btn-open-time-tool").addEventListener("click", () => {
+        const pop = document.getElementById("vn-time-tool-popup");
+        if (pop.classList.contains("hidden")) openTimeTool();
+        else { pop.classList.add("hidden"); stopTimeToolClock(); }
+      });
+      document.getElementById("btn-tt-close").addEventListener("click", () => {
+        document.getElementById("vn-time-tool-popup").classList.add("hidden");
+        stopTimeToolClock();
+      });
+      document.getElementById("vn-tt-mode").addEventListener("change", e => {
+        _ttMode = e.target.value;
+        updateTimeToolReadout();
+        startTimeToolClockIfNeeded();
+      });
+
+      document.querySelectorAll(".vn-tt-step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const unit = btn.dataset.ttUnit;
+          const delta = Number(btn.dataset.ttDelta);
+          if (_ttMode === "natal") {
+            const dt = parseNativeLocalDateTime(state.native);
+            if (unit === "year") dt.setUTCFullYear(dt.getUTCFullYear() + delta);
+            else if (unit === "month") dt.setUTCMonth(dt.getUTCMonth() + delta);
+            else if (unit === "day") dt.setUTCDate(dt.getUTCDate() + delta);
+            else if (unit === "hour") dt.setUTCHours(dt.getUTCHours() + delta);
+            else if (unit === "min") dt.setUTCMinutes(dt.getUTCMinutes() + delta);
+            else if (unit === "sec") dt.setUTCSeconds(dt.getUTCSeconds() + delta);
+            writeNativeFromUTC(dt);
+            recomputeAndRenderAll(true);
+          } else if (_ttMode === "transit") {
+            const dt = new Date((state.transitInstant || new Date()).getTime());
+            if (unit === "year") dt.setFullYear(dt.getFullYear() + delta);
+            else if (unit === "month") dt.setMonth(dt.getMonth() + delta);
+            else if (unit === "day") dt.setDate(dt.getDate() + delta);
+            else if (unit === "hour") dt.setHours(dt.getHours() + delta);
+            else if (unit === "min") dt.setMinutes(dt.getMinutes() + delta);
+            else if (unit === "sec") dt.setSeconds(dt.getSeconds() + delta);
+            state.transitInstant = dt;
+            syncTransitInputControls();
+            renderWorksheetTransit();
+            if (state.activeTab === "transits") renderTransits();
+            updateTimeToolReadout();
+          }
+        });
+      });
+
+      document.getElementById("btn-tt-sync-transit-now").addEventListener("click", () => {
+        state.transitInstant = new Date();
+        _ttTransitOrigin = new Date(state.transitInstant.getTime());
+        syncTransitInputControls();
+        renderWorksheetTransit();
+        if (state.activeTab === "transits") renderTransits();
+        updateTimeToolReadout();
+        showToast(isHi() ? "गोचर कुंडली वर्तमान समय पर अपडेट की गई" : "Transit chart synced to current date & time");
+      });
+
+      document.getElementById("btn-tt-sync-natal-now").addEventListener("click", () => {
+        const now = new Date();
+        state.native.date = `${now.getFullYear()}-${vnPad2(now.getMonth() + 1)}-${vnPad2(now.getDate())}`;
+        state.native.time = `${vnPad2(now.getHours())}:${vnPad2(now.getMinutes())}:${vnPad2(now.getSeconds())}`;
+        recomputeAndRenderAll(true);
+        showToast(isHi() ? "वर्तमान समय पर प्रश्न कुंडली तैयार" : "Natal chart set to current date & time (Prashna)");
+      });
+
+      document.getElementById("btn-tt-reset").addEventListener("click", () => {
+        if (_ttMode === "natal" && _ttOrigin) {
+          state.native.date = _ttOrigin.date;
+          state.native.time = _ttOrigin.time;
+          recomputeAndRenderAll(true);
+          showToast(isHi() ? "मूल जन्म समय बहाल किया गया" : "Reset to original birth date & time");
+        } else if (_ttMode === "transit") {
+          state.transitInstant = _ttTransitOrigin ? new Date(_ttTransitOrigin.getTime()) : new Date();
+          syncTransitInputControls();
+          renderWorksheetTransit();
+          if (state.activeTab === "transits") renderTransits();
+          updateTimeToolReadout();
+          showToast(isHi() ? "गोचर समय रीसेट किया गया" : "Reset transit date & time");
+        }
+      });
+
+      document.getElementById("btn-tt-apply").addEventListener("click", () => {
+        if (_ttMode === "natal") {
+          const idx = state.savedCharts.findIndex(x => x.id === state.native.id);
+          if (idx >= 0) {
+            state.savedCharts[idx].date = state.native.date;
+            state.savedCharts[idx].time = state.native.time;
+            saveChartsToStorage(state.savedCharts);
+          }
+          _ttOrigin = { id: state.native.id, date: state.native.date, time: state.native.time };
+          showToast(isHi() ? `जन्म समय अपडेट किया गया: ${state.native.date} ${state.native.time}` : `Applied birth time: ${state.native.date} ${state.native.time}`);
+        } else if (_ttMode === "transit") {
+          _ttTransitOrigin = new Date((state.transitInstant || new Date()).getTime());
+          showToast(isHi() ? "गोचर समय लागू किया गया" : "Applied transit date & time");
+        }
+        document.getElementById("vn-time-tool-popup").classList.add("hidden");
+        stopTimeToolClock();
+      });
+
+      // Drag-to-move Time Tool pop-up so user can position it clear of any chart
+      (function wireTimeToolDrag() {
+        const pop = document.getElementById("vn-time-tool-popup");
+        const handle = document.getElementById("vn-tt-drag-handle");
+        if (!pop || !handle) return;
+        let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+        function onStart(e) {
+          if (e.target && e.target.closest("button")) return;
+          const pt = e.touches ? e.touches[0] : e;
+          const rect = pop.getBoundingClientRect();
+          dragging = true;
+          startX = pt.clientX; startY = pt.clientY;
+          origLeft = rect.left; origTop = rect.top;
+          pop.style.left = rect.left + "px";
+          pop.style.top = rect.top + "px";
+          pop.style.right = "auto";
+          pop.style.bottom = "auto";
+        }
+        function onMove(e) {
+          if (!dragging) return;
+          const pt = e.touches ? e.touches[0] : e;
+          const nx = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, origLeft + (pt.clientX - startX)));
+          const ny = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight - 8, origTop + (pt.clientY - startY)));
+          pop.style.left = nx + "px";
+          pop.style.top = ny + "px";
+        }
+        function onEnd() { dragging = false; }
+        handle.addEventListener("mousedown", onStart);
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onEnd);
+        handle.addEventListener("touchstart", onStart, { passive: true });
+        window.addEventListener("touchmove", onMove, { passive: true });
+        window.addEventListener("touchend", onEnd);
+      })();
 
       // Worksheet varga selectors
       document.getElementById("ws-chart1-varga").addEventListener("change", e => { state.wsChart1Varga = Number(e.target.value); state.chartRotations["ws1"] = 0; renderWorksheet(); });
