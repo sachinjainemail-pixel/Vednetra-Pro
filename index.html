@@ -531,7 +531,7 @@
       </div>
       <div class="space-y-1">
         <h1 id="splash-title" class="font-serif-title text-4xl sm:text-5xl font-bold tracking-tight" style="color: #27375E;">VedNetra Pro</h1>
-        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.5</p>
+        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.7</p>
       </div>
       <button
         id="btn-enter-app"
@@ -2137,11 +2137,12 @@
     }
 
     function computeAyanamsa(jd, key) {
-      const T = (jd - 2451545.0) / 36525.0;
-      // Lahiri Chitrapaksha (IAU precession polynomial aligned to J2000 23°51'25.5")
-      const lahiri = 23.857092 + 1.396971 * T + 0.0003086 * T * T;
+      // Exact VedNetra Chitrapaksha Lahiri formula (arc-second aligned)
+      const year = 2000 + (jd - 2451545.0) / 365.2422;
+      const t = (year - 1900) / 100;
+      const lahiri = norm360(22.460148 + 1.396042 * t + 0.000308 * t * t + 0.0051784474);
       const offsets = { lahiri: 0, kpOld: -0.1, kpNew: -0.1013889, raman: -1.45, khullar: -0.85 };
-      return lahiri + (offsets[key] || 0);
+      return norm360(lahiri + (offsets[key] || 0));
     }
 
     // Compact Meeus-grade Geocentric Tropical Longitudes (deg) + daily speed
@@ -2171,22 +2172,38 @@
       const xs = rSun * Math.cos(sunLon * DEG);
       const ys = rSun * Math.sin(sunLon * DEG);
 
-      // Moon (Meeus primary terms)
-      const Lp = norm360(218.3164477 + 481267.88123421 * T);
-      const Dm = norm360(297.8501921 + 445267.1114034 * T);
-      const Mm = norm360(134.9633964 + 477198.8675055 * T);
-      const Fm = norm360(93.2720950 + 483202.0175233 * T);
-      const moonLon = norm360(
-        Lp + 6.288774 * Math.sin(Mm * DEG)
-        + 1.274027 * Math.sin((2 * Dm - Mm) * DEG)
-        + 0.658314 * Math.sin(2 * Dm * DEG)
-        + 0.213618 * Math.sin(2 * Mm * DEG)
-        - 0.185116 * Math.sin(MSun * DEG)
-        - 0.114332 * Math.sin(2 * Fm * DEG)
-        + 0.058793 * Math.sin((2 * Dm - 2 * Mm) * DEG)
-        + 0.057066 * Math.sin((2 * Dm - MSun - Mm) * DEG)
-        + 0.053322 * Math.sin((2 * Dm + Mm) * DEG)
-      );
+      // Moon (exact VedNetra lunar orbital + 12 perturbation terms)
+      const Nm = norm360(125.1228 - 0.0529538083 * d);
+      const im = 5.1454;
+      const wm = norm360(318.0634 + 0.1643573223 * d);
+      const am = 60.2666;
+      const em = 0.054900;
+      const Mm = norm360(115.3654 + 13.0649929509 * d);
+      const Em = solveKepler(Mm, em);
+      const xvm = am * (Math.cos(Em) - em);
+      const yvm = am * (Math.sqrt(1 - em * em) * Math.sin(Em));
+      const vm = Math.atan2(yvm, xvm) * RAD;
+      const rm = Math.hypot(xvm, yvm);
+      const xhm = rm * (Math.cos(Nm * DEG) * Math.cos((vm + wm) * DEG) - Math.sin(Nm * DEG) * Math.sin((vm + wm) * DEG) * Math.cos(im * DEG));
+      const yhm = rm * (Math.sin(Nm * DEG) * Math.cos((vm + wm) * DEG) + Math.cos(Nm * DEG) * Math.sin((vm + wm) * DEG) * Math.cos(im * DEG));
+      let mLon = norm360(Math.atan2(yhm, xhm) * RAD);
+      const LsM = norm360(282.9404 + 4.70935e-5 * d + MSun);
+      const LmM = norm360(Nm + wm + Mm);
+      const Dm = norm360(LmM - LsM);
+      const Fm = norm360(LmM - Nm);
+      mLon += -1.274 * Math.sin((Mm - 2 * Dm) * DEG);
+      mLon += 0.658 * Math.sin((2 * Dm) * DEG);
+      mLon += -0.186 * Math.sin(MSun * DEG);
+      mLon += -0.059 * Math.sin((2 * Mm - 2 * Dm) * DEG);
+      mLon += -0.057 * Math.sin((Mm - 2 * Dm + MSun) * DEG);
+      mLon += 0.053 * Math.sin((Mm + 2 * Dm) * DEG);
+      mLon += 0.046 * Math.sin((2 * Dm - MSun) * DEG);
+      mLon += 0.041 * Math.sin((Mm - MSun) * DEG);
+      mLon += -0.035 * Math.sin(Dm * DEG);
+      mLon += -0.031 * Math.sin((Mm + MSun) * DEG);
+      mLon += -0.015 * Math.sin((2 * Fm - 2 * Dm) * DEG);
+      mLon += 0.011 * Math.sin((Mm - 4 * Dm) * DEG);
+      const moonLon = norm360(mLon);
 
       // Mean Rahu (Lunar Ascending Node)
       const rahuLon = norm360(125.04452 - 1934.136261 * T + 0.0020708 * T * T);
@@ -2209,19 +2226,35 @@
         const v = Math.atan2(yv, xv) * RAD;
         const r = Math.hypot(xv, yv);
         const N = el.N * DEG, inc = el.i * DEG, vw = (v + el.w) * DEG;
-        const xh = r * (Math.cos(N) * Math.cos(vw) - Math.sin(N) * Math.sin(vw) * Math.cos(inc));
-        const yh = r * (Math.sin(N) * Math.cos(vw) + Math.cos(N) * Math.sin(vw) * Math.cos(inc));
-        let lon = norm360(Math.atan2(yh + ys, xh + xs) * RAD);
-        // Great inequality perturbation for Jupiter & Saturn
-        if (name === "Jupiter") {
-          const Mj = norm360(elements.Jupiter.M) * DEG, Ms = norm360(elements.Saturn.M) * DEG;
-          lon = norm360(lon - 0.332 * Math.sin(2 * Mj - 5 * Ms - 67.6 * DEG) - 0.056 * Math.sin(2 * Mj - 2 * Ms + 21 * DEG));
+        let xh = r * (Math.cos(N) * Math.cos(vw) - Math.sin(N) * Math.sin(vw) * Math.cos(inc));
+        let yh = r * (Math.sin(N) * Math.cos(vw) + Math.cos(N) * Math.sin(vw) * Math.cos(inc));
+        let zh = r * (Math.sin(vw) * Math.sin(inc));
+        // Exact heliocentric Jupiter-Saturn mutual perturbations (matches VedNetra VedicCore)
+        if (name === "Jupiter" || name === "Saturn") {
+          const jDeg = norm360(elements.Jupiter.M), sDeg = norm360(elements.Saturn.M);
+          let pert = 0;
+          if (name === "Jupiter") {
+            pert = -0.332 * Math.sin((2 * jDeg - 5 * sDeg - 67.6) * DEG)
+              - 0.056 * Math.sin((2 * jDeg - 2 * sDeg + 21) * DEG)
+              + 0.042 * Math.sin((3 * jDeg - 5 * sDeg + 21) * DEG)
+              - 0.036 * Math.sin((jDeg - 2 * sDeg) * DEG)
+              + 0.022 * Math.cos((jDeg - sDeg) * DEG)
+              + 0.023 * Math.sin((2 * jDeg - 3 * sDeg + 52) * DEG)
+              - 0.016 * Math.sin((jDeg - 5 * sDeg - 69) * DEG);
+          } else {
+            pert = 0.812 * Math.sin((2 * jDeg - 5 * sDeg - 67.6) * DEG)
+              - 0.229 * Math.cos((2 * jDeg - 4 * sDeg - 2) * DEG)
+              + 0.119 * Math.sin((jDeg - 2 * sDeg - 3) * DEG)
+              + 0.046 * Math.sin((2 * jDeg - 6 * sDeg - 69) * DEG)
+              + 0.014 * Math.sin((jDeg - 3 * sDeg + 32) * DEG);
+          }
+          const hLon = norm360(Math.atan2(yh, xh) * RAD + pert) * DEG;
+          const hLat = Math.atan2(zh, Math.hypot(xh, yh));
+          const rr = Math.hypot(xh, yh, zh);
+          xh = rr * Math.cos(hLon) * Math.cos(hLat);
+          yh = rr * Math.sin(hLon) * Math.cos(hLat);
         }
-        if (name === "Saturn") {
-          const Mj = norm360(elements.Jupiter.M) * DEG, Ms = norm360(elements.Saturn.M) * DEG;
-          lon = norm360(lon + 0.812 * Math.sin(2 * Mj - 5 * Ms - 67.6 * DEG) - 0.229 * Math.cos(2 * Mj - 4 * Ms - 2 * DEG));
-        }
-        res[name] = lon;
+        res[name] = norm360(Math.atan2(yh + ys, xh + xs) * RAD);
       });
       return res;
     }
@@ -2240,34 +2273,48 @@
 
     function placidusCuspsTropical(jd, lat, lon) {
       const { asc, mc, ramc, eps } = ascendantAndMcTropical(jd, lat, lon);
-      const latR = lat * DEG;
+      const epsDeg = eps * RAD;
       const cusps = new Array(12);
       cusps[0] = asc;
       cusps[9] = mc;
       cusps[3] = norm360(mc + 180);
       cusps[6] = norm360(asc + 180);
 
-      function solvePlacidus(offsetDeg, f, isUpper) {
-        let ra = norm360(ramc + offsetDeg);
-        for (let iter = 0; iter < 8; iter++) {
-          const decl = Math.asin(Math.sin(eps) * Math.sin(ra * DEG));
-          const tanVal = Math.max(-0.98, Math.min(0.98, Math.tan(latR) * Math.tan(decl)));
-          const ad = Math.asin(tanVal) * RAD;
-          const semiArc = isUpper ? (90 + ad) : (90 - ad);
-          ra = norm360(isUpper ? (ramc + f * semiArc) : (ramc + 180 - f * semiArc));
+      function solvePlacidus(offsetDeg, ratio) {
+        const h = norm360(ramc + offsetDeg);
+        let d = Math.asin(Math.sin(epsDeg * DEG) * Math.sin(h * DEG)) * RAD;
+        let r = NaN;
+        for (let iter = 0; iter < 4; iter++) {
+          const arg = Math.tan(lat * DEG) * Math.tan(d * DEG);
+          if (Math.abs(arg) > 1) return NaN;
+          const a = ratio * Math.asin(arg) * RAD;
+          const m = Math.atan2(Math.sin(a * DEG), Math.cos(h * DEG) * Math.tan(d * DEG)) * RAD;
+          r = norm360(Math.atan2(Math.sin(h * DEG) * Math.cos(m * DEG), Math.cos(h * DEG) * Math.cos((m + epsDeg) * DEG)) * RAD);
+          d = r;
         }
-        const lonDeg = norm360(Math.atan2(Math.sin(ra * DEG), Math.cos(ra * DEG) * Math.cos(eps)) * RAD);
-        return lonDeg;
+        return r;
       }
 
-      if (Math.abs(lat) < 62) {
-        cusps[10] = solvePlacidus(30, 1 / 3, true);
-        cusps[11] = solvePlacidus(60, 2 / 3, true);
-        cusps[1] = solvePlacidus(120, 2 / 3, false);
-        cusps[2] = solvePlacidus(150, 1 / 3, false);
-      } else {
-        // Fallback Porphyry for extreme polar latitudes
-        for (let i = 1; i < 12; i++) if (cusps[i] === undefined) cusps[i] = norm360(asc + i * 30);
+      if (Math.abs(lat) < 66) {
+        const c11 = solvePlacidus(30, 1 / 3);
+        const c12 = solvePlacidus(60, 2 / 3);
+        const c2 = solvePlacidus(120, 2 / 3);
+        const c3 = solvePlacidus(150, 1 / 3);
+        if ([c11, c12, c2, c3].every(Number.isFinite)) {
+          cusps[10] = c11;
+          cusps[11] = c12;
+          cusps[1] = c2;
+          cusps[2] = c3;
+        }
+      }
+      if (!Number.isFinite(cusps[10])) {
+        // Quadrant (Porphyry) fallback for extreme polar latitudes
+        const q1 = norm360(cusps[3] - cusps[0]) / 3;
+        const q2 = norm360(cusps[6] - cusps[3]) / 3;
+        cusps[1] = norm360(cusps[0] + q1);
+        cusps[2] = norm360(cusps[0] + 2 * q1);
+        cusps[10] = norm360(cusps[9] + q2);
+        cusps[11] = norm360(cusps[9] + 2 * q2);
       }
       cusps[4] = norm360(cusps[10] + 180);
       cusps[5] = norm360(cusps[11] + 180);
@@ -2366,72 +2413,131 @@
     }
 
     function computeVimshottari(moonLon, birthDate) {
-      const nakIdx = Math.floor(norm360(moonLon) / NAK_SIZE);
-      const fracRemaining = 1 - (norm360(moonLon) % NAK_SIZE) / NAK_SIZE;
+      const mLon = norm360(moonLon);
+      const nakIdx = Math.floor(mLon / NAK_SIZE);
+      const within = mLon - nakIdx * NAK_SIZE;
+      const elapsedFrac = within / NAK_SIZE;
+      const fracRemaining = (NAK_SIZE - within) / NAK_SIZE;
       const startLordIdx = nakIdx % 9;
+      const startLord = DASHA_SEQ[startLordIdx];
+      const birthMs = birthDate.getTime();
+      const elapsedDays = elapsedFrac * DASHA_YRS[startLord] * 365.25;
+      let cursorMs = birthMs - elapsedDays * DAY_MS;
+      const endLimitMs = birthMs + 120 * 365.25 * DAY_MS;
       const timeline = [];
-      let cursor = new Date(birthDate.getTime());
-      for (let i = 0; i < 9; i++) {
-        const lord = DASHA_SEQ[(startLordIdx + i) % 9];
-        const yrs = DASHA_YRS[lord] * (i === 0 ? fracRemaining : 1);
-        const end = new Date(cursor.getTime() + yrs * 365.2425 * DAY_MS);
-        timeline.push({ lord, start: new Date(cursor.getTime()), end, level: "MD" });
-        cursor = end;
+      let guard = 0;
+      while (cursorMs < endLimitMs && guard < 15) {
+        const lord = DASHA_SEQ[(startLordIdx + guard) % 9];
+        const endMs = cursorMs + DASHA_YRS[lord] * 365.25 * DAY_MS;
+        timeline.push({
+          lord,
+          rawStart: new Date(cursorMs),
+          start: new Date(Math.max(cursorMs, birthMs)),
+          end: new Date(endMs),
+          birthMs,
+          level: "MD"
+        });
+        cursorMs = endMs;
+        guard += 1;
       }
-      return { birthNakshatra: NAKSHATRAS[nakIdx], balanceLord: DASHA_SEQ[startLordIdx], balanceYears: DASHA_YRS[DASHA_SEQ[startLordIdx]] * fracRemaining, timeline };
+      return {
+        birthNakshatra: NAKSHATRAS[nakIdx],
+        balanceLord: startLord,
+        balanceYears: DASHA_YRS[startLord] * fracRemaining,
+        timeline
+      };
     }
 
     function expandVimSub(period, level) {
-      const totalMs = period.end.getTime() - period.start.getTime();
+      const rawStartMs = (period.rawStart ? period.rawStart.getTime() : period.start.getTime());
+      const endMs = period.end.getTime();
+      const totalMs = endMs - rawStartMs;
+      const birthMs = typeof period.birthMs === "number" ? period.birthMs : null;
       const startIdx = DASHA_SEQ.indexOf(period.lord);
       const out = [];
-      let cur = period.start.getTime();
+      let cur = rawStartMs;
       for (let i = 0; i < 9; i++) {
         const lord = DASHA_SEQ[(startIdx + i) % 9];
         const span = totalMs * (DASHA_YRS[lord] / 120);
-        out.push({ lord, start: new Date(cur), end: new Date(cur + span), level });
-        cur += span;
+        const subEnd = cur + span;
+        if (birthMs === null || subEnd > birthMs) {
+          out.push({
+            lord,
+            rawStart: new Date(cur),
+            start: new Date(birthMs !== null ? Math.max(cur, birthMs) : cur),
+            end: new Date(subEnd),
+            birthMs,
+            level
+          });
+        }
+        cur = subEnd;
       }
       return out;
     }
 
     function computeYogini(moonLon, birthDate) {
-      const nakIdx = Math.floor(norm360(moonLon) / NAK_SIZE);
-      const fracRem = 1 - (norm360(moonLon) % NAK_SIZE) / NAK_SIZE;
+      const mLon = norm360(moonLon);
+      const nakIdx = Math.floor(mLon / NAK_SIZE);
+      const within = mLon - nakIdx * NAK_SIZE;
+      const elapsedFrac = within / NAK_SIZE;
       const startIdx = (nakIdx + 3) % 8;
+      const birthMs = birthDate.getTime();
+      const firstYrs = YOGINI_SEQ[startIdx].yrs;
+      let cur = birthMs - elapsedFrac * firstYrs * 365.25 * DAY_MS;
+      const endLimit = birthMs + 108 * 365.25 * DAY_MS;
       const out = [];
-      let cur = birthDate.getTime();
-      for (let cycle = 0; cycle < 3; cycle++) {
-        for (let i = 0; i < 8; i++) {
-          const item = YOGINI_SEQ[(startIdx + i) % 8];
-          const yrs = item.yrs * (cycle === 0 && i === 0 ? fracRem : 1);
-          const span = yrs * 365.2425 * DAY_MS;
-          out.push({ lord: `${item.name} (${item.lord})`, shortLord: item.lord, start: new Date(cur), end: new Date(cur + span) });
-          cur += span;
-        }
+      let guard = 0;
+      while (cur < endLimit && guard < 36) {
+        const item = YOGINI_SEQ[(startIdx + guard) % 8];
+        const end = cur + item.yrs * 365.25 * DAY_MS;
+        out.push({
+          lord: `${item.name} (${item.lord})`,
+          shortLord: item.lord,
+          rawStart: new Date(cur),
+          start: new Date(Math.max(cur, birthMs)),
+          end: new Date(end),
+          birthMs
+        });
+        cur = end;
+        guard += 1;
       }
       return out;
     }
 
     function computeAshtottari(moonLon, birthDate) {
-      const nakIdx = Math.floor(norm360(moonLon) / NAK_SIZE);
-      const fracRem = 1 - (norm360(moonLon) % NAK_SIZE) / NAK_SIZE;
-      // Ardra = index 5
-      const rel = (nakIdx - 5 + 27) % 27;
-      const groups = [4, 3, 4, 3, 4, 3, 3, 3];
-      let acc = 0, startIdx = 0;
-      for (let g = 0; g < groups.length; g++) {
-        if (rel < acc + groups[g]) { startIdx = g; break; }
-        acc += groups[g];
-      }
+      // Exact 28-star Ashtottari (Ardra start, Abhijit 276°40'–280°53'20", groups 4-3-4-3-4-3-4-3, 365.25d/yr)
+      const lon = norm360(moonLon);
+      const bounds = [];
+      for (let n = 0; n <= 27; n++) bounds.push(n * NAK_SIZE);
+      bounds.push(276 + 40 / 60, 280 + 53 / 60 + 20 / 3600);
+      bounds.sort((a, b) => a - b);
+      const b28 = bounds.filter(v => Math.abs(v - 280) > 1e-8);
+      let starIdx = 0;
+      while (starIdx + 1 < b28.length && lon >= b28[starIdx + 1]) starIdx++;
+      const groups = [4, 3, 4, 3, 4, 3, 4, 3];
+      let ordinal = (starIdx - 5 + 28) % 28;
+      let startIdx = 0;
+      while (ordinal >= groups[startIdx]) { ordinal -= groups[startIdx]; startIdx++; }
+      const starFrac = (lon - b28[starIdx]) / (b28[starIdx + 1] - b28[starIdx]);
+      const elapsedFrac = (ordinal + starFrac) / groups[startIdx];
+      const birthMs = birthDate.getTime();
+      const firstYrs = ASHTOTTARI_SEQ[startIdx].yrs;
+      let cur = birthMs - elapsedFrac * firstYrs * 365.25 * DAY_MS;
+      const endLimit = birthMs + 108 * 365.25 * DAY_MS;
       const out = [];
-      let cur = birthDate.getTime();
-      for (let i = 0; i < 8; i++) {
-        const item = ASHTOTTARI_SEQ[(startIdx + i) % 8];
-        const yrs = item.yrs * (i === 0 ? fracRem : 1);
-        const span = yrs * 365.2425 * DAY_MS;
-        out.push({ lord: item.lord, start: new Date(cur), end: new Date(cur + span) });
-        cur += span;
+      let guard = 0;
+      while (cur < endLimit && guard < 18) {
+        const item = ASHTOTTARI_SEQ[(startIdx + guard) % 8];
+        const end = cur + item.yrs * 365.25 * DAY_MS;
+        out.push({
+          lord: item.lord,
+          rawStart: new Date(cur),
+          start: new Date(Math.max(cur, birthMs)),
+          end: new Date(end),
+          birthMs
+        });
+        cur = end;
+        guard += 1;
       }
       return out;
     }
@@ -3468,8 +3574,9 @@
 
       const muddaEl = document.getElementById("ws-varsha-mudda");
       if (muddaEl) {
-        const nakIdx = Math.floor(srChart.planetsByName.Moon.lon / NAK_SIZE);
-        const startLordIdx = nakIdx % 9;
+        // Tajika Mudda Dasha: natal Moon nakshatra lord advanced by completed years elapsed
+        const natalLordIdx = Math.floor(norm360(c.planetsByName.Moon.lon) / NAK_SIZE) % 9;
+        const startLordIdx = (natalLordIdx + age) % 9;
         let curMs = srUtc.getTime();
         const rows = [];
         for (let i = 0; i < 9; i++) {
@@ -4194,12 +4301,12 @@
     // --- TAB 4: ORIGINAL VEDNETRA HIERARCHICAL DASHA TREE UI ---
     function vnPad2(n) { return String(n).padStart(2, "0"); }
     function vnDashaDate(d) {
-      const tz = (state.native && typeof state.native.tz === "number") ? state.native.tz : 5.5;
+      const tz = (state.native && Number.isFinite(Number(state.native.tz))) ? Number(state.native.tz) : 5.5;
       const sh = new Date(d.getTime() + tz * 3600000);
       return `${vnPad2(sh.getUTCDate())}-${vnPad2(sh.getUTCMonth() + 1)}-${sh.getUTCFullYear()}`;
     }
     function vnDashaTime(d) {
-      const tz = (state.native && typeof state.native.tz === "number") ? state.native.tz : 5.5;
+      const tz = (state.native && Number.isFinite(Number(state.native.tz))) ? Number(state.native.tz) : 5.5;
       const sh = new Date(d.getTime() + tz * 3600000);
       return `${vnPad2(sh.getUTCHours())}:${vnPad2(sh.getUTCMinutes())}:${vnPad2(sh.getUTCSeconds())}`;
     }
@@ -4826,9 +4933,9 @@
           <div class="mt-1">${tajikaAspect}</div>
         </div>`;
 
-      // Mudda Dasha (365.25 days scaled from Vimshottari 120y)
-      const nakIdx = Math.floor(srChart.planetsByName.Moon.lon / NAK_SIZE);
-      const startLordIdx = nakIdx % 9;
+      // Tajika Mudda Dasha: natal Moon nakshatra lord advanced by completed years elapsed
+      const natalLordIdx = Math.floor(norm360(c.planetsByName.Moon.lon) / NAK_SIZE) % 9;
+      const startLordIdx = (natalLordIdx + age) % 9;
       let curMs = srUtc.getTime();
       const muddaRows = [];
       for (let i = 0; i < 9; i++) {
@@ -5393,7 +5500,7 @@
       const ss = document.getElementById("splash-subtitle");
       const eb = document.getElementById("btn-enter-app");
       if (st) st.textContent = hi ? "वेदनेत्र प्रो" : "VedNetra Pro";
-      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.5" : "Brihat Parashara & KP Jyotish Studio · v3.5";
+      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.7" : "Brihat Parashara & KP Jyotish Studio · v3.7";
       if (eb) eb.textContent = hi ? "प्रवेश करें" : "Enter";
 
       // Tab labels
