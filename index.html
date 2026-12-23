@@ -531,7 +531,7 @@
       </div>
       <div class="space-y-1">
         <h1 id="splash-title" class="font-serif-title text-4xl sm:text-5xl font-bold tracking-tight" style="color: #27375E;">VedNetra Pro</h1>
-        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.7</p>
+        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.10</p>
       </div>
       <button
         id="btn-enter-app"
@@ -581,22 +581,10 @@
               <span id="ln-ex-title" class="text-lg font-bold" style="color: var(--ink-primary);">Select Existing Chart</span>
               <span id="ln-saved-count" class="text-[11px] font-mono-num font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-gold-bg); color: var(--accent-gold);">3</span>
             </div>
-            <div id="ln-ex-desc" class="text-xs leading-relaxed" style="color: var(--ink-secondary);">Open any previously saved birth chart from your library and jump straight into Persona &amp; Worksheet.</div>
+            <div id="ln-ex-desc" class="text-xs leading-relaxed" style="color: var(--ink-secondary);">Open any previously saved birth chart organized by category and jump straight into Persona &amp; Worksheet.</div>
           </div>
           <span id="ln-ex-cta" class="mt-auto text-xs font-semibold inline-flex items-center gap-1" style="color: var(--accent-primary);">Browse Saved Charts →</span>
         </button>
-      </div>
-
-      <!-- STEP B: SAVED CHARTS PICKER VIEW -->
-      <div id="vn-launcher-saved" class="hidden vn-card overflow-hidden">
-        <div class="vn-panel-header px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <button id="btn-ln-back" type="button" class="vn-btn px-2.5 py-1 rounded text-xs font-medium inline-flex items-center gap-1">← <span id="ln-back-lbl">Back</span></button>
-            <span id="ln-saved-heading" class="text-sm font-semibold">Select a Saved Chart</span>
-          </div>
-          <input id="ln-saved-search" type="text" class="vn-input text-xs py-1 px-2.5" style="width: 210px;" placeholder="Filter by name or city..." />
-        </div>
-        <div id="ln-saved-list" class="p-3 space-y-2 max-h-[55vh] overflow-y-auto"></div>
       </div>
     </div>
   </div>
@@ -1670,11 +1658,77 @@
   <!-- ==================== MODAL: SAVED CHARTS LIBRARY ==================== -->
   <div id="saved-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3" style="background: rgba(13, 18, 27, 0.62); backdrop-filter: blur(2px);">
     <div class="vn-card w-full max-w-xl overflow-hidden">
-      <div class="vn-panel-header px-4 py-2.5 flex items-center justify-between">
+      <div class="vn-panel-header px-4 py-2.5 flex items-center justify-between gap-2">
         <span class="text-sm font-semibold">Saved Charts Library</span>
-        <button id="btn-close-saved-modal" type="button" class="vn-btn p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-saved-add-cat" type="button" class="vn-btn px-2 py-1 rounded text-[11px] font-semibold">+ Category</button>
+          <button id="btn-close-saved-modal" type="button" class="vn-btn p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
       </div>
-      <div id="saved-charts-list" class="p-3 space-y-2 max-h-[65vh] overflow-y-auto"></div>
+      <div id="saved-modal-cat-pills" class="px-3 pt-2.5 pb-1.5 flex flex-wrap items-center gap-1.5 border-b" style="border-color: var(--border-soft); background: var(--bg-elevated);"></div>
+      <div id="saved-charts-list" class="p-3 space-y-2 max-h-[60vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BROWSE SAVED CHARTS BY CATEGORY POP-UP ==================== -->
+  <div id="browse-cat-modal" class="fixed inset-0 hidden items-center justify-center p-3" style="z-index: 960; background: rgba(13, 18, 27, 0.68); backdrop-filter: blur(2px);">
+    <div class="vn-card w-full max-w-xl overflow-hidden">
+      <div class="vn-panel-header px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btn-ln-back" type="button" class="hidden vn-btn px-2.5 py-1 rounded text-xs font-medium inline-flex items-center gap-1 shrink-0">← <span id="ln-back-lbl">Categories</span></button>
+          <span id="ln-saved-heading" class="text-sm font-semibold truncate">Browse by Category</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-ln-add-cat" type="button" class="vn-btn px-2 py-1 rounded text-[11px] font-semibold">+ New Category</button>
+          <button id="btn-close-browse-cat" type="button" class="vn-btn p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+
+      <!-- POP-UP STEP 1: CATEGORY FOLDERS -->
+      <div id="ln-popup-cats-view" class="p-4 space-y-3">
+        <div id="ln-cat-heading" class="text-xs" style="color: var(--ink-secondary);">Choose a category folder to view and open its saved charts.</div>
+        <div id="ln-category-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[55vh] overflow-y-auto"></div>
+      </div>
+
+      <!-- POP-UP STEP 2: CHARTS INSIDE SELECTED CATEGORY -->
+      <div id="ln-popup-charts-view" class="hidden">
+        <div class="px-3 pt-2.5 pb-2 flex flex-wrap items-center justify-between gap-2 border-b" style="border-color: var(--border-soft); background: var(--bg-elevated);">
+          <div id="ln-saved-cat-pills" class="flex flex-wrap items-center gap-1.5"></div>
+          <input id="ln-saved-search" type="text" class="vn-input text-xs py-1 px-2.5" style="width: 190px;" placeholder="Filter by name or city..." />
+        </div>
+        <div id="ln-saved-list" class="p-3 space-y-2 max-h-[55vh] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SAVE CHART TO CATEGORY POP-UP ==================== -->
+  <div id="save-cat-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3" style="background: rgba(13, 18, 27, 0.68); backdrop-filter: blur(2px);">
+    <div class="vn-card w-full max-w-md overflow-hidden">
+      <div class="vn-panel-header px-4 py-2.5 flex items-center justify-between">
+        <span id="save-cat-title" class="text-sm font-semibold">Save Chart to Category</span>
+        <button id="btn-close-save-cat" type="button" class="vn-btn p-1 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3.5">
+        <div id="save-cat-chart-summary" class="p-2.5 rounded-lg border text-xs" style="background: var(--bg-elevated); border-color: var(--border-soft);"></div>
+
+        <div class="space-y-1.5">
+          <div id="save-cat-pick-lbl" class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--ink-muted);">Choose a Category</div>
+          <div id="save-cat-options" class="grid grid-cols-2 gap-2 max-h-[210px] overflow-y-auto"></div>
+        </div>
+
+        <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border-soft);">
+          <label id="save-cat-new-lbl" for="inp-new-cat-name" class="block text-[11px] font-semibold" style="color: var(--ink-secondary);">Or Create a New Category</label>
+          <div class="flex items-center gap-2">
+            <input id="inp-new-cat-name" type="text" class="vn-input text-xs py-1.5 px-2.5 flex-1" placeholder="e.g. Relatives, VIP Clients, Research..." />
+            <button id="btn-create-cat-inline" type="button" class="vn-btn px-3 py-1.5 rounded-md text-xs font-semibold shrink-0">+ Add</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t" style="border-color: var(--border-soft);">
+          <button id="btn-save-cat-skip" type="button" class="vn-btn px-3 py-1.5 rounded-md text-xs">Skip Saving</button>
+          <button id="btn-save-cat-confirm" type="button" class="vn-btn-primary px-4 py-1.5 rounded-md text-xs font-semibold">Save Chart</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1706,6 +1760,10 @@
       <div class="text-center pb-1.5 border-b" style="border-color: var(--border-soft);">
         <div id="vn-tt-datetime" class="text-base font-bold font-mono-num tracking-tight" style="color: var(--ink-primary);">05 Mar 1981 09:05:00</div>
         <div id="vn-tt-lagna-live" class="text-[11px] font-medium mt-0.5" style="color: var(--accent-crimson);">Lagna: —</div>
+        <div id="vn-tt-sync-badge" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background: rgba(4, 120, 87, 0.1); color: #047857;">
+          <span class="inline-block w-1.5 h-1.5 rounded-full" style="background: #10B981;"></span>
+          <span id="vn-tt-sync-text">Live Sync: Persona</span>
+        </div>
       </div>
       <div id="vn-tt-grid" class="grid grid-cols-2 gap-1.5">
         <button type="button" class="vn-tt-step-btn" data-tt-unit="year" data-tt-delta="-1">-1 Year</button>
@@ -1727,6 +1785,11 @@
       </div>
       <!-- Current Mode Quick Sync Actions -->
       <div id="vn-tt-current-actions" class="hidden space-y-1.5">
+        <select id="vn-tt-live-bg-mode" aria-label="Live Background Sync" class="vn-input text-[11px] font-semibold py-1 px-2 w-full">
+          <option value="transit">Live Background: Auto-Sync Transit</option>
+          <option value="natal">Live Background: Prashna (Natal)</option>
+          <option value="off">Live Background: Clock Only</option>
+        </select>
         <button id="btn-tt-sync-transit-now" type="button" class="vn-tt-apply-btn w-full text-xs">Sync Transit Chart to Now</button>
         <button id="btn-tt-sync-natal-now" type="button" class="vn-tt-action-btn w-full text-xs">Cast Prashna (Set Natal to Now)</button>
       </div>
@@ -2087,10 +2150,14 @@
     }
 
 
+    const DEFAULT_CATEGORIES = ["Family", "Friends", "Clients", "Case Studies", "Other"];
+    const CAT_HI_MAP = { "All": "सभी", "Family": "परिवार", "Friends": "मित्र", "Clients": "क्लाइंट्स", "Case Studies": "केस स्टडीज", "Other": "अन्य" };
+    function locCategory(cat) { return isHi() ? (CAT_HI_MAP[cat] || cat) : cat; }
+
     const DEFAULT_SAVED_CHARTS = [
-      { id: "sample-1", name: "Aarav Verma (Sample)", gender: "male", date: "1990-05-15", time: "14:30:00", tz: 5.5, lat: 28.6139, lon: 77.2090, place: "New Delhi, India" },
-      { id: "sample-2", name: "Meera Nair (Sample)", gender: "female", date: "1994-11-08", time: "06:45:00", tz: 5.5, lat: 19.0760, lon: 72.8777, place: "Mumbai, India" },
-      { id: "sample-3", name: "Rohan Kapoor (Sample)", gender: "male", date: "1986-02-22", time: "21:15:00", tz: 5.5, lat: 30.7333, lon: 76.7794, place: "Chandigarh, India" }
+      { id: "sample-1", name: "Aarav Verma (Sample)", gender: "male", date: "1990-05-15", time: "14:30:00", tz: 5.5, lat: 28.6139, lon: 77.2090, place: "New Delhi, India", category: "Family" },
+      { id: "sample-2", name: "Meera Nair (Sample)", gender: "female", date: "1994-11-08", time: "06:45:00", tz: 5.5, lat: 19.0760, lon: 72.8777, place: "Mumbai, India", category: "Friends" },
+      { id: "sample-3", name: "Rohan Kapoor (Sample)", gender: "male", date: "1986-02-22", time: "21:15:00", tz: 5.5, lat: 30.7333, lon: 76.7794, place: "Chandigarh, India", category: "Clients" }
     ];
 
     // Standard Parashari Ashtakavarga Benefic Offsets (1-indexed from each contributor)
@@ -2869,6 +2936,7 @@
         return {
           title: "D-1 Rasi",
           ascSign: chart.ascendant.sign,
+          ascDeg: chart.ascendant.deg,
           items: chart.planets.map(p => ({ name: p.name, sign: p.sign, deg: p.deg, retro: p.retrograde, combust: p.combust, vargottama: p.vargottama, dignity: p.dignity }))
         };
       }
@@ -2877,6 +2945,7 @@
       return {
         title: info.name,
         ascSign,
+        ascDeg: chart.ascendant.deg,
         items: chart.planets.map(p => {
           const s = computeVargaSign(p.lon, div);
           return { name: p.name, sign: s, deg: p.deg, retro: p.retrograde, combust: p.combust, vargottama: s === p.sign, dignity: getDignity(p.name, s) };
@@ -2906,6 +2975,8 @@
       const baseLabel = (opts && opts.centerLabel) || model.title || "D-1";
       const label = rotOff > 0 ? `${baseLabel} (H${rotOff + 1})` : baseLabel;
       const ascSign = (model.ascSign + rotOff) % 12;
+      const ascDegVal = (typeof model.ascDeg === "number" && !isNaN(model.ascDeg)) ? model.ascDeg : (state.chart && state.chart.ascendant ? state.chart.ascendant.deg : null);
+      const ascDegStr = (typeof ascDegVal === "number" && !isNaN(ascDegVal)) ? fmtDMS(ascDegVal, true) : "";
       const keyAttr = chartKey ? ` data-chart-key="${chartKey}" data-base-label="${baseLabel.replace(/"/g, '&quot;')}" data-orig-asc="${model.ascSign}"` : "";
 
       // Helper for one-tap rotation reset pill rendered inside any rotated chart
@@ -2956,14 +3027,19 @@
           svg += `<rect class="chart-house-poly" data-house="${h}" x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${isHl ? "var(--chart-highlight)" : "transparent"}" stroke="var(--chart-line)" stroke-width="1.2"/>`;
           if (s === ascSign) {
             svg += `<line x1="${x}" y1="${y+18}" x2="${x+18}" y2="${y}" stroke="var(--accent-crimson)" stroke-width="1.8" pointer-events="none"/>`;
-            svg += `<text x="${x+cw-6}" y="${y+14}" text-anchor="end" font-size="10" font-weight="700" fill="var(--accent-crimson)" pointer-events="none">Asc</text>`;
+            svg += `<text x="${x+cw-6}" y="${y+13.5}" text-anchor="end" font-size="10" font-weight="800" fill="var(--accent-crimson)" pointer-events="none">Asc</text>`;
+            if (ascDegStr) {
+              svg += `<text x="${x+cw-6}" y="${y+24}" text-anchor="end" font-size="8.8" font-weight="700" fill="var(--accent-crimson)" opacity="0.9" pointer-events="none">${ascDegStr}</text>`;
+            }
           }
           svg += `<text x="${x+5}" y="${y+15}" font-size="12.5" font-weight="700" fill="var(--accent-crimson)" pointer-events="none">${locSignShort(s)} <tspan font-size="9.5" font-weight="500" fill="var(--chart-house-num)">${cuspLbl}</tspan></text>`;
           const list = bySign[s];
-          const lineH = list.length > 4 ? 14 : 16.5;
+          const isFirstHouseS = (s === ascSign);
+          const baseY = isFirstHouseS ? 37 : 32;
+          const lineH = list.length > (isFirstHouseS ? 3 : 4) ? 13.2 : 16;
           list.forEach((it, idx) => {
-            const py = y + 32 + idx * lineH;
-            svg += `<text x="${x + cw / 2}" y="${py}" text-anchor="middle" font-size="${showDeg ? 12.0 : 13.5}" font-weight="700" class="pl-${it.name}" pointer-events="none">${formatPlanetTag(it, showDeg)}</text>`;
+            const py = y + baseY + idx * lineH;
+            svg += `<text x="${x + cw / 2}" y="${py}" text-anchor="middle" font-size="${showDeg ? 11.8 : 13.2}" font-weight="700" class="pl-${it.name}" pointer-events="none">${formatPlanetTag(it, showDeg)}</text>`;
           });
         }
         if (chartKey && rotOff > 0) {
@@ -3010,10 +3086,18 @@
         ];
         for (let s = 0; s < 12; s++) {
           const [cx, cy] = signCenters[s];
-          svg += `<text x="${cx}" y="${cy - 24}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-crimson)" pointer-events="none">${locSignShort(s)}${s === ascSign ? " ★" : ""}</text>`;
+          const isFirstE = (s === ascSign);
+          svg += `<text x="${cx}" y="${cy - (isFirstE ? 25 : 24)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-crimson)" pointer-events="none">${locSignShort(s)}</text>`;
+          if (isFirstE) {
+            svg += `<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--accent-crimson)" pointer-events="none">Asc</text>`;
+            if (ascDegStr) {
+              svg += `<text x="${cx}" y="${cy - 1}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--accent-crimson)" opacity="0.9" pointer-events="none">${ascDegStr}</text>`;
+            }
+          }
           const list = bySign[s];
           list.slice(0, 4).forEach((it, idx) => {
-            svg += `<text x="${cx}" y="${cy - 8 + idx * 14.5}" text-anchor="middle" font-size="11.8" font-weight="700" class="pl-${it.name}" pointer-events="none">${formatPlanetTag(it, false)}</text>`;
+            const py = isFirstE ? (cy + 12 + idx * 12.5) : (cy - 8 + idx * 14.5);
+            svg += `<text x="${cx}" y="${py}" text-anchor="middle" font-size="${isFirstE ? 11 : 11.8}" font-weight="700" class="pl-${it.name}" pointer-events="none">${formatPlanetTag(it, false)}</text>`;
           });
         }
         if (chartKey && rotOff > 0) {
@@ -3068,8 +3152,23 @@
         const [sx, sy] = signPos[h];
         svg += `<text x="${sx}" y="${sy}" text-anchor="middle" font-size="15.5" font-weight="700" fill="var(--accent-crimson)" opacity="0.88" pointer-events="none">${sNum}</text>`;
         const list = byHouse[h];
-        const [cx, cy] = textCenters[h];
-        const lineH = list.length > 4 ? 13.5 : 16;
+        let [cx, cy] = textCenters[h];
+        if (h === 1) {
+          if (list.length === 0) {
+            svg += `<text x="200" y="96" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--accent-crimson)" pointer-events="none">Asc</text>`;
+            if (ascDegStr) {
+              svg += `<text x="200" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent-crimson)" opacity="0.9" pointer-events="none">${ascDegStr}</text>`;
+            }
+          } else {
+            const ascY = list.length >= 4 ? 46 : 52;
+            svg += `<text x="200" y="${ascY}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--accent-crimson)" pointer-events="none">Asc</text>`;
+            if (ascDegStr) {
+              svg += `<text x="200" y="${ascY + 12.5}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent-crimson)" opacity="0.9" pointer-events="none">${ascDegStr}</text>`;
+            }
+            cy = list.length >= 4 ? 115 : 118;
+          }
+        }
+        const lineH = (h === 1 && list.length >= 4) ? 13 : (list.length > 4 ? 13.5 : 16);
         const startY = cy - ((list.length - 1) * lineH) / 2 + 4;
         list.forEach((it, idx) => {
           svg += `<text x="${cx}" y="${startY + idx * lineH}" text-anchor="middle" font-size="${showDeg ? 11.8 : 13.4}" font-weight="700" class="pl-${it.name}" pointer-events="none">${formatPlanetTag(it, showDeg)}</text>`;
@@ -3084,22 +3183,61 @@
     // 4. APPLICATION STATE & STORAGE
     // =========================================================================
     const STORAGE_KEY = "vednetra_pro_saved_charts_v1";
+    const CAT_STORAGE_KEY = "vednetra_pro_chart_categories_v1";
     function loadSavedCharts() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
+          if (Array.isArray(parsed) && parsed.length) {
+            return parsed.map(ch => Object.assign({ category: "Other" }, ch));
+          }
         }
       } catch (_) {}
-      return DEFAULT_SAVED_CHARTS.slice();
+      return DEFAULT_SAVED_CHARTS.map(ch => Object.assign({}, ch));
     }
     function persistSavedCharts(list) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
     }
+    function loadCategories(chartsList) {
+      let cats = DEFAULT_CATEGORIES.slice();
+      try {
+        const raw = localStorage.getItem(CAT_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            parsed.forEach(c => {
+              const clean = String(c || "").trim();
+              if (clean && !cats.some(x => x.toLowerCase() === clean.toLowerCase())) cats.push(clean);
+            });
+          }
+        }
+      } catch (_) {}
+      (chartsList || []).forEach(ch => {
+        const clean = String((ch && ch.category) || "").trim();
+        if (clean && !cats.some(x => x.toLowerCase() === clean.toLowerCase())) cats.push(clean);
+      });
+      return cats;
+    }
+    function persistCategories(list) {
+      try { localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+    function addChartCategory(name) {
+      const clean = String(name || "").trim();
+      if (!clean) return null;
+      const existing = state.categories.find(x => x.toLowerCase() === clean.toLowerCase());
+      if (existing) return existing;
+      state.categories.push(clean);
+      persistCategories(state.categories);
+      return clean;
+    }
 
+    const _initSavedCharts = loadSavedCharts();
     const state = {
-      savedCharts: loadSavedCharts(),
+      savedCharts: _initSavedCharts,
+      categories: loadCategories(_initSavedCharts),
+      launcherCategory: "All",
+      savedModalCategory: "All",
       native: null,
       chart: null,
       ayanKey: "lahiri",
@@ -3161,7 +3299,7 @@
       // Header Native Summary
       document.getElementById("hdr-native-name").textContent = state.native.name;
       document.getElementById("hdr-native-meta").textContent =
-        `${state.native.date} · ${state.native.time} · ${state.native.place || `${fmtCoordDMS(state.native.lat, true)}, ${fmtCoordDMS(state.native.lon, false)}`} · ${locSign(state.chart.ascendant.sign)} ${isHi() ? "लग्न" : "Lagna"}`;
+        `${state.native.date} · ${state.native.time} · ${state.native.place || `${fmtCoordDMS(state.native.lat, true)}, ${fmtCoordDMS(state.native.lon, false)}`} · ${locSign(state.chart.ascendant.sign)} ${fmtDMS(state.chart.ascendant.deg, true)} ${isHi() ? "लग्न" : "Lagna"}`;
       document.getElementById("saved-count-badge").textContent = String(state.savedCharts.length);
 
       // Panchanga Ribbon
@@ -3203,28 +3341,124 @@
       if (led) led.textContent = hi ? "अपनी लाइब्रेरी से पहले से सहेजी गई किसी भी कुंडली को खोलें।" : "Open any previously saved birth chart from your library and jump straight into Persona & Worksheet.";
       if (lec) lec.textContent = hi ? "सहेजी गई कुंडलियां देखें →" : "Browse Saved Charts →";
       if (lsh) lsh.textContent = hi ? "सहेजी गई कुंडली चुनें" : "Select a Saved Chart";
-      if (lblk) lblk.textContent = hi ? "वापस" : "Back";
+      if (lblk) lblk.textContent = hi ? "श्रेणियां" : "Categories";
+      if (typeof renderLauncherCategoryGrid === "function") renderLauncherCategoryGrid();
+      if (typeof renderLauncherSavedList === "function") renderLauncherSavedList();
       translateDomLanguage();
+    }
+
+    function countChartsInCategory(cat) {
+      if (cat === "All") return state.savedCharts.length;
+      return state.savedCharts.filter(ch => (ch.category || "Other") === cat).length;
+    }
+
+    function openBrowseCategoryModal(step) {
+      const modal = document.getElementById("browse-cat-modal");
+      const catsView = document.getElementById("ln-popup-cats-view");
+      const chartsView = document.getElementById("ln-popup-charts-view");
+      const backBtn = document.getElementById("btn-ln-back");
+      const headingEl = document.getElementById("ln-saved-heading");
+      if (!modal) return;
+      if (step === "charts") {
+        if (catsView) catsView.classList.add("hidden");
+        if (chartsView) chartsView.classList.remove("hidden");
+        if (backBtn) backBtn.classList.remove("hidden");
+        renderLauncherSavedList();
+      } else {
+        if (chartsView) chartsView.classList.add("hidden");
+        if (catsView) catsView.classList.remove("hidden");
+        if (backBtn) backBtn.classList.add("hidden");
+        if (headingEl) headingEl.textContent = isHi() ? "श्रेणी के अनुसार कुंडलियां" : "Browse by Category";
+        renderLauncherCategoryGrid();
+      }
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeBrowseCategoryModal() {
+      const modal = document.getElementById("browse-cat-modal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderLauncherCategoryGrid() {
+      const gridEl = document.getElementById("ln-category-grid");
+      const countEl = document.getElementById("ln-saved-count");
+      const catHead = document.getElementById("ln-cat-heading");
+      const addCatBtn = document.getElementById("btn-ln-add-cat");
+      if (countEl) countEl.textContent = String(state.savedCharts.length);
+      if (catHead) catHead.textContent = isHi() ? "किसी भी श्रेणी फ़ोल्डर पर क्लिक करें और कुंडली चुनें।" : "Choose a category folder to view and open its saved charts.";
+      if (addCatBtn) addCatBtn.textContent = isHi() ? "+ नई श्रेणी" : "+ New Category";
+      if (!gridEl) return;
+      const cats = ["All", ...state.categories];
+      gridEl.innerHTML = cats.map(cat => {
+        const cnt = countChartsInCategory(cat);
+        const icon = cat === "All" ? "🗂️" : cat === "Family" ? "🏠" : cat === "Friends" ? "🤝" : cat === "Clients" ? "💼" : cat === "Case Studies" ? "📚" : "📁";
+        return `<button type="button" data-ln-cat="${cat.replace(/"/g, "&quot;")}" class="p-3 rounded-lg border text-left flex items-center justify-between gap-2 transition hover:shadow-sm cursor-pointer" style="background:var(--bg-elevated);border-color:var(--border-soft);">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="text-base leading-none shrink-0">${icon}</span>
+            <span class="text-xs font-semibold truncate" style="color:var(--ink-primary);">${locCategory(cat)}</span>
+          </span>
+          <span class="text-[11px] font-mono-num font-bold px-2 py-0.5 rounded-full shrink-0" style="background:var(--accent-gold-bg);color:var(--accent-gold);">${cnt}</span>
+        </button>`;
+      }).join("");
+      gridEl.querySelectorAll("[data-ln-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.launcherCategory = btn.dataset.lnCat;
+          const searchEl = document.getElementById("ln-saved-search");
+          if (searchEl) searchEl.value = "";
+          openBrowseCategoryModal("charts");
+        });
+      });
     }
 
     function renderLauncherSavedList() {
       const listEl = document.getElementById("ln-saved-list");
+      const pillsEl = document.getElementById("ln-saved-cat-pills");
+      const headingEl = document.getElementById("ln-saved-heading");
       const countEl = document.getElementById("ln-saved-count");
       if (countEl) countEl.textContent = String(state.savedCharts.length);
+      if (headingEl) {
+        headingEl.textContent = state.launcherCategory === "All"
+          ? (isHi() ? "सभी सहेजी गई कुंडलियां" : "All Saved Charts")
+          : `${locCategory(state.launcherCategory)} (${countChartsInCategory(state.launcherCategory)})`;
+      }
+      if (pillsEl) {
+        const cats = ["All", ...state.categories];
+        pillsEl.innerHTML = cats.map(cat => {
+          const active = state.launcherCategory === cat;
+          const cnt = countChartsInCategory(cat);
+          return `<button type="button" data-ln-pill="${cat.replace(/"/g, "&quot;")}" class="${active ? "vn-btn-primary" : "vn-btn"} px-2.5 py-1 rounded-full text-[11px] font-medium">${locCategory(cat)} <span class="opacity-80 font-mono-num">(${cnt})</span></button>`;
+        }).join("");
+        pillsEl.querySelectorAll("[data-ln-pill]").forEach(b => {
+          b.addEventListener("click", () => {
+            state.launcherCategory = b.dataset.lnPill;
+            renderLauncherSavedList();
+          });
+        });
+      }
       if (!listEl) return;
       const q = ((document.getElementById("ln-saved-search") || {}).value || "").trim().toLowerCase();
       const filtered = state.savedCharts.map((ch, idx) => ({ ch, idx })).filter(({ ch }) => {
+        const chCat = ch.category || "Other";
+        if (state.launcherCategory !== "All" && chCat !== state.launcherCategory) return false;
         if (!q) return true;
-        return (ch.name || "").toLowerCase().includes(q) || (ch.place || "").toLowerCase().includes(q) || (ch.date || "").includes(q);
+        return (ch.name || "").toLowerCase().includes(q) || (ch.place || "").toLowerCase().includes(q) || (ch.date || "").includes(q) || chCat.toLowerCase().includes(q);
       });
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="text-xs p-3 text-center" style="color:var(--ink-muted);">${isHi() ? "कोई मेल खाती कुंडली नहीं मिली।" : "No matching saved charts found."}</div>`;
+        listEl.innerHTML = `<div class="text-xs p-4 text-center space-y-2" style="color:var(--ink-muted);">
+          <div>${isHi() ? `"${locCategory(state.launcherCategory)}" श्रेणी में कोई कुंडली नहीं मिली।` : `No charts saved in "${locCategory(state.launcherCategory)}" yet.`}</div>
+        </div>`;
         return;
       }
       listEl.innerHTML = filtered.map(({ ch, idx }) => `
         <div class="p-3 rounded-lg border flex items-center justify-between gap-2" style="background:var(--bg-elevated);border-color:var(--border-soft);">
           <div class="min-w-0">
-            <div class="text-sm font-semibold truncate">${ch.name}</div>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm font-semibold truncate">${ch.name}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0" style="background:var(--accent-gold-bg);color:var(--accent-gold);">${locCategory(ch.category || "Other")}</span>
+            </div>
             <div class="text-[11px] font-mono-num truncate" style="color:var(--ink-muted);">${ch.date} · ${ch.time} · ${ch.place || ""} (${fmtCoordDMS(ch.lat, true)}, ${fmtCoordDMS(ch.lon, false)})</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -3234,6 +3468,7 @@
       listEl.querySelectorAll("[data-ln-open]").forEach(btn => {
         btn.addEventListener("click", () => {
           state.native = Object.assign({}, state.savedCharts[Number(btn.dataset.lnOpen)]);
+          closeBrowseCategoryModal();
           hideLauncher();
           recomputeAndRenderAll();
           showToast(isHi() ? `कुंडली खोली गई: ${state.native.name}` : `Opened chart: ${state.native.name}`);
@@ -3244,18 +3479,13 @@
     function showLauncher(view) {
       state.inLauncher = true;
       const ln = document.getElementById("vn-launcher");
-      const ch = document.getElementById("vn-launcher-choice");
-      const sv = document.getElementById("vn-launcher-saved");
       if (ln) ln.classList.remove("vn-launcher-hidden");
+      const countEl = document.getElementById("ln-saved-count");
+      if (countEl) countEl.textContent = String(state.savedCharts.length);
       if (view === "saved") {
-        if (ch) ch.classList.add("hidden");
-        if (sv) sv.classList.remove("hidden");
-        renderLauncherSavedList();
+        openBrowseCategoryModal("cats");
       } else {
-        if (sv) sv.classList.add("hidden");
-        if (ch) ch.classList.remove("hidden");
-        const countEl = document.getElementById("ln-saved-count");
-        if (countEl) countEl.textContent = String(state.savedCharts.length);
+        closeBrowseCategoryModal();
       }
     }
 
@@ -3484,6 +3714,7 @@
       const gocharModel = {
         title: "Gochar",
         ascSign: c.ascendant.sign,
+        ascDeg: c.ascendant.deg,
         items: tChart.planets.map(p => ({ name: p.name, sign: p.sign, deg: p.deg, retro: p.retrograde }))
       };
       const svgEl = document.getElementById("ws-transit-svg");
@@ -3712,6 +3943,9 @@
       document.getElementById("ws-planets-tbody").innerHTML = rows.join("");
       renderWorksheetTransit();
       renderWorksheetVarsha();
+      if (state.highlightHouse) {
+        inspectHouse(((state.highlightHouse - 1 + rotOff) % 12) + 1);
+      }
     }
 
     function inspectHouse(h) {
@@ -3994,6 +4228,7 @@
       const kpModel = {
         title: "KP Bhava",
         ascSign: kp.cusps[0].sign,
+        ascDeg: kp.cusps[0].deg,
         cuspSigns: kp.cusps.map(cu => cu.sign),
         items: kp.planets.map(p => ({ name: p.name, sign: p.sign, deg: p.deg, retro: p.retrograde, forceHouse: p.house }))
       };
@@ -4408,9 +4643,24 @@
       targetEl.addEventListener("toggle", targetEl._charaToggleHandler, true);
     }
 
+    const _vimOpenPaths = {};
+    function _captureVimOpenPaths(targetEl) {
+      if (!targetEl || !targetEl.id) return;
+      const paths = [];
+      targetEl.querySelectorAll("details[open]").forEach(det => {
+        const lvl = det.dataset.lvl;
+        if (lvl === "md") paths.push(`md:${det.dataset.mdIdx}`);
+        else if (lvl === "ad") paths.push(`ad:${det.dataset.mdIdx}:${det.dataset.adIdx}`);
+        else if (lvl === "pd") paths.push(`pd:${det.dataset.mdIdx}:${det.dataset.adIdx}:${det.dataset.pdIdx}`);
+        else if (lvl === "sd") paths.push(`sd:${det.dataset.mdIdx}:${det.dataset.adIdx}:${det.dataset.pdIdx}:${det.dataset.sdIdx}`);
+      });
+      _vimOpenPaths[targetEl.id] = paths;
+    }
+
     function mountVimshottariTree(targetEl, mds, enqDt, compact) {
       if (!targetEl) return;
       const hi = isHi();
+      const savedPaths = targetEl.id ? (_vimOpenPaths[targetEl.id] || []) : [];
       targetEl.innerHTML = mds.map((md, mdIdx) => {
         const isAct = enqDt >= md.start && enqDt < md.end;
         return `<details class="vn-dasha-group vn-dasha-md${isAct ? " is-active" : ""}" data-lvl="md" data-md-idx="${mdIdx}">
@@ -4425,9 +4675,7 @@
       if (targetEl._vimToggleHandler) {
         targetEl.removeEventListener("toggle", targetEl._vimToggleHandler, true);
       }
-      targetEl._vimToggleHandler = function (ev) {
-        const det = ev.target;
-        if (!det || det.tagName !== "DETAILS" || !det.open) return;
+      function _populateVimNode(det) {
         const body = det.querySelector(":scope > [data-lazy]");
         if (!body || body.dataset.rendered === "1") return;
         const lvl = det.dataset.lvl;
@@ -4506,8 +4754,39 @@
             </div>`;
         }
         body.dataset.rendered = "1";
+      }
+      targetEl._vimToggleHandler = function (ev) {
+        const det = ev.target;
+        if (!det || det.tagName !== "DETAILS") return;
+        if (det.open) _populateVimNode(det);
+        _captureVimOpenPaths(targetEl);
       };
       targetEl.addEventListener("toggle", targetEl._vimToggleHandler, true);
+
+      // Restore previously expanded MD -> AD -> PD -> SD nodes so live Time Tool updates show shifting dates in place
+      if (savedPaths.length) {
+        const byLvl = { md: [], ad: [], pd: [], sd: [] };
+        savedPaths.forEach(p => {
+          const parts = p.split(":");
+          if (byLvl[parts[0]]) byLvl[parts[0]].push(parts.slice(1));
+        });
+        byLvl.md.forEach(([m]) => {
+          const d = targetEl.querySelector(`details[data-lvl="md"][data-md-idx="${m}"]`);
+          if (d) { d.open = true; _populateVimNode(d); }
+        });
+        byLvl.ad.forEach(([m, a]) => {
+          const d = targetEl.querySelector(`details[data-lvl="ad"][data-md-idx="${m}"][data-ad-idx="${a}"]`);
+          if (d) { d.open = true; _populateVimNode(d); }
+        });
+        byLvl.pd.forEach(([m, a, p]) => {
+          const d = targetEl.querySelector(`details[data-lvl="pd"][data-md-idx="${m}"][data-ad-idx="${a}"][data-pd-idx="${p}"]`);
+          if (d) { d.open = true; _populateVimNode(d); }
+        });
+        byLvl.sd.forEach(([m, a, p, s]) => {
+          const d = targetEl.querySelector(`details[data-lvl="sd"][data-md-idx="${m}"][data-ad-idx="${a}"][data-pd-idx="${p}"][data-sd-idx="${s}"]`);
+          if (d) { d.open = true; _populateVimNode(d); }
+        });
+      }
     }
 
     function renderDashas() {
@@ -4767,6 +5046,7 @@
       const gocharModel = {
         title: "Gochar",
         ascSign: c.ascendant.sign,
+        ascDeg: c.ascendant.deg,
         items: tChart.planets.map(p => ({ name: p.name, sign: p.sign, deg: p.deg, retro: p.retrograde }))
       };
       document.getElementById("transit-gochar-svg").innerHTML = renderChartSVG(gocharModel, state.chartStyle, { showDeg: true, centerLabel: "Gochar", chartKey: "transit-gochar" });
@@ -5451,25 +5731,67 @@
     }
 
     function openSavedModal() {
+      const pillsEl = document.getElementById("saved-modal-cat-pills");
       const listEl = document.getElementById("saved-charts-list");
-      listEl.innerHTML = state.savedCharts.map((ch, idx) => `
-        <div class="p-2.5 rounded-lg border flex items-center justify-between gap-2" style="background:var(--bg-elevated);border-color:var(--border-soft);">
-          <div class="min-w-0">
-            <div class="text-xs font-semibold truncate">${ch.name}</div>
-            <div class="text-[11px] font-mono-num truncate" style="color:var(--ink-muted);">${ch.date} · ${ch.time} · ${ch.place || ""} (${fmtCoordDMS(ch.lat, true)}, ${fmtCoordDMS(ch.lon, false)})</div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-load-chart="${idx}" class="vn-btn-primary px-2.5 py-1 rounded text-xs">Open</button>
-            ${state.savedCharts.length > 1 ? `<button type="button" data-del-chart="${idx}" class="vn-btn px-2 py-1 rounded text-xs" style="color:#B91C1C;">Delete</button>` : ""}
-          </div>
-        </div>`).join("");
+      const hi = isHi();
+      if (pillsEl) {
+        const cats = ["All", ...state.categories];
+        pillsEl.innerHTML = cats.map(cat => {
+          const active = state.savedModalCategory === cat;
+          const cnt = countChartsInCategory(cat);
+          return `<button type="button" data-sm-cat="${cat.replace(/"/g, "&quot;")}" class="${active ? "vn-btn-primary" : "vn-btn"} px-2.5 py-1 rounded-full text-[11px] font-medium">${locCategory(cat)} <span class="opacity-80 font-mono-num">(${cnt})</span></button>`;
+        }).join("");
+        pillsEl.querySelectorAll("[data-sm-cat]").forEach(b => {
+          b.addEventListener("click", () => {
+            state.savedModalCategory = b.dataset.smCat;
+            openSavedModal();
+          });
+        });
+      }
+
+      const filtered = state.savedCharts.map((ch, idx) => ({ ch, idx })).filter(({ ch }) => {
+        const chCat = ch.category || "Other";
+        return state.savedModalCategory === "All" || chCat === state.savedModalCategory;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="text-xs p-4 text-center" style="color:var(--ink-muted);">${hi ? "इस श्रेणी में कोई कुंडली नहीं है।" : "No charts in this category yet."}</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(({ ch, idx }) => `
+          <div class="p-2.5 rounded-lg border flex items-center justify-between gap-2" style="background:var(--bg-elevated);border-color:var(--border-soft);">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs font-semibold truncate">${ch.name}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0" style="background:var(--accent-gold-bg);color:var(--accent-gold);">${locCategory(ch.category || "Other")}</span>
+              </div>
+              <div class="text-[11px] font-mono-num truncate" style="color:var(--ink-muted);">${ch.date} · ${ch.time} · ${ch.place || ""} (${fmtCoordDMS(ch.lat, true)}, ${fmtCoordDMS(ch.lon, false)})</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-move-chart="${idx}" class="vn-btn px-2 py-1 rounded text-[11px]" title="Change Category">${hi ? "श्रेणी" : "Category"}</button>
+              <button type="button" data-load-chart="${idx}" class="vn-btn-primary px-2.5 py-1 rounded text-xs">${hi ? "खोलें" : "Open"}</button>
+              ${state.savedCharts.length > 1 ? `<button type="button" data-del-chart="${idx}" class="vn-btn px-2 py-1 rounded text-xs" style="color:#B91C1C;">${hi ? "हटाएं" : "Delete"}</button>` : ""}
+            </div>
+          </div>`).join("");
+      }
 
       listEl.querySelectorAll("[data-load-chart]").forEach(btn => {
         btn.addEventListener("click", () => {
           state.native = Object.assign({}, state.savedCharts[+btn.dataset.loadChart]);
           closeSavedModal();
           recomputeAndRenderAll();
-          showToast(`Opened chart: ${state.native.name}`);
+          showToast(hi ? `कुंडली खोली गई: ${state.native.name}` : `Opened chart: ${state.native.name}`);
+        });
+      });
+      listEl.querySelectorAll("[data-move-chart]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = +btn.dataset.moveChart;
+          const ch = state.savedCharts[idx];
+          if (!ch) return;
+          openSaveCategoryModal(ch, {
+            mode: "move",
+            editIdx: idx,
+            onDone: () => openSavedModal()
+          });
         });
       });
       listEl.querySelectorAll("[data-del-chart]").forEach(btn => {
@@ -5478,6 +5800,7 @@
           persistSavedCharts(state.savedCharts);
           openSavedModal();
           document.getElementById("saved-count-badge").textContent = String(state.savedCharts.length);
+          renderLauncherCategoryGrid();
         });
       });
 
@@ -5492,6 +5815,72 @@
       modal.classList.remove("flex");
     }
 
+    let _pendingSaveChart = null;
+    let _pendingSaveOpts = null;
+    let _selectedSaveCategory = "Family";
+
+    function renderSaveCategoryOptions() {
+      const optsEl = document.getElementById("save-cat-options");
+      if (!optsEl) return;
+      optsEl.innerHTML = state.categories.map(cat => {
+        const isSel = _selectedSaveCategory === cat;
+        const cnt = countChartsInCategory(cat);
+        const icon = cat === "Family" ? "🏠" : cat === "Friends" ? "🤝" : cat === "Clients" ? "💼" : cat === "Case Studies" ? "📚" : "📁";
+        return `<button type="button" data-pick-cat="${cat.replace(/"/g, "&quot;")}" class="p-2 rounded-lg border text-left flex items-center justify-between gap-1.5 text-xs font-semibold transition cursor-pointer" style="background:${isSel ? "var(--accent-gold-bg)" : "var(--bg-elevated)"};border-color:${isSel ? "var(--accent-gold)" : "var(--border-soft)"};color:${isSel ? "var(--accent-crimson)" : "var(--ink-primary)"};box-shadow:${isSel ? "0 0 0 1.5px var(--accent-gold)" : "none"};">
+          <span class="flex items-center gap-1.5 min-w-0"><span class="shrink-0">${icon}</span><span class="truncate">${locCategory(cat)}</span></span>
+          <span class="text-[10px] font-mono-num opacity-75 shrink-0">${cnt}</span>
+        </button>`;
+      }).join("");
+      optsEl.querySelectorAll("[data-pick-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          _selectedSaveCategory = btn.dataset.pickCat;
+          renderSaveCategoryOptions();
+        });
+      });
+    }
+
+    function openSaveCategoryModal(chartObj, opts) {
+      const hi = isHi();
+      _pendingSaveChart = Object.assign({}, chartObj);
+      _pendingSaveOpts = opts || { mode: "save" };
+      const existing = state.savedCharts.find(x => x.name === chartObj.name && x.date === chartObj.date);
+      _selectedSaveCategory = chartObj.category || (existing && existing.category) || state.categories[0] || "Family";
+
+      const titleEl = document.getElementById("save-cat-title");
+      const pickLbl = document.getElementById("save-cat-pick-lbl");
+      const newLbl = document.getElementById("save-cat-new-lbl");
+      const skipBtn = document.getElementById("btn-save-cat-skip");
+      const confBtn = document.getElementById("btn-save-cat-confirm");
+      const sumEl = document.getElementById("save-cat-chart-summary");
+      const inpNew = document.getElementById("inp-new-cat-name");
+
+      if (titleEl) titleEl.textContent = _pendingSaveOpts.mode === "move"
+        ? (hi ? "कुंडली की श्रेणी बदलें" : "Move Chart to Category")
+        : (hi ? "कुंडली को श्रेणी में सहेजें" : "Save Chart to Category");
+      if (pickLbl) pickLbl.textContent = hi ? "श्रेणी चुनें" : "Choose a Category";
+      if (newLbl) newLbl.textContent = hi ? "या नई श्रेणी जोड़ें" : "Or Create a New Category";
+      if (skipBtn) skipBtn.textContent = _pendingSaveOpts.mode === "move" ? (hi ? "रद्द करें" : "Cancel") : (hi ? "सहेजे बिना आगे बढ़ें" : "Skip Saving");
+      if (confBtn) confBtn.textContent = _pendingSaveOpts.mode === "move" ? (hi ? "श्रेणी अपडेट करें" : "Update Category") : (hi ? "कुंडली सहेजें" : "Save Chart");
+      if (inpNew) inpNew.value = "";
+      if (sumEl) {
+        sumEl.innerHTML = `<div class="font-semibold text-sm">${chartObj.name}</div>
+          <div class="text-[11px] font-mono-num mt-0.5" style="color:var(--ink-muted);">${chartObj.date} · ${chartObj.time} · ${chartObj.place || ""}</div>`;
+      }
+
+      renderSaveCategoryOptions();
+      const modal = document.getElementById("save-cat-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSaveCategoryModal() {
+      const modal = document.getElementById("save-cat-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      _pendingSaveChart = null;
+      _pendingSaveOpts = null;
+    }
+
 
     function applyLanguageUI() {
       const hi = isHi();
@@ -5500,7 +5889,7 @@
       const ss = document.getElementById("splash-subtitle");
       const eb = document.getElementById("btn-enter-app");
       if (st) st.textContent = hi ? "वेदनेत्र प्रो" : "VedNetra Pro";
-      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.7" : "Brihat Parashara & KP Jyotish Studio · v3.7";
+      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.10" : "Brihat Parashara & KP Jyotish Studio · v3.10";
       if (eb) eb.textContent = hi ? "प्रवेश करें" : "Enter";
 
       // Tab labels
@@ -5562,6 +5951,7 @@
       if (tabId === "matchpanchang") renderMatchPanchangTab();
       if (tabId === "remedies") renderRemediesTab();
       if (tabId === "reports") renderReport();
+      if (typeof updateTimeToolReadout === "function") updateTimeToolReadout();
       translateDomLanguage();
     }
 
@@ -5579,12 +5969,85 @@
         openNativeModal(true);
       });
       document.getElementById("btn-ln-existing").addEventListener("click", () => {
-        showLauncher("saved");
+        openBrowseCategoryModal("cats");
       });
       document.getElementById("btn-ln-back").addEventListener("click", () => {
-        showLauncher("choice");
+        openBrowseCategoryModal("cats");
       });
+      document.getElementById("btn-close-browse-cat").addEventListener("click", closeBrowseCategoryModal);
       document.getElementById("ln-saved-search").addEventListener("input", renderLauncherSavedList);
+      document.getElementById("btn-ln-add-cat").addEventListener("click", () => {
+        const name = window.prompt(isHi() ? "नई श्रेणी का नाम लिखें (जैसे: रिश्तेदार, VIP क्लाइंट्स):" : "Enter new category name (e.g. Relatives, VIP Clients):");
+        if (!name || !name.trim()) return;
+        const added = addChartCategory(name);
+        if (added) {
+          renderLauncherCategoryGrid();
+          showToast(isHi() ? `श्रेणी जोड़ी गई: ${added}` : `Category added: ${added}`);
+        }
+      });
+      document.getElementById("btn-saved-add-cat").addEventListener("click", () => {
+        const name = window.prompt(isHi() ? "नई श्रेणी का नाम लिखें:" : "Enter new category name:");
+        if (!name || !name.trim()) return;
+        const added = addChartCategory(name);
+        if (added) {
+          state.savedModalCategory = added;
+          openSavedModal();
+          renderLauncherCategoryGrid();
+          showToast(isHi() ? `श्रेणी जोड़ी गई: ${added}` : `Category added: ${added}`);
+        }
+      });
+      document.getElementById("btn-close-save-cat").addEventListener("click", closeSaveCategoryModal);
+      document.getElementById("btn-save-cat-skip").addEventListener("click", closeSaveCategoryModal);
+      document.getElementById("btn-create-cat-inline").addEventListener("click", () => {
+        const inp = document.getElementById("inp-new-cat-name");
+        const val = (inp ? inp.value : "").trim();
+        if (!val) return;
+        const added = addChartCategory(val);
+        if (added) {
+          _selectedSaveCategory = added;
+          if (inp) inp.value = "";
+          renderSaveCategoryOptions();
+          renderLauncherCategoryGrid();
+          showToast(isHi() ? `नई श्रेणी बनाई गई: ${added}` : `Created category: ${added}`);
+        }
+      });
+      document.getElementById("inp-new-cat-name").addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("btn-create-cat-inline").click();
+        }
+      });
+      document.getElementById("btn-save-cat-confirm").addEventListener("click", () => {
+        if (!_pendingSaveChart) { closeSaveCategoryModal(); return; }
+        // If user typed a new category name without clicking "+ Add", create and select it automatically!
+        const inp = document.getElementById("inp-new-cat-name");
+        const typed = (inp ? inp.value : "").trim();
+        if (typed) {
+          const added = addChartCategory(typed);
+          if (added) _selectedSaveCategory = added;
+        }
+        const chartToSave = Object.assign({}, _pendingSaveChart, { category: _selectedSaveCategory || "Other" });
+        const opts = _pendingSaveOpts || { mode: "save" };
+        if (opts.mode === "move" && typeof opts.editIdx === "number" && state.savedCharts[opts.editIdx]) {
+          state.savedCharts[opts.editIdx] = chartToSave;
+          if (state.native && state.native.id === chartToSave.id) state.native.category = chartToSave.category;
+        } else {
+          const existingIdx = state.savedCharts.findIndex(x => x.name === chartToSave.name && x.date === chartToSave.date);
+          if (existingIdx >= 0) state.savedCharts[existingIdx] = chartToSave;
+          else state.savedCharts.unshift(chartToSave);
+          state.native = Object.assign({}, chartToSave);
+        }
+        persistSavedCharts(state.savedCharts);
+        const badge = document.getElementById("saved-count-badge");
+        if (badge) badge.textContent = String(state.savedCharts.length);
+        renderLauncherCategoryGrid();
+        const savedCatLabel = locCategory(chartToSave.category);
+        const savedName = chartToSave.name;
+        const onDone = opts.onDone;
+        closeSaveCategoryModal();
+        if (typeof onDone === "function") onDone();
+        showToast(isHi() ? `"${savedName}" को "${savedCatLabel}" श्रेणी में सहेजा गया` : `Saved "${savedName}" to ${savedCatLabel}`);
+      });
 
       // Tabs
       document.querySelectorAll(".vn-tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.tab)));
@@ -5640,8 +6103,24 @@
       const TT_MONTHS_HI = ["जन","फर","मार्च","अप्रै","मई","जून","जुल","अग","सित","अक्टू","नव","दिस"];
       let _ttOrigin = null;
       let _ttTransitOrigin = null;
+      let _ttEnquiryOrigin = null;
       let _ttMode = "natal";
+      let _ttLiveBgMode = "transit";
       let _ttClockTimer = null;
+
+      const TT_TAB_LABELS = {
+        persona: ["Persona", "व्यक्तित्व"],
+        worksheet: ["Worksheet", "वर्कशीट"],
+        nakshatra: ["Nakshatra", "नक्षत्र"],
+        vargas: ["Vargas", "वर्ग कुंडली"],
+        kp: ["KP Studio", "केपी स्टूडियो"],
+        dashas: ["Dashas", "दशाएं"],
+        strength: ["Strength & AV", "बल एवं अष्टकवर्ग"],
+        transits: ["Transits", "गोचर"],
+        matchpanchang: ["Match & Panchang", "मिलान व पंचांग"],
+        remedies: ["Remedies", "उपाय"],
+        reports: ["Reports", "रिपोर्ट"]
+      };
 
       function parseNativeLocalDateTime(nat) {
         const [y, m, d] = (nat.date || "1990-01-01").split("-").map(Number);
@@ -5652,6 +6131,40 @@
         state.native.date = `${dt.getUTCFullYear()}-${vnPad2(dt.getUTCMonth() + 1)}-${vnPad2(dt.getUTCDate())}`;
         state.native.time = `${vnPad2(dt.getUTCHours())}:${vnPad2(dt.getUTCMinutes())}:${vnPad2(dt.getUTCSeconds())}`;
       }
+      function refreshTransitBackground(syncEnquiryDate) {
+        const dt = state.transitInstant || new Date();
+        syncTransitInputControls();
+        if (syncEnquiryDate) {
+          const enqStr = `${dt.getFullYear()}-${vnPad2(dt.getMonth() + 1)}-${vnPad2(dt.getDate())}`;
+          if (state.enquiryDate !== enqStr) {
+            state.enquiryDate = enqStr;
+            const enqInp = document.getElementById("dasha-enquiry-date");
+            if (enqInp) enqInp.value = enqStr;
+            syncDashaSelectionToDate(new Date(enqStr + "T12:00:00Z"));
+          }
+        }
+        renderWorksheetTransit();
+        if (state.activeTab === "worksheet") renderWorksheet();
+        else if (state.activeTab === "transits") renderTransitsTab();
+        else if (state.activeTab === "dashas") renderDashas();
+        else if (state.activeTab === "kp") renderKpStudio();
+        else if (state.activeTab === "matchpanchang") renderMatchPanchangTab();
+        else if (state.activeTab === "reports") renderReport();
+        updateTimeToolReadout();
+      }
+      function tickCurrentTimeTool() {
+        const now = new Date();
+        if (_ttLiveBgMode === "transit") {
+          state.transitInstant = now;
+          refreshTransitBackground(false);
+        } else if (_ttLiveBgMode === "natal") {
+          state.native.date = `${now.getFullYear()}-${vnPad2(now.getMonth() + 1)}-${vnPad2(now.getDate())}`;
+          state.native.time = `${vnPad2(now.getHours())}:${vnPad2(now.getMinutes())}:${vnPad2(now.getSeconds())}`;
+          recomputeAndRenderAll(true);
+        } else {
+          updateTimeToolReadout();
+        }
+      }
       function stopTimeToolClock() {
         if (_ttClockTimer) { clearInterval(_ttClockTimer); _ttClockTimer = null; }
       }
@@ -5659,7 +6172,7 @@
         stopTimeToolClock();
         const pop = document.getElementById("vn-time-tool-popup");
         if (pop && !pop.classList.contains("hidden") && _ttMode === "current") {
-          _ttClockTimer = setInterval(updateTimeToolReadout, 1000);
+          _ttClockTimer = setInterval(tickCurrentTimeTool, 1000);
         }
       }
       function formatLocalDateTimeDisplay(dt, hi) {
@@ -5670,6 +6183,8 @@
         const dt = state.transitInstant;
         const badge = document.getElementById("ws-transit-date-badge");
         if (badge) badge.textContent = `${dt.getFullYear()}-${vnPad2(dt.getMonth() + 1)}-${vnPad2(dt.getDate())} ${vnPad2(dt.getHours())}:${vnPad2(dt.getMinutes())}:${vnPad2(dt.getSeconds())}`;
+        const trInp = document.getElementById("transit-dt-input");
+        if (trInp) trInp.value = `${dt.getFullYear()}-${vnPad2(dt.getMonth() + 1)}-${vnPad2(dt.getDate())}T${vnPad2(dt.getHours())}:${vnPad2(dt.getMinutes())}`;
       }
       function updateTimeToolReadout() {
         const hi = isHi();
@@ -5694,6 +6209,18 @@
         const syncNtBtn = document.getElementById("btn-tt-sync-natal-now");
         if (syncTrBtn) syncTrBtn.textContent = hi ? "गोचर को वर्तमान समय पर सेट करें" : "Sync Transit Chart to Now";
         if (syncNtBtn) syncNtBtn.textContent = hi ? "प्रश्न कुंडली (जन्म समय को वर्तमान करें)" : "Cast Prashna (Set Natal to Now)";
+        const liveBgSel = document.getElementById("vn-tt-live-bg-mode");
+        if (liveBgSel) {
+          liveBgSel.options[0].textContent = hi ? "लाइव बैकग्राउंड: गोचर ऑटो-सिंक" : "Live Background: Auto-Sync Transit";
+          liveBgSel.options[1].textContent = hi ? "लाइव बैकग्राउंड: प्रश्न (जन्म)" : "Live Background: Prashna (Natal)";
+          liveBgSel.options[2].textContent = hi ? "लाइव बैकग्राउंड: केवल घड़ी" : "Live Background: Clock Only";
+        }
+        const syncTxt = document.getElementById("vn-tt-sync-text");
+        if (syncTxt) {
+          const tabPair = TT_TAB_LABELS[state.activeTab] || [state.activeTab, state.activeTab];
+          const tabName = hi ? tabPair[1] : tabPair[0];
+          syncTxt.textContent = hi ? `लाइव अपडेट: ${tabName}` : `Live Sync: ${tabName}`;
+        }
 
         const popEl = document.getElementById("vn-time-tool-popup");
         const isCompact = popEl && popEl.classList.contains("tt-size-s");
@@ -5764,6 +6291,9 @@
         if (!_ttTransitOrigin) {
           _ttTransitOrigin = new Date((state.transitInstant || new Date()).getTime());
         }
+        if (!_ttEnquiryOrigin) {
+          _ttEnquiryOrigin = state.enquiryDate;
+        }
         pop.classList.remove("hidden");
         updateTimeToolReadout();
         startTimeToolClockIfNeeded();
@@ -5782,45 +6312,72 @@
         updateTimeToolReadout();
         startTimeToolClockIfNeeded();
       });
+      const liveBgSelEl = document.getElementById("vn-tt-live-bg-mode");
+      if (liveBgSelEl) {
+        liveBgSelEl.addEventListener("change", e => {
+          _ttLiveBgMode = e.target.value;
+          if (_ttMode === "current") tickCurrentTimeTool();
+        });
+      }
+
+      function applyTimeToolStep(unit, delta) {
+        if (_ttMode === "natal") {
+          const dt = parseNativeLocalDateTime(state.native);
+          if (unit === "year") dt.setUTCFullYear(dt.getUTCFullYear() + delta);
+          else if (unit === "month") dt.setUTCMonth(dt.getUTCMonth() + delta);
+          else if (unit === "day") dt.setUTCDate(dt.getUTCDate() + delta);
+          else if (unit === "hour") dt.setUTCHours(dt.getUTCHours() + delta);
+          else if (unit === "min") dt.setUTCMinutes(dt.getUTCMinutes() + delta);
+          else if (unit === "sec") dt.setUTCSeconds(dt.getUTCSeconds() + delta);
+          writeNativeFromUTC(dt);
+          recomputeAndRenderAll(true);
+        } else if (_ttMode === "transit") {
+          const dt = new Date((state.transitInstant || new Date()).getTime());
+          if (unit === "year") dt.setFullYear(dt.getFullYear() + delta);
+          else if (unit === "month") dt.setMonth(dt.getMonth() + delta);
+          else if (unit === "day") dt.setDate(dt.getDate() + delta);
+          else if (unit === "hour") dt.setHours(dt.getHours() + delta);
+          else if (unit === "min") dt.setMinutes(dt.getMinutes() + delta);
+          else if (unit === "sec") dt.setSeconds(dt.getSeconds() + delta);
+          state.transitInstant = dt;
+          refreshTransitBackground(true);
+        }
+      }
 
       document.querySelectorAll(".vn-tt-step-btn").forEach(btn => {
+        let holdDelay = null;
+        let holdInterval = null;
+        let didRepeat = false;
+        const unit = btn.dataset.ttUnit;
+        const delta = Number(btn.dataset.ttDelta);
+        const stopHold = () => {
+          if (holdDelay) { clearTimeout(holdDelay); holdDelay = null; }
+          if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+        };
+        const startHold = () => {
+          stopHold();
+          didRepeat = false;
+          holdDelay = setTimeout(() => {
+            didRepeat = true;
+            applyTimeToolStep(unit, delta);
+            holdInterval = setInterval(() => applyTimeToolStep(unit, delta), 160);
+          }, 350);
+        };
+        btn.addEventListener("pointerdown", startHold);
+        btn.addEventListener("pointerup", stopHold);
+        btn.addEventListener("pointerleave", stopHold);
+        btn.addEventListener("pointercancel", stopHold);
         btn.addEventListener("click", () => {
-          const unit = btn.dataset.ttUnit;
-          const delta = Number(btn.dataset.ttDelta);
-          if (_ttMode === "natal") {
-            const dt = parseNativeLocalDateTime(state.native);
-            if (unit === "year") dt.setUTCFullYear(dt.getUTCFullYear() + delta);
-            else if (unit === "month") dt.setUTCMonth(dt.getUTCMonth() + delta);
-            else if (unit === "day") dt.setUTCDate(dt.getUTCDate() + delta);
-            else if (unit === "hour") dt.setUTCHours(dt.getUTCHours() + delta);
-            else if (unit === "min") dt.setUTCMinutes(dt.getUTCMinutes() + delta);
-            else if (unit === "sec") dt.setUTCSeconds(dt.getUTCSeconds() + delta);
-            writeNativeFromUTC(dt);
-            recomputeAndRenderAll(true);
-          } else if (_ttMode === "transit") {
-            const dt = new Date((state.transitInstant || new Date()).getTime());
-            if (unit === "year") dt.setFullYear(dt.getFullYear() + delta);
-            else if (unit === "month") dt.setMonth(dt.getMonth() + delta);
-            else if (unit === "day") dt.setDate(dt.getDate() + delta);
-            else if (unit === "hour") dt.setHours(dt.getHours() + delta);
-            else if (unit === "min") dt.setMinutes(dt.getMinutes() + delta);
-            else if (unit === "sec") dt.setSeconds(dt.getSeconds() + delta);
-            state.transitInstant = dt;
-            syncTransitInputControls();
-            renderWorksheetTransit();
-            if (state.activeTab === "transits") renderTransits();
-            updateTimeToolReadout();
-          }
+          stopHold();
+          if (didRepeat) { didRepeat = false; return; }
+          applyTimeToolStep(unit, delta);
         });
       });
 
       document.getElementById("btn-tt-sync-transit-now").addEventListener("click", () => {
         state.transitInstant = new Date();
         _ttTransitOrigin = new Date(state.transitInstant.getTime());
-        syncTransitInputControls();
-        renderWorksheetTransit();
-        if (state.activeTab === "transits") renderTransits();
-        updateTimeToolReadout();
+        refreshTransitBackground(true);
         showToast(isHi() ? "गोचर कुंडली वर्तमान समय पर अपडेट की गई" : "Transit chart synced to current date & time");
       });
 
@@ -5840,10 +6397,13 @@
           showToast(isHi() ? "मूल जन्म समय बहाल किया गया" : "Reset to original birth date & time");
         } else if (_ttMode === "transit") {
           state.transitInstant = _ttTransitOrigin ? new Date(_ttTransitOrigin.getTime()) : new Date();
-          syncTransitInputControls();
-          renderWorksheetTransit();
-          if (state.activeTab === "transits") renderTransits();
-          updateTimeToolReadout();
+          if (_ttEnquiryOrigin) {
+            state.enquiryDate = _ttEnquiryOrigin;
+            const enqInp = document.getElementById("dasha-enquiry-date");
+            if (enqInp) enqInp.value = _ttEnquiryOrigin;
+            syncDashaSelectionToDate(new Date(_ttEnquiryOrigin + "T12:00:00Z"));
+          }
+          refreshTransitBackground(false);
           showToast(isHi() ? "गोचर समय रीसेट किया गया" : "Reset transit date & time");
         }
       });
@@ -6237,17 +6797,18 @@
           lat: dmsPartsToDec(document.getElementById("inp-lat-d").value, document.getElementById("inp-lat-m").value, document.getElementById("inp-lat-s").value, document.getElementById("inp-lat-h").value),
           lon: dmsPartsToDec(document.getElementById("inp-lon-d").value, document.getElementById("inp-lon-m").value, document.getElementById("inp-lon-s").value, document.getElementById("inp-lon-h").value)
         };
+        const existingForCat = state.savedCharts.find(x => x.name === nextNative.name && x.date === nextNative.date);
+        if (existingForCat && existingForCat.category) nextNative.category = existingForCat.category;
+        const shouldSave = document.getElementById("inp-save-chart").checked;
         state.native = nextNative;
-        if (document.getElementById("inp-save-chart").checked) {
-          const existingIdx = state.savedCharts.findIndex(x => x.name === nextNative.name && x.date === nextNative.date);
-          if (existingIdx >= 0) state.savedCharts[existingIdx] = nextNative;
-          else state.savedCharts.unshift(nextNative);
-          persistSavedCharts(state.savedCharts);
-        }
         closeNativeModal();
         hideLauncher();
         recomputeAndRenderAll();
-        showToast(isHi() ? `${nextNative.name} की कुंडली तैयार है` : `Horoscope cast for ${nextNative.name}`);
+        if (shouldSave) {
+          openSaveCategoryModal(nextNative, { mode: "save" });
+        } else {
+          showToast(isHi() ? `${nextNative.name} की कुंडली तैयार है` : `Horoscope cast for ${nextNative.name}`);
+        }
       });
       // Sub-tab switchers & new module controls
       document.querySelectorAll(".tsub-btn").forEach(b => b.addEventListener("click", () => {
