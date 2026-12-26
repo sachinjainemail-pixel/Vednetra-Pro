@@ -515,6 +515,221 @@
       cursor: pointer;
     }
     .vn-tt-apply-btn:hover { filter: brightness(1.08); }
+
+    /* =========================================================================
+       RUNNING PANCHANG MODULE (v4.0 — 11-Section Vedic Panchang Suite)
+       ========================================================================= */
+    #vn-running-panchang {
+      position: fixed;
+      inset: 0;
+      z-index: 940;
+      background: #FFFDF8;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #vn-running-panchang.hidden { display: none; }
+    .rp-topbar {
+      background: linear-gradient(135deg, #D9531E 0%, #B83516 100%);
+      color: #FFFFFF;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .rp-dropdown-bar {
+      background: #F4C36A;
+      color: #4A1C0A;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 13.5px;
+      border-bottom: 1px solid #DF9E38;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .rp-tab-strip {
+      background: #F9D99B;
+      display: flex;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      border-bottom: 1.5px solid #D99B3B;
+      flex-shrink: 0;
+    }
+    .rp-tab-strip::-webkit-scrollbar { display: none; }
+    .rp-tab-btn {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #5A280C;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      cursor: pointer;
+      background: transparent;
+      transition: background 0.15s, color 0.15s;
+    }
+    .rp-tab-btn.active {
+      color: #8C1D0E;
+      border-bottom-color: #B83516;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .rp-ctx-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #4E2712;
+      color: #FFF4DF;
+      border-bottom: 2px solid #8C2634;
+      flex-shrink: 0;
+    }
+    .rp-ctx-cell {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      min-width: 0;
+    }
+    .rp-ctx-cell:first-child { border-right: 1px solid rgba(255, 224, 178, 0.25); }
+    .rp-ctx-ctrl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 224, 178, 0.18);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #FFD996;
+    }
+    .rp-ctx-arrow {
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #FFE4B5;
+      font-weight: 800;
+    }
+    .rp-ctx-arrow:hover { background: rgba(255, 255, 255, 0.14); }
+    .rp-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 10px 10px 28px;
+      background: #FAF5EB;
+    }
+    .rp-card {
+      background: #FFFFFF;
+      border: 1px solid #E5D4B8;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(78, 39, 18, 0.06);
+    }
+    .rp-card-title {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #B82218;
+      padding: 8px 10px;
+      background: #FFF9EF;
+      border-bottom: 1px solid #EBD8BA;
+    }
+    .rp-card-title.crimson {
+      background: #D90429;
+      color: #FFFFFF;
+      border-bottom: none;
+      letter-spacing: 0.01em;
+    }
+    .rp-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .rp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: #FFFFFF;
+    }
+    .rp-table th {
+      background: #FFE58F;
+      color: #3D1A08;
+      font-weight: 800;
+      padding: 6px 8px;
+      border: 1px solid #E6C775;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .rp-table td {
+      padding: 5.5px 8px;
+      border-bottom: 1px solid #F0E4CE;
+      border-right: 1px solid #F6ECDC;
+      color: #1F2430;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .rp-table tr:nth-child(even) td { background: #FFFDF7; }
+    .rp-table th.sticky-col-1, .rp-table td.sticky-col-1 {
+      position: sticky; left: 0; z-index: 2; background: #FFF8E7; font-weight: 700;
+    }
+    .rp-table th.sticky-col-1 { background: #FFD666; z-index: 3; }
+    .rp-table th.sticky-col-2, .rp-table td.sticky-col-2 {
+      position: sticky; left: 38px; z-index: 2; background: #FFFDF7;
+    }
+    .rp-table th.sticky-col-2 { background: #FFD666; z-index: 3; }
+    .rp-menu-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 970;
+      background: rgba(28, 35, 49, 0.55);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 52px;
+    }
+    .rp-menu-sheet.hidden { display: none; }
+    .rp-menu-list {
+      width: 100%;
+      max-width: 440px;
+      max-height: calc(100vh - 72px);
+      overflow-y: auto;
+      background: #FCE3B3;
+      border-radius: 10px;
+      overflow-x: hidden;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+      border: 1.5px solid #D99B3B;
+    }
+    .rp-menu-item {
+      width: 100%;
+      padding: 13px 16px;
+      text-align: center;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #8C1D0E;
+      border-bottom: 1px solid #E4BA72;
+      background: transparent;
+      cursor: pointer;
+      display: block;
+    }
+    .rp-menu-item:hover, .rp-menu-item.active { background: #F5C878; }
+    .rp-modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 980;
+      background: rgba(28, 35, 49, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .rp-modal-bg.hidden { display: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -531,7 +746,7 @@
       </div>
       <div class="space-y-1">
         <h1 id="splash-title" class="font-serif-title text-4xl sm:text-5xl font-bold tracking-tight" style="color: #27375E;">VedNetra Pro</h1>
-        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v3.10</p>
+        <p id="splash-subtitle" class="text-xs sm:text-sm tracking-widest uppercase font-medium" style="color: #8C2634;">Brihat Parashara &amp; KP Jyotish Studio · v4.1</p>
       </div>
       <button
         id="btn-enter-app"
@@ -550,17 +765,17 @@
 
   <!-- CHART LAUNCHER PAGE (CREATE NEW OR SELECT EXISTING) -->
   <div id="vn-launcher" class="vn-launcher-hidden" role="dialog" aria-modal="true" aria-label="Select or Create Horoscope">
-    <div class="w-full max-w-2xl mx-auto space-y-5">
+    <div class="w-full max-w-4xl mx-auto space-y-5">
       <div class="text-center space-y-1">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider" style="background: var(--accent-gold-bg); color: var(--accent-gold); border: 1px solid var(--border-soft);">
           <span id="ln-badge">VedNetra Pro Studio</span>
         </div>
         <h2 id="ln-heading" class="font-serif-title text-3xl sm:text-4xl font-bold" style="color: var(--ink-primary);">Begin Your Chart Session</h2>
-        <p id="ln-sub" class="text-xs sm:text-sm" style="color: var(--ink-secondary);">Create a new birth chart or open one from your saved library to enter the studio.</p>
+        <p id="ln-sub" class="text-xs sm:text-sm" style="color: var(--ink-secondary);">Create a new birth chart, open one from your saved library, or explore Running Panchang.</p>
       </div>
 
-      <!-- STEP A: TWO-OPTION CHOICE CARDS -->
-      <div id="vn-launcher-choice" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- STEP A: THREE-OPTION CHOICE CARDS -->
+      <div id="vn-launcher-choice" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <button id="btn-ln-new" type="button" class="vn-launcher-card p-6 text-left flex flex-col items-start gap-3 cursor-pointer">
           <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #27375E, #8C2634); color: #FFF8EB;">
             <i data-lucide="user-plus" class="w-6 h-6"></i>
@@ -585,7 +800,132 @@
           </div>
           <span id="ln-ex-cta" class="mt-auto text-xs font-semibold inline-flex items-center gap-1" style="color: var(--accent-primary);">Browse Saved Charts →</span>
         </button>
+
+        <button id="btn-ln-panchang" type="button" class="vn-launcher-card p-6 text-left flex flex-col items-start gap-3 cursor-pointer">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #D9531E, #B83516); color: #FFF8EB;">
+            <i data-lucide="sun" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1">
+            <div id="ln-rp-title" class="text-lg font-bold" style="color: var(--ink-primary);">Running Panchang</div>
+            <div id="ln-rp-desc" class="text-xs leading-relaxed" style="color: var(--ink-secondary);">Daily Panchang, Ephemeris, Planet (Nak/SubLord), Ascendant Ending, Monthly Panchang, Rahukaal, Yearly Yogas, Rasi &amp; Nakshatra Entry, Retrogression &amp; Combustion.</div>
+          </div>
+          <span id="ln-rp-cta" class="mt-auto text-xs font-semibold inline-flex items-center gap-1" style="color: #B83516;">Open Running Panchang →</span>
+        </button>
       </div>
+    </div>
+  </div>
+
+  <!-- RUNNING PANCHANG FULL-SCREEN MODULE -->
+  <div id="vn-running-panchang" class="hidden" role="dialog" aria-modal="true" aria-label="Running Panchang">
+    <div class="rp-topbar">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-rp-back" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;">← <span id="rp-back-lbl">Back</span></button>
+        <div class="flex items-center gap-1.5 min-w-0">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="1.5"/><polygon points="12,3 21,12 12,21 3,12"/><line x1="3" y1="3" x2="21" y2="21" opacity="0.6"/><line x1="21" y1="3" x2="3" y2="21" opacity="0.6"/></svg>
+          <span id="rp-hdr-title" class="font-bold text-base truncate">Running Panchang</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-rp-lang" type="button" class="px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer" style="background: rgba(255,255,255,0.2); color: #FFF;">● English</button>
+      </div>
+    </div>
+
+    <button id="btn-rp-section-menu" type="button" class="rp-dropdown-bar">
+      <span id="rp-active-section-lbl">Daily Panchang</span>
+      <span>▾</span>
+    </button>
+
+    <div id="rp-tab-strip" class="rp-tab-strip">
+      <button type="button" class="rp-tab-btn active" data-rp-tab="daily">Daily Panchang</button>
+      <button type="button" class="rp-tab-btn" data-rp-tab="ephemeris">Ephemeries</button>
+      <button type="button" class="rp-tab-btn" data-rp-tab="naksub">Planet(Nak/SubLord)</button>
+      <button type="button" class="rp-tab-btn" data-rp-tab="ascend">AscendantEnding</button>
+      <button type="button" class="rp-tab-btn" data-rp-tab="monthly">Panchang</button>
+      <button type="button" class="rp-tab-btn" data-rp-tab="rahukaal">Rahukaal</button>
+      <button type="button" class="rp-tab-btn" data-rp-tab="yoga">Yoga</button>
+      <button type="button" class="rp-tab-btn" data-rp-tab="rasi_entry">Rasi Entry</button>
+      <button type="button" class="rp-tab-btn" data-rp-tab="nak_entry">Nakshatra Entry</button>
+      <button type="button" class="rp-tab-btn" data-rp-tab="retro">Retrogression</button>
+      <button type="button" class="rp-tab-btn" data-rp-tab="combust">Planet Combust</button>
+    </div>
+
+    <div class="rp-ctx-bar">
+      <div class="rp-ctx-cell">
+        <div id="rp-date-main" class="text-xs sm:text-sm font-bold leading-tight">December 26, 2026</div>
+        <div id="rp-date-sub" class="text-[11px] opacity-85">Saturday</div>
+        <div class="rp-ctx-ctrl">
+          <button id="btn-rp-prev" type="button" class="rp-ctx-arrow" aria-label="Previous">‹</button>
+          <button id="btn-rp-pick-date" type="button" class="cursor-pointer hover:underline px-1">Click to Change</button>
+          <button id="btn-rp-next" type="button" class="rp-ctx-arrow" aria-label="Next">›</button>
+        </div>
+      </div>
+      <div class="rp-ctx-cell">
+        <div id="rp-city-main" class="text-xs sm:text-sm font-bold leading-tight truncate max-w-full">Delhi, India</div>
+        <div id="rp-city-sub" class="text-[10.5px] opacity-85 font-mono-num">28:39N 77:13E · Zone: 82:30E</div>
+        <div class="rp-ctx-ctrl justify-center">
+          <button id="btn-rp-pick-city" type="button" class="cursor-pointer hover:underline px-2">Click to Change</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="rp-body" class="rp-body">
+      <div id="rp-content" class="max-w-5xl mx-auto"></div>
+    </div>
+  </div>
+
+  <!-- RUNNING PANCHANG SECTION DROPDOWN MENU -->
+  <div id="rp-menu-sheet" class="rp-menu-sheet hidden" role="dialog" aria-modal="true">
+    <div class="rp-menu-list" id="rp-menu-list"></div>
+  </div>
+
+  <!-- RUNNING PANCHANG DATE/MONTH/YEAR PICKER MODAL -->
+  <div id="rp-date-modal" class="rp-modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-xl overflow-hidden shadow-2xl" style="background: #FFFFFF; border: 1.5px solid #D9531E;">
+      <div class="px-4 py-3 flex items-center justify-between text-white font-bold text-sm" style="background: linear-gradient(135deg, #D9531E, #B83516);">
+        <span id="rp-date-modal-title">SET DATE</span>
+        <button id="btn-rp-date-close" type="button" class="text-white text-lg leading-none cursor-pointer">×</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="rp-dp-day-wrap">
+          <label class="block text-xs font-bold mb-1" style="color: #4E2712;">Date</label>
+          <input id="rp-input-date" type="date" class="vn-input w-full text-sm font-semibold" />
+        </div>
+        <div id="rp-dp-month-wrap" class="hidden grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: #4E2712;">Month</label>
+            <select id="rp-input-month" class="vn-input w-full text-sm font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: #4E2712;">Year</label>
+            <input id="rp-input-myear" type="number" min="1900" max="2100" class="vn-input w-full text-sm font-semibold" />
+          </div>
+        </div>
+        <div id="rp-dp-year-wrap" class="hidden">
+          <label class="block text-xs font-bold mb-1" style="color: #4E2712;">Year</label>
+          <input id="rp-input-year" type="number" min="1900" max="2100" class="vn-input w-full text-sm font-semibold" />
+        </div>
+        <div class="flex items-center justify-center pt-1">
+          <button id="btn-rp-date-now" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer" style="border-color: #D9531E; color: #B83516; background: #FFF5E6;">⏱ Now</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t" style="border-color: #EFE2CC;">
+          <button id="btn-rp-date-cancel" type="button" class="py-2 rounded-lg text-xs font-bold text-white cursor-pointer" style="background: #E07A3F;">CANCEL</button>
+          <button id="btn-rp-date-ok" type="button" class="py-2 rounded-lg text-xs font-bold text-white cursor-pointer" style="background: #D9531E;">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RUNNING PANCHANG CITY PICKER MODAL -->
+  <div id="rp-city-modal" class="rp-modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md rounded-xl overflow-hidden shadow-2xl flex flex-col" style="background: #FFFFFF; border: 1.5px solid #D9531E; max-height: 82vh;">
+      <div class="px-4 py-3 flex items-center justify-between text-white font-bold text-sm" style="background: linear-gradient(135deg, #D9531E, #B83516);">
+        <span>Search Country / City</span>
+        <button id="btn-rp-city-close" type="button" class="text-white text-lg leading-none cursor-pointer">×</button>
+      </div>
+      <div class="p-3 border-b" style="border-color: #EFE2CC;">
+        <input id="rp-city-search" type="text" placeholder="Search 238 Indian &amp; global cities (e.g. Delhi, Mumbai, Chandigarh)..." class="vn-input w-full text-sm" />
+      </div>
+      <div id="rp-city-list" class="overflow-y-auto divide-y" style="border-color: #F2E7D5; max-height: 55vh;"></div>
     </div>
   </div>
 
@@ -3340,6 +3680,12 @@
       if (leti) leti.textContent = hi ? "सहेजी गई कुंडली चुनें" : "Select Existing Chart";
       if (led) led.textContent = hi ? "अपनी लाइब्रेरी से पहले से सहेजी गई किसी भी कुंडली को खोलें।" : "Open any previously saved birth chart from your library and jump straight into Persona & Worksheet.";
       if (lec) lec.textContent = hi ? "सहेजी गई कुंडलियां देखें →" : "Browse Saved Charts →";
+      const lrpt = document.getElementById("ln-rp-title");
+      const lrpd = document.getElementById("ln-rp-desc");
+      const lrpc = document.getElementById("ln-rp-cta");
+      if (lrpt) lrpt.textContent = hi ? "चलित पंचांग (Running Panchang)" : "Running Panchang";
+      if (lrpd) lrpd.textContent = hi ? "दैनिक पंचांग, ग्रह स्पष्ट (Ephemeris), नक्षत्र/सब-लॉर्ड, लग्न समाप्ति, मासिक पंचांग, राहुकाल, वार्षिक योग, राशि/नक्षत्र प्रवेश, वक्री एवं अस्त।" : "Daily Panchang, Ephemeris, Planet (Nak/SubLord), Ascendant Ending, Monthly Panchang, Rahukaal, Yearly Yogas, Rasi & Nakshatra Entry, Retrogression & Combustion.";
+      if (lrpc) lrpc.textContent = hi ? "चलित पंचांग खोलें →" : "Open Running Panchang →";
       if (lsh) lsh.textContent = hi ? "सहेजी गई कुंडली चुनें" : "Select a Saved Chart";
       if (lblk) lblk.textContent = hi ? "श्रेणियां" : "Categories";
       if (typeof renderLauncherCategoryGrid === "function") renderLauncherCategoryGrid();
@@ -5889,7 +6235,7 @@
       const ss = document.getElementById("splash-subtitle");
       const eb = document.getElementById("btn-enter-app");
       if (st) st.textContent = hi ? "वेदनेत्र प्रो" : "VedNetra Pro";
-      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v3.10" : "Brihat Parashara & KP Jyotish Studio · v3.10";
+      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v4.1" : "Brihat Parashara & KP Jyotish Studio · v4.1";
       if (eb) eb.textContent = hi ? "प्रवेश करें" : "Enter";
 
       // Tab labels
@@ -6860,6 +7206,1396 @@
         renderDailyPanchang();
       });
     }
+
+    // =========================================================================
+    // 6B. RUNNING PANCHANG MODULE (v4.0 — 11-SECTION VEDIC PANCHANG SUITE)
+    // =========================================================================
+    (function initRunningPanchangModule() {
+      const DEG2RAD = Math.PI / 180;
+      const RAD2DEG = 180 / Math.PI;
+      const RP_SECTIONS = [
+        { id: "daily",      en: "Daily Panchang",      hi: "दैनिक पंचांग",       mode: "day" },
+        { id: "ephemeris",  en: "Ephemeries",          hi: "ग्रह स्पष्ट (Ephemeris)", mode: "month" },
+        { id: "naksub",     en: "Planet(Nak/SubLord)", hi: "ग्रह (नक्षत्र/सब-लॉर्ड)", mode: "month" },
+        { id: "ascend",     en: "AscendantEnding",     hi: "लग्न समाप्ति",        mode: "month" },
+        { id: "monthly",    en: "Panchang",            hi: "मासिक पंचांग",        mode: "month" },
+        { id: "rahukaal",   en: "Rahukaal",            hi: "राहुकाल (मासिक)",     mode: "month" },
+        { id: "yoga",       en: "Yoga",                hi: "वार्षिक योग",         mode: "year" },
+        { id: "rasi_entry", en: "Rasi Entry",          hi: "राशि प्रवेश",         mode: "year" },
+        { id: "nak_entry",  en: "Nakshatra Entry",     hi: "नक्षत्र प्रवेश",      mode: "year" },
+        { id: "retro",      en: "Retrogression",       hi: "ग्रह वक्री / मार्गी",  mode: "year" },
+        { id: "combust",    en: "Planet Combust",      hi: "ग्रह अस्त / उदय",     mode: "year" }
+      ];
+
+      const RP_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const RP_MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const RP_DAYS_FULL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+      const RP_DAYS_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      const RP_SIGN_SHORT = ["Ari","Tau","Gem","Can","Leo","Vir","Lib","Sco","Sag","Cap","Aqu","Pis"];
+      const RP_SIGN_FULL = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+      const RP_PL_SHORT = { Sun:"Sun", Moon:"Mon", Mars:"Mar", Mercury:"Mer", Jupiter:"Jup", Venus:"Ven", Saturn:"Sat", Rahu:"Rah", Ketu:"Ket" };
+      const RP_NAK_SHORT = [
+        "Asvini","Bharani","Krittika","Rohini","Mrgsra","Ardra","Punrvsu","Pushya","Aslesa",
+        "Magha","P Phal","U Phal","Hasta","Chitra","Svati","Visakha","Anuradha","Jyestha",
+        "Moola","P Sadha","U Sadha","Sravna","Dhanish","Satbisha","P Bhad","U Bhad","Revati"
+      ];
+      const RP_YOGA_NAMES = [
+        "Vishkambha","Priti","Ayushman","Saubhagya","Shobhana","Atiganda","Sukarma","Dhriti","Shoola",
+        "Ganda","Vriddhi","Dhruva","Vyaghata","Harshana","Vajra","Siddhi","Vyatipata","Variyan",
+        "Parigha","Shiva","Siddha","Sadhya","Shubha","Shukla","Brahma","Indra","Vaidhriti"
+      ];
+      const RP_YOGA_SHORT = [
+        "Vis","Pri","Ayu","Sau","Sho","Ati","Suk","Dhr","Sho",
+        "Gan","Vri","Dhr","Vya","Har","Vaj","Sid","Vya","Var",
+        "Par","Shi","Sid","Sad","Shu","Shk","Bra","Ind","Vai"
+      ];
+      const RP_TITHI_NAMES = [
+        "Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami",
+        "Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi","Purnima",
+        "Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami",
+        "Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi","Amavasya"
+      ];
+      const RP_LUNAR_MONTHS = [
+        "Chaitra","Vaishakha","Jyeshtha","Ashadha","Shravana","Bhadrapada",
+        "Ashwin","Kartika","Margashirsha","Pausa","Magha","Phalguna"
+      ];
+      const RP_LUNAR_SHORT = ["Chai","Vais","Jyes","Asha","Shra","Bhad","Ashw","Kart","Marg","Paus","Magh","Phal"];
+      const RP_ANANDAADI = [
+        "Anand","Kaaldand","Dhoomr.","Prajap.","Saumya","Dhwaank.","Dhwaja","Srivats","Vajra",
+        "Mudgar","Chhatra","Mitra","Maanas","Padma","Lumbak","Utpaad","Mrityu","Kaan",
+        "Siddhi","Shubh","Amrit","Musal","Gad","Maatang","Raaksh.","Char","Sthir","Pravardh."
+      ];
+      const RP_ANANDAADI_START = [0, 20, 17, 15, 11, 8, 5]; // Sunday..Saturday offset into 28-fold cycle
+
+      const RP_CHAU_DAY = [
+        ["Udvega","Char","Labha","Amrit","Kaal","Shubh","Roga","Udvega"],
+        ["Amrit","Kaal","Shubh","Roga","Udvega","Char","Labha","Amrit"],
+        ["Roga","Udvega","Char","Labha","Amrit","Kaal","Shubh","Roga"],
+        ["Labha","Amrit","Kaal","Shubh","Roga","Udvega","Char","Labha"],
+        ["Shubh","Roga","Udvega","Char","Labha","Amrit","Kaal","Shubh"],
+        ["Char","Labha","Amrit","Kaal","Shubh","Roga","Udvega","Char"],
+        ["Kaal","Shubh","Roga","Udvega","Char","Labha","Amrit","Kaal"]
+      ];
+      const RP_CHAU_NIGHT = [
+        ["Shubh","Amrit","Char","Roga","Kaal","Labha","Udvega","Shubh"],
+        ["Char","Roga","Kaal","Labha","Udvega","Shubh","Amrit","Char"],
+        ["Kaal","Labha","Udvega","Shubh","Amrit","Char","Roga","Kaal"],
+        ["Udvega","Shubh","Amrit","Char","Roga","Kaal","Labha","Udvega"],
+        ["Amrit","Char","Roga","Kaal","Labha","Udvega","Shubh","Amrit"],
+        ["Roga","Kaal","Labha","Udvega","Shubh","Amrit","Char","Roga"],
+        ["Labha","Udvega","Shubh","Amrit","Char","Roga","Kaal","Labha"]
+      ];
+      const RP_CHALDEAN = ["Saturn","Jupiter","Mars","Sun","Venus","Mercury","Moon"];
+      const RP_WEEKDAY_HORA_START = [3, 6, 2, 5, 1, 4, 0]; // Sun, Mon, Tue, Wed, Thu, Fri, Sat -> index in RP_CHALDEAN
+
+      const RP_RAHU_SLOT = [8, 2, 7, 5, 6, 4, 3]; // 1-indexed eighth of daytime
+      const RP_YAMA_SLOT = [5, 4, 3, 2, 1, 7, 6];
+      const RP_GULIK_SLOT = [7, 6, 5, 4, 3, 2, 1];
+
+      const rpState = {
+        tab: "daily",
+        date: new Date(),
+        city: { name: "Delhi, India", lat: 28.65, lon: 77.2167, tz: 5.5 },
+        cache: {}
+      };
+
+      const p2 = n => String(Math.floor(Math.abs(n))).padStart(2, "0");
+      function rpFmtHM(hoursFloat) {
+        if (!isFinite(hoursFloat)) return "--";
+        let totalMin = Math.round(hoursFloat * 60);
+        if (totalMin < 0) totalMin += 1440;
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return `${p2(h)}:${p2(m)}`;
+      }
+      function rpFmtHMS(hoursFloat) {
+        if (!isFinite(hoursFloat)) return "--";
+        let totalSec = Math.round(hoursFloat * 3600);
+        if (totalSec < 0) totalSec += 86400;
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        return `${p2(h)}:${p2(m)}:${p2(s)}`;
+      }
+      function rpFmtLonSSDDMMSS(lon) {
+        const l = norm360(lon);
+        const s = Math.floor(l / 30);
+        const rem = l - s * 30;
+        const d = Math.floor(rem);
+        const mf = (rem - d) * 60;
+        const m = Math.floor(mf);
+        const sec = Math.floor((mf - m) * 60);
+        return `${p2(s)}:${p2(d)}:${p2(m)}:${p2(sec)}`;
+      }
+      function rpFmtDegDMS(deg) {
+        const d = Math.floor(deg);
+        const mf = (deg - d) * 60;
+        const m = Math.floor(mf);
+        const s = Math.floor((mf - m) * 60);
+        return `${p2(d)}:${p2(m)}:${p2(s)}`;
+      }
+      function rpFmtCoordCompact(val, isLat) {
+        const abs = Math.abs(val);
+        const d = Math.floor(abs);
+        const m = Math.round((abs - d) * 60);
+        const dir = isLat ? (val >= 0 ? "N" : "S") : (val >= 0 ? "E" : "W");
+        return `${p2(d)}:${p2(m)}${dir}`;
+      }
+      function rpTzToMeridian(tz) {
+        const deg = tz * 15;
+        return rpFmtCoordCompact(deg, false);
+      }
+
+      // Convert local (y, m0, d, localHours) to Julian Day (UTC)
+      function rpLocalToJD(y, m0, d, localH, tz) {
+        const utcMs = Date.UTC(y, m0, d, 0, 0, 0) + (localH - tz) * 3600000;
+        return toJulianDay(new Date(utcMs));
+      }
+
+      // Compute True Rahu tropical longitude (Meeus perturbation on Mean Node)
+      function rpTrueRahuTropical(jd) {
+        const T = (jd - 2451545.0) / 36525.0;
+        const meanNode = norm360(125.04452 - 1934.136261 * T + 0.0020708 * T * T);
+        const D = norm360(297.85036 + 445267.111480 * T) * DEG2RAD;
+        const M = norm360(357.52772 + 35999.050340 * T) * DEG2RAD;
+        const Mp = norm360(134.96298 + 477198.867398 * T) * DEG2RAD;
+        const F = norm360(93.27191 + 483202.017538 * T) * DEG2RAD;
+        const corr = -1.4979 * Math.sin(2 * (D - F))
+          - 0.1500 * Math.sin(M)
+          - 0.1226 * Math.sin(2 * D)
+          + 0.1176 * Math.sin(2 * F)
+          - 0.0801 * Math.sin(2 * (Mp - F));
+        return norm360(meanNode + corr);
+      }
+
+      // Fast sidereal positions at JD (Lahiri)
+      function rpSiderealPos(jd) {
+        const trop = tropicalPositions(jd);
+        const ayan = computeAyanamsa(jd, "lahiri");
+        const trueRah = norm360(rpTrueRahuTropical(jd) - ayan);
+        const res = { _tropSun: trop.Sun, _ayan: ayan };
+        ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"].forEach(k => {
+          res[k] = norm360(trop[k] - ayan);
+        });
+        res.RahuTrue = trueRah;
+        res.KetuTrue = norm360(trueRah + 180);
+        return res;
+      }
+
+      // Accurate Sunrise & Sunset (NOAA solar elevation) in local hours
+      function rpSunRiseSet(y, m0, d, lat, lon, tz) {
+        const jdNoon = rpLocalToJD(y, m0, d, 12, tz);
+        const n = jdNoon - 2451545.0;
+        const L = norm360(280.460 + 0.9856474 * n);
+        const g = norm360(357.528 + 0.9856003 * n) * DEG2RAD;
+        const lambda = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * DEG2RAD;
+        const eps = (23.439 - 0.0000004 * n) * DEG2RAD;
+        const sinDec = Math.sin(eps) * Math.sin(lambda);
+        const dec = Math.asin(sinDec);
+        const ra = Math.atan2(Math.cos(eps) * Math.sin(lambda), Math.cos(lambda)) * RAD2DEG;
+        let eotMin = 4 * (L - norm360(ra));
+        if (eotMin > 720) eotMin -= 1440;
+        if (eotMin < -720) eotMin += 1440;
+        const solarNoonH = 12 + tz - lon / 15 - eotMin / 60;
+        const latR = lat * DEG2RAD;
+        const cosH = (Math.sin(-0.8333 * DEG2RAD) - Math.sin(latR) * Math.sin(dec)) / (Math.cos(latR) * Math.cos(dec));
+        if (cosH > 1 || cosH < -1) return { rise: 6, set: 18, dur: 12 };
+        const H = Math.acos(cosH) * RAD2DEG / 15;
+        const rise = solarNoonH - H;
+        const set = solarNoonH + H;
+        return { rise, set, dur: set - rise };
+      }
+
+      // Accurate Moon Altitude at JD for Moonrise/Moonset
+      function rpMoonAlt(jd, lat, lon) {
+        const trop = tropicalPositions(jd);
+        const T = (jd - 2451545.0) / 36525.0;
+        const F = norm360(93.272095 + 483202.0175233 * T) * DEG2RAD;
+        const beta = (5.128122 * Math.sin(F)) * DEG2RAD;
+        const lam = trop.Moon * DEG2RAD;
+        const eps = (23.439291 - 0.0130042 * T) * DEG2RAD;
+        const sinDec = Math.sin(beta) * Math.cos(eps) + Math.cos(beta) * Math.sin(eps) * Math.sin(lam);
+        const dec = Math.asin(Math.max(-1, Math.min(1, sinDec)));
+        const ra = Math.atan2(Math.sin(lam) * Math.cos(eps) - Math.tan(beta) * Math.sin(eps), Math.cos(lam));
+        const gmst = norm360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T);
+        const lst = norm360(gmst + lon) * DEG2RAD;
+        const H = lst - ra;
+        const latR = lat * DEG2RAD;
+        return Math.asin(Math.max(-1, Math.min(1, Math.sin(latR) * Math.sin(dec) + Math.cos(latR) * Math.cos(dec) * Math.cos(H)))) * RAD2DEG;
+      }
+
+      function rpMoonRiseSet(y, m0, d, lat, lon, tz) {
+        const target = 0.125; // apparent horizon accounting for horizontal parallax & refraction
+        let rise = null, set = null;
+        let prevH = 0, prevAlt = rpMoonAlt(rpLocalToJD(y, m0, d, 0, tz), lat, lon) - target;
+        for (let h = 1; h <= 24; h++) {
+          const alt = rpMoonAlt(rpLocalToJD(y, m0, d, h, tz), lat, lon) - target;
+          if (prevAlt < 0 && alt >= 0 && rise === null) {
+            let lo = prevH, hi = h;
+            for (let k = 0; k < 10; k++) {
+              const mid = (lo + hi) / 2;
+              if (rpMoonAlt(rpLocalToJD(y, m0, d, mid, tz), lat, lon) - target < 0) lo = mid; else hi = mid;
+            }
+            rise = (lo + hi) / 2;
+          } else if (prevAlt >= 0 && alt < 0 && set === null) {
+            let lo = prevH, hi = h;
+            for (let k = 0; k < 10; k++) {
+              const mid = (lo + hi) / 2;
+              if (rpMoonAlt(rpLocalToJD(y, m0, d, mid, tz), lat, lon) - target >= 0) lo = mid; else hi = mid;
+            }
+            set = (lo + hi) / 2;
+          }
+          prevH = h; prevAlt = alt;
+        }
+        return { rise, set };
+      }
+
+      // Karana name from 0..59 index (6-degree half-tithi steps)
+      function rpKaranaName(kIdx, short) {
+        const idx = ((kIdx % 60) + 60) % 60;
+        if (idx === 0) return short ? "Kim" : "Kimstughna";
+        if (idx === 57) return short ? "Sha" : "Shakuni";
+        if (idx === 58) return short ? "Cha" : "Chatushpada";
+        if (idx === 59) return short ? "Nag" : "Naga";
+        const mov = ["Bava","Balava","Kaulava","Taitila","Garaja","Vanija","Vishti"];
+        const movS = ["Bav","Bal","Kau","Tai","Gar","Van","Vis"];
+        const m = (idx - 1) % 7;
+        return short ? movS[m] : mov[m];
+      }
+
+      // Binary search for exact local hour when a monotonically increasing angular index crosses next integer boundary
+      function rpFindNextCrossing(y, m0, d, tz, startH, maxH, fnVal) {
+        const v0 = fnVal(rpLocalToJD(y, m0, d, startH, tz));
+        const idx0 = Math.floor(v0);
+        let prevH = startH, prevIdx = idx0;
+        const step = 1.5;
+        for (let h = startH + step; h <= maxH + step; h += step) {
+          const hc = Math.min(h, maxH);
+          const idx = Math.floor(fnVal(rpLocalToJD(y, m0, d, hc, tz)));
+          if (idx !== prevIdx) {
+            let lo = prevH, hi = hc;
+            for (let k = 0; k < 14; k++) {
+              const mid = (lo + hi) / 2;
+              if (Math.floor(fnVal(rpLocalToJD(y, m0, d, mid, tz))) === prevIdx) lo = mid; else hi = mid;
+            }
+            return { idx: idx0, endH: (lo + hi) / 2, nextIdx: idx };
+          }
+          prevH = hc;
+          if (hc >= maxH) break;
+        }
+        return { idx: idx0, endH: null, nextIdx: null };
+      }
+
+      // Compute full Daily Panchang data for a given calendar date & city
+      function rpComputeDayData(y, m0, d, city) {
+        const tz = city.tz;
+        const sun = rpSunRiseSet(y, m0, d, city.lat, city.lon, tz);
+        const nextSun = rpSunRiseSet(y, m0, d + 1, city.lat, city.lon, tz);
+        const nextRiseH = 24 + nextSun.rise;
+        const moon = rpMoonRiseSet(y, m0, d, city.lat, city.lon, tz);
+        const dow = new Date(Date.UTC(y, m0, d)).getUTCDay();
+
+        const fnTithi = jd => { const p = rpSiderealPos(jd); return norm360(p.Moon - p.Sun) / 12; };
+        const fnNak   = jd => rpSiderealPos(jd).Moon / (360 / 27);
+        const fnYoga  = jd => norm360(rpSiderealPos(jd).Moon + rpSiderealPos(jd).Sun) / (360 / 27);
+        const fnKaran = jd => { const p = rpSiderealPos(jd); return norm360(p.Moon - p.Sun) / 6; };
+        const fnMRasi = jd => rpSiderealPos(jd).Moon / 30;
+
+        const tithiCross = rpFindNextCrossing(y, m0, d, tz, sun.rise, nextRiseH + 4, fnTithi);
+        const nakCross   = rpFindNextCrossing(y, m0, d, tz, sun.rise, nextRiseH + 4, fnNak);
+        const yogaCross  = rpFindNextCrossing(y, m0, d, tz, sun.rise, nextRiseH + 4, fnYoga);
+        const rasiCross  = rpFindNextCrossing(y, m0, d, tz, sun.rise, nextRiseH, fnMRasi);
+
+        // All Karanas occurring between sunrise and next sunrise (up to 3)
+        const karanas = [];
+        let kStart = sun.rise;
+        for (let i = 0; i < 3; i++) {
+          const kc = rpFindNextCrossing(y, m0, d, tz, kStart + 0.001, nextRiseH + 12, fnKaran);
+          karanas.push({ idx: kc.idx, name: rpKaranaName(kc.idx, false), short: rpKaranaName(kc.idx, true), startH: kStart, endH: kc.endH });
+          if (!kc.endH || kc.endH >= nextRiseH) break;
+          kStart = kc.endH;
+        }
+
+        const jdRise = rpLocalToJD(y, m0, d, sun.rise, tz);
+        const posRise = rpSiderealPos(jdRise);
+        const tIdx = ((tithiCross.idx % 30) + 30) % 30;
+        const paksha = tIdx < 15 ? "Shukla Paksh" : "Krishna Paksh";
+        const pakshShort = tIdx < 15 ? "S" : "K";
+        const tithiNum = (tIdx % 15) + 1;
+        const tithiLabel = `${RP_TITHI_NAMES[tIdx]}-${tithiNum}`;
+        const nIdx = ((nakCross.idx % 27) + 27) % 27;
+        const yIdx = ((yogaCross.idx % 27) + 27) % 27;
+        const mSign = Math.floor(posRise.Moon / 30);
+        const sSignNir = Math.floor(posRise.Sun / 30);
+        const sSignSay = Math.floor(posRise._tropSun / 30);
+        const sNakIdx = Math.floor(posRise.Sun / (360 / 27));
+
+        // Lunar month (Purnimanta): Sun sign + (paksha === Krishna ? 1 : 0) mapped to Chaitra..Phalguna
+        const masaIdx = (sSignNir + (tIdx >= 15 ? 1 : 0)) % 12;
+        const masaName = RP_LUNAR_MONTHS[masaIdx];
+        const masaShort = RP_LUNAR_SHORT[masaIdx];
+
+        // Saka & Vikram Samvat
+        const isBeforeChaitra = (m0 < 2) || (m0 === 2 && d < 22);
+        const saka = y - (isBeforeChaitra ? 79 : 78);
+        const samvat = y + (isBeforeChaitra ? 56 : 57);
+        const samvatKartik = y + (m0 < 10 ? 56 : 57);
+
+        // Agnivass: (tithiNum + (dow+1) + 1) % 4 -> 0,3 Prithvi, 1 Akash, 2 Paatal
+        const agniFor = (tn, wd) => {
+          const r = (tn + (wd + 1) + 1) % 4;
+          return (r === 0 || r === 3) ? "Prithvi" : (r === 1 ? "Akash" : "Paatal");
+        };
+        const agnivass = [{ name: agniFor(tithiNum, dow), upto: tithiCross.endH }];
+        if (tithiCross.endH && tithiCross.endH < nextRiseH) {
+          const nextTn = ((tIdx + 1) % 15) + 1;
+          agnivass.push({ name: agniFor(nextTn, dow), upto: nextRiseH });
+        }
+
+        // Ayan, Gola, Ritu from Tropical Sun
+        const tSun = posRise._tropSun;
+        const ayan = (tSun >= 270 || tSun < 90) ? "Uttarayan" : "Dakshinayan";
+        const gola = (tSun >= 0 && tSun < 180) ? "Uttar Gola" : "Dakshin Gola";
+        const rituIdx = Math.floor(norm360(tSun - 330) / 60);
+        const ritu = ["Vasant Ritu","Grishma Ritu","Varsha Ritu","Sharad Ritu","Hemant Ritu","Shisir Ritu"][rituIdx];
+
+        // Rahu / Yama / Gulik / Abhijit
+        const eighth = sun.dur / 8;
+        const rahuStart = sun.rise + (RP_RAHU_SLOT[dow] - 1) * eighth;
+        const yamaStart = sun.rise + (RP_YAMA_SLOT[dow] - 1) * eighth;
+        const gulikStart = sun.rise + (RP_GULIK_SLOT[dow] - 1) * eighth;
+        const midDay = sun.rise + sun.dur / 2;
+        const abhijitHalf = sun.dur / 30;
+        const abhijit = dow === 3 ? null : { start: midDay - abhijitHalf, end: midDay + abhijitHalf };
+
+        // Panchak (Moon in 306°40'..360°)
+        const panchak = (posRise.Moon >= 306.6667) ? { start: sun.rise, end: nextRiseH } : null;
+
+        // Bhadra (Vishti Karana)
+        const vishtiK = karanas.find(k => k.name === "Vishti");
+        const bhadra = vishtiK ? { start: vishtiK.startH, end: vishtiK.endH || nextRiseH } : null;
+
+        // Gandmool (Ashwini 0, Ashlesha 8, Magha 9, Jyeshtha 17, Moola 18, Revati 26)
+        const gmSet = [0, 8, 9, 17, 18, 26];
+        let gandmool = null;
+        if (gmSet.includes(nIdx)) gandmool = { start: sun.rise, end: nakCross.endH || nextRiseH };
+        else if (nakCross.endH && nakCross.endH < nextRiseH && gmSet.includes((nIdx + 1) % 27)) {
+          gandmool = { start: nakCross.endH, end: null };
+        }
+
+        // Pravishte (solar day of month = floor(Sun deg in sign) + 1)
+        const pravishte = Math.floor(posRise.Sun % 30) + 1;
+        // Anandaadi Yoga
+        const anandaadi = RP_ANANDAADI[(RP_ANANDAADI_START[dow] + nIdx) % 28];
+
+        // Daily Special Yogas
+        const dayYogas = rpComputeSpecialYogasForDay(dow, tIdx, nIdx, sNakIdx, sun.rise, nextRiseH, tithiCross.endH, nakCross.endH);
+
+        return {
+          y, m0, d, dow, sun, nextRiseH, moon,
+          tIdx, tithiNum, tithiLabel, tithiEnd: tithiCross.endH,
+          paksha, pakshShort, masaName, masaShort, saka, samvat, samvatKartik,
+          nIdx, nakName: NAKSHATRAS[nIdx], nakShort: RP_NAK_SHORT[nIdx], nakEnd: nakCross.endH,
+          yIdx, yogaName: RP_YOGA_NAMES[yIdx], yogaShort: RP_YOGA_SHORT[yIdx], yogaEnd: yogaCross.endH,
+          karanas, mSign, rasiEnd: rasiCross.endH, nextMSign: rasiCross.nextIdx !== null ? (rasiCross.nextIdx % 12) : null,
+          agnivass, sSignNir, sSignSay, sNakIdx, ayan, gola, ritu,
+          rahu: { start: rahuStart, end: rahuStart + eighth },
+          yama: { start: yamaStart, end: yamaStart + eighth },
+          gulik: { start: gulikStart, end: gulikStart + eighth },
+          panchak, bhadra, gandmool, abhijit,
+          pravishte, anandaadi, dayYogas
+        };
+      }
+
+      // Classical 18 Panchang Yogas rule evaluator for a single day (returns [{yoga, startH, endH}])
+      const SARVARTH_MAP = [
+        [0,7,11,12,18,20,25], // Sun
+        [3,4,7,16,21],        // Mon
+        [0,2,8,11],           // Tue
+        [2,3,4,12,16],        // Wed
+        [0,6,7,16,26],        // Thu
+        [0,6,16,21,26],       // Fri
+        [3,14]                // Sat
+      ];
+      const AMRIT_SIDHI_NAK = [12, 4, 0, 16, 7, 26, 3]; // Sun..Sat
+      const YAMGHANT_NAK = [9, 15, 5, 18, 2, 3, 12];
+      const MRITYU_NAK = [16, 20, 23, 0, 4, 8, 12];
+      const VISH_NAK = [1, 13, 20, 22, 17, 19, 26];
+      const KAAL_NAK = [5, 10, 14, 17, 21, 24, 1];
+      const DAGDHA_TITHI = [12, 11, 5, 3, 6, 8, 9];
+      const HUTASHAN_TITHI = [12, 6, 7, 8, 9, 10, 11];
+      const SIDHI_NAK_MAP = [[12,7],[21,3],[0],[16],[7],[26],[3]];
+      const RAJPRAD_NAK = [7, 3, 12, 16, 21, 26, 14];
+      const PRASHAST_NAK = [0, 3, 4, 6, 7, 11, 12, 16, 21, 26];
+      const TRIPUSKAR_NAK = [2, 6, 11, 15, 20, 24];
+      const DWIPUSKAR_NAK = [4, 13, 22];
+      const RAVI_OFFSETS = [3, 5, 8, 9, 12, 19]; // 4th, 6th, 9th, 10th, 13th, 20th from Sun Nak
+
+      function rpComputeSpecialYogasForDay(dow, tIdx0, nIdx0, sNakIdx, riseH, nextRiseH, tEnd, nEnd) {
+        const res = [];
+        // Evaluate intervals formed by tithi & nakshatra boundaries during the day
+        const pts = [riseH];
+        if (tEnd && tEnd > riseH && tEnd < nextRiseH) pts.push(tEnd);
+        if (nEnd && nEnd > riseH && nEnd < nextRiseH) pts.push(nEnd);
+        pts.push(nextRiseH);
+        pts.sort((a, b) => a - b);
+
+        for (let i = 0; i < pts.length - 1; i++) {
+          const sH = pts[i], eH = pts[i + 1];
+          if (eH - sH < 0.02) continue;
+          const mid = (sH + eH) / 2;
+          const tIdx = (tEnd && mid >= tEnd) ? ((tIdx0 + 1) % 30) : tIdx0;
+          const nIdx = (nEnd && mid >= nEnd) ? ((nIdx0 + 1) % 27) : nIdx0;
+          const tn = (tIdx % 15) + 1;
+          const pushY = name => {
+            const prev = res.find(x => x.yoga === name && Math.abs(x.endH - sH) < 0.03);
+            if (prev) prev.endH = eH;
+            else res.push({ yoga: name, startH: sH, endH: eH });
+          };
+
+          if (SARVARTH_MAP[dow].includes(nIdx)) pushY("Sarvarth Siddhi Yoga");
+          if ((dow === 0 && [1,4,6,7,12].includes(tn)) || (dow === 1 && [2,7,12].includes(tn)) || (dow === 5 && [1,6,11].includes(tn)) || (dow === 6 && [3,8,13].includes(tn))) pushY("Siddhi Yoga");
+          if ([1,6,11].includes(tn) && dow === 5 || [2,7,12].includes(tn) && dow === 3 || [3,8,13].includes(tn) && dow === 2 || [4,9,14].includes(tn) && dow === 6 || [5,10,15].includes(tn) && dow === 4) pushY("Amrit Yoga");
+          if ([0,2,6].includes(dow) && [2,7,12].includes(tn) && TRIPUSKAR_NAK.includes(nIdx)) pushY("Tripuskar Yoga");
+          if ([0,2,6].includes(dow) && [2,7,12].includes(tn) && DWIPUSKAR_NAK.includes(nIdx)) pushY("Dwipuskar Yoga");
+          if (AMRIT_SIDHI_NAK[dow] === nIdx) pushY("Amrit Sidhi Yoga");
+          if (RAVI_OFFSETS.includes(((nIdx - sNakIdx) + 27) % 27)) pushY("Ravi Yoga");
+          if (dow === 0 && nIdx === 7) pushY("Ravi Pushya Yoga");
+          if (dow === 4 && nIdx === 7) pushY("Guru Pushya Yoga");
+          if (RAJPRAD_NAK[dow] === nIdx) pushY("RajPrad Yoga");
+          if (PRASHAST_NAK.includes(nIdx) && [1,3,4,5].includes(dow)) pushY("Prashast Yoga");
+          if (MRITYU_NAK[dow] === nIdx) pushY("Mrityu Yoga");
+          if (KAAL_NAK[dow] === nIdx) pushY("Kaal Yoga");
+          if (DAGDHA_TITHI[dow] === tn) pushY("Dagdha Yoga");
+          if (VISH_NAK[dow] === nIdx) pushY("Vish Yoga");
+          if (HUTASHAN_TITHI[dow] === tn) pushY("Hutashan Yoga");
+          if (YAMGHANT_NAK[dow] === nIdx) pushY("Yamghant Yoga");
+          if (SIDHI_NAK_MAP[dow].includes(nIdx)) pushY("Sidhi Nakshtra Yoga");
+        }
+        return res;
+      }
+
+      // =======================================================================
+      // RENDERERS FOR ALL 11 RUNNING PANCHANG SECTIONS
+      // =======================================================================
+      function renderRpDaily() {
+        const dt = rpState.date;
+        const y = dt.getFullYear(), m0 = dt.getMonth(), d = dt.getDate();
+        const c = rpState.city;
+        const info = rpComputeDayData(y, m0, d, c);
+
+        // Chaugharia Day (8) & Night (8)
+        const daySlot = info.sun.dur / 8;
+        const nightDur = info.nextRiseH - info.sun.set;
+        const nightSlot = nightDur / 8;
+        const chauRows = [];
+        for (let i = 0; i < 8; i++) {
+          chauRows.push(`<tr>
+            <td class="font-bold">${RP_CHAU_DAY[info.dow][i]}</td>
+            <td class="text-right font-mono-num">${rpFmtHM(info.sun.rise + (i + 1) * daySlot)}</td>
+            <td class="font-bold">${RP_CHAU_NIGHT[info.dow][i]}</td>
+            <td class="text-right font-mono-num">${rpFmtHM(info.sun.set + (i + 1) * nightSlot)}</td>
+          </tr>`);
+        }
+
+        // Hora Day (12) & Night (12)
+        const hDaySlot = info.sun.dur / 12;
+        const hNightSlot = nightDur / 12;
+        const hStart = RP_WEEKDAY_HORA_START[info.dow];
+        const horaRows = [];
+        for (let i = 0; i < 12; i++) {
+          const plDay = RP_CHALDEAN[(hStart + i) % 7];
+          const plNight = RP_CHALDEAN[(hStart + 12 + i) % 7];
+          horaRows.push(`<tr>
+            <td class="font-bold">${plDay}</td>
+            <td class="text-right font-mono-num">${rpFmtHM(info.sun.rise + (i + 1) * hDaySlot)}</td>
+            <td class="font-bold">${plNight}</td>
+            <td class="text-right font-mono-num">${rpFmtHM(info.sun.set + (i + 1) * hNightSlot)}</td>
+          </tr>`);
+        }
+
+        // Planet Degree at 0 hours GMT / 5:30 AM IST (or local tz equivalent of 00:00 UTC)
+        const jd0GMT = toJulianDay(new Date(Date.UTC(y, m0, d, 0, 0, 0)));
+        const pos0 = rpSiderealPos(jd0GMT);
+        const posNext = rpSiderealPos(jd0GMT + 1 / 24);
+        const asc0 = norm360(ascendantAndMcTropical(jd0GMT, c.lat, c.lon).asc - pos0._ayan);
+        const plList = [
+          { lbl: "Asc", lon: asc0, retro: false, combust: false },
+          ...["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"].map(k => {
+            let diff = posNext[k] - pos0[k];
+            if (diff > 180) diff -= 360;
+            if (diff < -180) diff += 360;
+            const retro = (k === "Rahu" || k === "Ketu") ? true : diff < 0;
+            let sep = Math.abs(pos0[k] - pos0.Sun);
+            if (sep > 180) sep = 360 - sep;
+            const combust = (k !== "Sun" && k !== "Rahu" && k !== "Ketu" && COMBUST_ORB[k]) ? sep <= COMBUST_ORB[k] : false;
+            return { lbl: RP_PL_SHORT[k], lon: pos0[k], retro, combust };
+          })
+        ];
+        const plRows = plList.map(p => {
+          const s = Math.floor(p.lon / 30);
+          const deg = p.lon % 30;
+          const degStr = `${p2(Math.floor(deg))}:${p2(Math.floor((deg % 1) * 60))}`;
+          const nak = RP_NAK_SHORT[Math.floor(p.lon / (360 / 27))];
+          return `<tr>
+            <td class="font-bold">${p.lbl}</td>
+            <td class="text-center font-bold" style="color:#B82218;">${p.retro ? "R" : ""}</td>
+            <td class="text-center font-bold" style="color:#D97706;">${p.combust ? "C" : ""}</td>
+            <td>${RP_SIGN_SHORT[s]}</td>
+            <td class="font-mono-num">${degStr}</td>
+            <td>${nak}</td>
+          </tr>`;
+        }).join("");
+
+        // Moon phase illumination for SVG
+        const illum = (1 - Math.cos((info.tIdx / 30) * 2 * Math.PI)) / 2;
+        const karanRowsHtml = info.karanas.map((k, idx) =>
+          `<tr><td class="font-bold">${idx === 0 ? "Karan" : ""}</td><td>${k.name}</td><td class="text-right font-mono-num">${k.endH ? rpFmtHM(k.endH) : "--"}</td></tr>`
+        ).join("");
+        const agniRowsHtml = info.agnivass.map((a, idx) =>
+          `<tr><td class="font-bold">${idx === 0 ? "Agnivass" : ""}</td><td>${a.name}</td><td class="text-right font-mono-num">${a.upto ? rpFmtHM(a.upto) : "--"}</td></tr>`
+        ).join("");
+        const yogaCardRows = info.dayYogas.length
+          ? info.dayYogas.map(yg => `<tr><td class="font-bold">${yg.yoga}</td><td class="text-right font-mono-num">${rpFmtHM(yg.startH)}</td><td class="text-right font-mono-num">${rpFmtHM(yg.endH)}</td></tr>`).join("")
+          : `<tr><td colspan="3" class="text-center opacity-70">No special Yoga active</td></tr>`;
+
+        return `
+          <!-- Top Summary Banner -->
+          <div class="rounded-lg p-3.5 text-center text-white mb-3 shadow-sm" style="background: linear-gradient(135deg, #9C8E47 0%, #7C7338 100%);">
+            <div class="text-base sm:text-lg font-bold">${info.masaName}, ${info.paksha} ${info.tithiNum} (${RP_TITHI_NAMES[info.tIdx]})</div>
+            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 mt-1 text-xs sm:text-sm font-semibold opacity-95">
+              <span>Saka: ${info.saka}</span>
+              <span>Samvat: ${info.samvat}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-semibold opacity-95 mt-0.5">Samvat (Kartikadi): ${info.samvatKartik}</div>
+          </div>
+
+          <!-- Sun & Moon Visual Cards -->
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <div class="rounded-lg p-2.5 text-center relative overflow-hidden" style="background: linear-gradient(180deg, #1E75C6 0%, #64B5F6 55%, #FFE0B2 100%); color: #1C2331;">
+              <svg viewBox="0 0 180 62" class="w-full h-14 mx-auto">
+                <path d="M 16 54 A 74 48 0 0 1 164 54" fill="none" stroke="#FFF3C4" stroke-width="2" stroke-dasharray="3 3"/>
+                <circle cx="90" cy="14" r="9" fill="#FFD54F" stroke="#F59E0B" stroke-width="2"/>
+                <text x="90" y="37" text-anchor="middle" font-size="11" font-weight="800" fill="#1E293B">${rpFmtHM(info.sun.dur)}</text>
+                <text x="90" y="49" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Day Duration</text>
+              </svg>
+              <div class="flex items-center justify-between text-xs font-bold mt-0.5 px-1">
+                <div><div class="text-[10px] opacity-80">Sunrise</div><div class="font-mono-num">${rpFmtHM(info.sun.rise)}</div></div>
+                <div><div class="text-[10px] opacity-80">Sunset</div><div class="font-mono-num">${rpFmtHM(info.sun.set)}</div></div>
+              </div>
+            </div>
+            <div class="rounded-lg p-2.5 text-center relative overflow-hidden text-white" style="background: linear-gradient(180deg, #0F172A 0%, #1E293B 65%, #334155 100%);">
+              <svg viewBox="0 0 120 62" class="w-full h-14 mx-auto">
+                <circle cx="60" cy="28" r="20" fill="#E2E8F0" opacity="${(0.35 + illum * 0.65).toFixed(2)}"/>
+                <circle cx="60" cy="28" r="20" fill="none" stroke="#94A3B8" stroke-width="1"/>
+                <circle cx="53" cy="22" r="3" fill="#CBD5E1" opacity="0.6"/>
+                <circle cx="66" cy="33" r="4" fill="#CBD5E1" opacity="0.5"/>
+              </svg>
+              <div class="flex items-center justify-between text-xs font-bold mt-0.5 px-1">
+                <div><div class="text-[10px] opacity-80">Moon Rise</div><div class="font-mono-num">${info.moon.rise !== null ? rpFmtHM(info.moon.rise) : "--"}</div></div>
+                <div><div class="text-[10px] opacity-80">Moon Set</div><div class="font-mono-num">${info.moon.set !== null ? rpFmtHM(info.moon.set) : "--"}</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panchang Core Table -->
+          <div class="rp-card">
+            <div class="rp-card-title">Panchang</div>
+            <div class="rp-table-wrap">
+              <table class="rp-table">
+                <thead><tr><th>Item</th><th>Value</th><th class="text-right">Upto</th></tr></thead>
+                <tbody>
+                  <tr><td class="font-bold">Tithi</td><td>${info.tithiLabel}</td><td class="text-right font-mono-num">${info.tithiEnd ? rpFmtHM(info.tithiEnd) : "--"}</td></tr>
+                  <tr><td class="font-bold">Nakshatra</td><td>${info.nakName}</td><td class="text-right font-mono-num">${info.nakEnd ? rpFmtHM(info.nakEnd) : "--"}</td></tr>
+                  <tr><td class="font-bold">Yoga</td><td>${info.yogaName}</td><td class="text-right font-mono-num">${info.yogaEnd ? rpFmtHM(info.yogaEnd) : "--"}</td></tr>
+                  ${karanRowsHtml}
+                  <tr><td class="font-bold">Rasi</td><td>${RP_SIGN_FULL[info.mSign]}</td><td class="text-right font-mono-num">${info.rasiEnd ? rpFmtHM(info.rasiEnd) : "--"}</td></tr>
+                  ${agniRowsHtml}
+                  <tr><td class="font-bold">Sun Sign (Niryan)</td><td colspan="2">${RP_SIGN_FULL[info.sSignNir]}</td></tr>
+                  <tr><td class="font-bold">Sun Sign (Sayan)</td><td colspan="2">${RP_SIGN_FULL[info.sSignSay]}</td></tr>
+                  <tr><td class="font-bold">Sun Nakshatra</td><td colspan="2">${NAKSHATRAS[info.sNakIdx]}</td></tr>
+                  <tr><td class="font-bold">Ayan</td><td colspan="2">${info.ayan}</td></tr>
+                  <tr><td class="font-bold">Gola</td><td colspan="2">${info.gola}</td></tr>
+                  <tr><td class="font-bold">Ritu</td><td colspan="2">${info.ritu}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Rahu Kaal / Panchak / Abhijit Muhurat -->
+          <div class="rp-card">
+            <div class="rp-card-title">Rahu Kaal / Panchak / Abhijit Muhurat</div>
+            <div class="rp-table-wrap">
+              <table class="rp-table">
+                <thead><tr><th>Period</th><th class="text-right">Start</th><th class="text-right">End</th></tr></thead>
+                <tbody>
+                  <tr><td class="font-bold">Rahu Kaal</td><td class="text-right font-mono-num">${rpFmtHM(info.rahu.start)}</td><td class="text-right font-mono-num">${rpFmtHM(info.rahu.end)}</td></tr>
+                  <tr><td class="font-bold">Yamghantak Kaal</td><td class="text-right font-mono-num">${rpFmtHM(info.yama.start)}</td><td class="text-right font-mono-num">${rpFmtHM(info.yama.end)}</td></tr>
+                  <tr><td class="font-bold">Gulik Kaal</td><td class="text-right font-mono-num">${rpFmtHM(info.gulik.start)}</td><td class="text-right font-mono-num">${rpFmtHM(info.gulik.end)}</td></tr>
+                  <tr><td class="font-bold">Panchak</td><td class="text-right font-mono-num">${info.panchak ? rpFmtHM(info.panchak.start) : "--"}</td><td class="text-right font-mono-num">${info.panchak ? rpFmtHM(info.panchak.end) : "--"}</td></tr>
+                  <tr><td class="font-bold">Bhadra</td><td class="text-right font-mono-num">${info.bhadra ? rpFmtHM(info.bhadra.start) : "--"}</td><td class="text-right font-mono-num">${info.bhadra ? rpFmtHM(info.bhadra.end) : "--"}</td></tr>
+                  <tr><td class="font-bold">Gandmool Start</td><td class="text-right font-mono-num">${info.gandmool ? rpFmtHM(info.gandmool.start) : "--"}</td><td class="text-right font-mono-num">${info.gandmool && info.gandmool.end ? rpFmtHM(info.gandmool.end) : "--"}</td></tr>
+                  <tr><td class="font-bold">Abhijit Muhurat</td><td class="text-right font-mono-num">${info.abhijit ? rpFmtHM(info.abhijit.start) : "--"}</td><td class="text-right font-mono-num">${info.abhijit ? rpFmtHM(info.abhijit.end) : "--"}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Daily Yoga -->
+          <div class="rp-card">
+            <div class="rp-card-title">Yoga</div>
+            <div class="rp-table-wrap">
+              <table class="rp-table">
+                <thead><tr><th>Yoga</th><th class="text-right">Start</th><th class="text-right">End</th></tr></thead>
+                <tbody>${yogaCardRows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Chaugharia -->
+          <div class="rp-card">
+            <div class="rp-card-title">Chaugharia</div>
+            <div class="rp-table-wrap">
+              <table class="rp-table">
+                <thead>
+                  <tr><th colspan="2" class="text-center">Day</th><th colspan="2" class="text-center">Night</th></tr>
+                  <tr><th>Chaugharia</th><th class="text-right">Upto</th><th>Chaugharia</th><th class="text-right">Upto</th></tr>
+                </thead>
+                <tbody>${chauRows.join("")}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Hora -->
+          <div class="rp-card">
+            <div class="rp-card-title">Hora</div>
+            <div class="rp-table-wrap">
+              <table class="rp-table">
+                <thead>
+                  <tr><th colspan="2" class="text-center">Day</th><th colspan="2" class="text-center">Night</th></tr>
+                  <tr><th>Hora</th><th class="text-right">Upto</th><th>Hora</th><th class="text-right">Upto</th></tr>
+                </thead>
+                <tbody>${horaRows.join("")}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Planet Degree at 0 hours GMT / 5:30 AM IST -->
+          <div class="rp-card">
+            <div class="rp-card-title">Planet Degree at 0 hours GMT / 5:30 AM IST</div>
+            <div class="rp-table-wrap">
+              <table class="rp-table">
+                <thead><tr><th>Pl</th><th class="text-center">R</th><th class="text-center">C</th><th>Sgn</th><th>Deg</th><th>Nakshatra</th></tr></thead>
+                <tbody>${plRows}</tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      // Tab 2: Ephemeries (Monthly)
+      function renderRpEphemeris() {
+        const y = rpState.date.getFullYear(), m0 = rpState.date.getMonth(), tz = rpState.city.tz;
+        const daysInMonth = new Date(y, m0 + 1, 0).getDate();
+        const planets = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"];
+        const rows = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dow = new Date(Date.UTC(y, m0, d)).getUTCDay();
+          const pos = rpSiderealPos(rpLocalToJD(y, m0, d, 12, tz));
+          rows.push(`<tr>
+            <td class="sticky-col-1">${p2(d)}</td>
+            <td class="sticky-col-2">${RP_DAYS_SHORT[dow]}</td>
+            ${planets.map(pl => `<td class="font-mono-num">${rpFmtLonSSDDMMSS(pos[pl])}</td>`).join("")}
+          </tr>`);
+        }
+        return `<div class="rp-card"><div class="rp-table-wrap"><table class="rp-table">
+          <thead><tr>
+            <th class="sticky-col-1">Date</th><th class="sticky-col-2">Day</th>
+            ${planets.map(pl => `<th>${RP_PL_SHORT[pl]}</th>`).join("")}
+          </tr></thead>
+          <tbody>${rows.join("")}</tbody>
+        </table></div></div>`;
+      }
+
+      // Tab 3: Planet(Nak/SubLord) (Monthly)
+      function renderRpNakSub() {
+        const y = rpState.date.getFullYear(), m0 = rpState.date.getMonth(), tz = rpState.city.tz;
+        const daysInMonth = new Date(y, m0 + 1, 0).getDate();
+        const planets = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"];
+        const rows = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dow = new Date(Date.UTC(y, m0, d)).getUTCDay();
+          const pos = rpSiderealPos(rpLocalToJD(y, m0, d, 12, tz));
+          const cells = planets.map(pl => {
+            const lon = pos[pl];
+            const s = Math.floor(lon / 30);
+            const kp = kpSubDetails(lon);
+            return `<td>${RP_SIGN_SHORT[s]}</td><td class="font-mono-num">${rpFmtDegDMS(lon % 30)}</td><td>${RP_PL_SHORT[kp.starLord] || kp.starLord.slice(0,3)}</td><td>${RP_PL_SHORT[kp.subLord] || kp.subLord.slice(0,3)}</td>`;
+          }).join("");
+          rows.push(`<tr><td class="sticky-col-1">${p2(d)}</td><td class="sticky-col-2">${RP_DAYS_SHORT[dow]}</td>${cells}</tr>`);
+        }
+        return `<div class="rp-card"><div class="rp-table-wrap"><table class="rp-table">
+          <thead>
+            <tr>
+              <th rowspan="2" class="sticky-col-1">Date</th>
+              <th rowspan="2" class="sticky-col-2">Day</th>
+              ${planets.map(pl => `<th colspan="4" class="text-center">${RP_PL_SHORT[pl]}</th>`).join("")}
+            </tr>
+            <tr>
+              ${planets.map(() => `<th>Rasi</th><th>Deg</th><th>NakLr</th><th>SubLr</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>${rows.join("")}</tbody>
+        </table></div></div>`;
+      }
+
+      // Tab 4: AscendantEnding (Monthly)
+      function renderRpAscEnding() {
+        const y = rpState.date.getFullYear(), m0 = rpState.date.getMonth(), c = rpState.city;
+        const daysInMonth = new Date(y, m0 + 1, 0).getDate();
+        const rows = [];
+        const getAscSign = (d, h) => {
+          const jd = rpLocalToJD(y, m0, d, h, c.tz);
+          const ay = computeAyanamsa(jd, "lahiri");
+          const lon = norm360(ascendantAndMcTropical(jd, c.lat, c.lon).asc - ay);
+          return Math.floor(lon / 30);
+        };
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dow = new Date(Date.UTC(y, m0, d)).getUTCDay();
+          const ends = Array.from({ length: 12 }, () => []);
+          let prevS = getAscSign(d, 0);
+          for (let h = 1; h <= 24; h++) {
+            const curS = getAscSign(d, h);
+            if (curS !== prevS) {
+              let lo = h - 1, hi = h;
+              for (let k = 0; k < 14; k++) {
+                const mid = (lo + hi) / 2;
+                if (getAscSign(d, mid) === prevS) lo = mid; else hi = mid;
+              }
+              ends[prevS].push(rpFmtHMS((lo + hi) / 2));
+              prevS = curS;
+            }
+          }
+          rows.push(`<tr>
+            <td class="sticky-col-1">${p2(d)}</td>
+            <td class="sticky-col-2">${RP_DAYS_SHORT[dow]}</td>
+            ${ends.map(arr => `<td class="font-mono-num">${arr.length ? arr.join("<br>") : "--"}</td>`).join("")}
+          </tr>`);
+        }
+        return `<div class="rp-card"><div class="rp-table-wrap"><table class="rp-table">
+          <thead><tr>
+            <th class="sticky-col-1">Date</th><th class="sticky-col-2">Day</th>
+            ${RP_SIGN_SHORT.map(s => `<th>${s}</th>`).join("")}
+          </tr></thead>
+          <tbody>${rows.join("")}</tbody>
+        </table></div></div>`;
+      }
+
+      // Tab 5: Monthly Panchang
+      function renderRpMonthly() {
+        const y = rpState.date.getFullYear(), m0 = rpState.date.getMonth(), c = rpState.city;
+        const daysInMonth = new Date(y, m0 + 1, 0).getDate();
+        const rows = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const info = rpComputeDayData(y, m0, d, c);
+          const k1 = info.karanas[0] || {};
+          const k2 = info.karanas[1] || {};
+          rows.push(`<tr>
+            <td class="sticky-col-1">${p2(d)}</td>
+            <td class="sticky-col-2">${RP_DAYS_SHORT[info.dow]}</td>
+            <td class="text-center">${info.pravishte}</td>
+            <td>${info.anandaadi}</td>
+            <td>${info.masaShort}</td>
+            <td class="text-center font-bold">${info.pakshShort}</td>
+            <td class="text-center">${info.tithiNum}</td>
+            <td class="font-mono-num">${info.tithiEnd ? rpFmtHMS(info.tithiEnd) : "--"}</td>
+            <td>${info.nakShort}</td>
+            <td class="font-mono-num">${info.nakEnd ? rpFmtHMS(info.nakEnd) : "--"}</td>
+            <td>${info.yogaShort}</td>
+            <td class="font-mono-num">${info.yogaEnd ? rpFmtHMS(info.yogaEnd) : "--"}</td>
+            <td>${k1.short || "--"}</td>
+            <td class="font-mono-num">${k1.endH ? rpFmtHMS(k1.endH) : "--"}</td>
+            <td>${k2.short || "--"}</td>
+            <td class="font-mono-num">${k2.endH ? rpFmtHMS(k2.endH) : "--"}</td>
+            <td class="font-mono-num">${rpFmtHMS(info.sun.rise)}</td>
+            <td class="font-mono-num">${rpFmtHMS(info.sun.set)}</td>
+            <td class="font-mono-num">${rpFmtHMS(info.sun.dur)}</td>
+            <td>${info.nextMSign !== null ? RP_SIGN_SHORT[info.nextMSign] : "--"}</td>
+            <td class="font-mono-num">${info.rasiEnd ? rpFmtHMS(info.rasiEnd) : "--"}</td>
+            <td class="font-mono-num">${info.moon.rise !== null ? rpFmtHMS(info.moon.rise) : "--"}</td>
+            <td class="font-mono-num">${info.moon.set !== null ? rpFmtHMS(info.moon.set) : "--"}</td>
+          </tr>`);
+        }
+        return `<div class="rp-card"><div class="rp-table-wrap"><table class="rp-table">
+          <thead>
+            <tr>
+              <th rowspan="2" class="sticky-col-1">Date</th>
+              <th rowspan="2" class="sticky-col-2">Day</th>
+              <th rowspan="2">Pravishte</th>
+              <th rowspan="2">Anandaadi Yoga</th>
+              <th colspan="4" class="text-center">Tithi</th>
+              <th colspan="2" class="text-center">Nakshatra</th>
+              <th colspan="2" class="text-center">Yoga</th>
+              <th colspan="2" class="text-center">Karan-1</th>
+              <th colspan="2" class="text-center">Karan-2</th>
+              <th colspan="3" class="text-center">Sun</th>
+              <th colspan="4" class="text-center">Moon</th>
+            </tr>
+            <tr>
+              <th>Mah</th><th>Paksh</th><th>Tithi</th><th>Ending</th>
+              <th>Nak</th><th>Ending</th>
+              <th>Yoga</th><th>Ending</th>
+              <th>Karan</th><th>Ending</th>
+              <th>Karan-2</th><th>Ending</th>
+              <th>Sunrise</th><th>Sunset</th><th>Duration</th>
+              <th>Rasi</th><th>Entry</th><th>Rise</th><th>Set</th>
+            </tr>
+          </thead>
+          <tbody>${rows.join("")}</tbody>
+        </table></div></div>`;
+      }
+
+      // Tab 6: Rahukaal (Monthly)
+      function renderRpRahukaal() {
+        const y = rpState.date.getFullYear(), m0 = rpState.date.getMonth(), c = rpState.city;
+        const daysInMonth = new Date(y, m0 + 1, 0).getDate();
+        const rows = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const sun = rpSunRiseSet(y, m0, d, c.lat, c.lon, c.tz);
+          const dow = new Date(Date.UTC(y, m0, d)).getUTCDay();
+          const e = sun.dur / 8;
+          const rS = sun.rise + (RP_RAHU_SLOT[dow] - 1) * e;
+          const gS = sun.rise + (RP_GULIK_SLOT[dow] - 1) * e;
+          const yS = sun.rise + (RP_YAMA_SLOT[dow] - 1) * e;
+          rows.push(`<tr>
+            <td class="sticky-col-1">${p2(d)}</td>
+            <td class="sticky-col-2">${RP_DAYS_SHORT[dow]}</td>
+            <td class="font-mono-num">${rpFmtHMS(sun.rise)}</td>
+            <td class="font-mono-num">${rpFmtHMS(sun.set)}</td>
+            <td class="font-mono-num">${rpFmtHMS(sun.dur)}</td>
+            <td class="font-mono-num">${rpFmtHMS(rS)}</td><td class="font-mono-num">${rpFmtHMS(rS + e)}</td>
+            <td class="font-mono-num">${rpFmtHMS(gS)}</td><td class="font-mono-num">${rpFmtHMS(gS + e)}</td>
+            <td class="font-mono-num">${rpFmtHMS(yS)}</td><td class="font-mono-num">${rpFmtHMS(yS + e)}</td>
+          </tr>`);
+        }
+        return `<div class="rp-card"><div class="rp-table-wrap"><table class="rp-table">
+          <thead>
+            <tr>
+              <th rowspan="2" class="sticky-col-1">Date</th><th rowspan="2" class="sticky-col-2">Day</th>
+              <th rowspan="2">Sunrise</th><th rowspan="2">Sunset</th><th rowspan="2">Duration</th>
+              <th colspan="2" class="text-center">Rahu Kaal</th>
+              <th colspan="2" class="text-center">Gulik Kaal</th>
+              <th colspan="2" class="text-center">Yamghantak Kaal</th>
+            </tr>
+            <tr>
+              <th>Start</th><th>End</th><th>Start</th><th>End</th><th>Start</th><th>End</th>
+            </tr>
+          </thead>
+          <tbody>${rows.join("")}</tbody>
+        </table></div></div>`;
+      }
+
+      // Tab 7: Yearly Yoga (All 18 Panchang Yogas)
+      function renderRpYearlyYoga() {
+        const y = rpState.date.getFullYear(), c = rpState.city;
+        const cacheKey = `yoga:${y}:${c.lat.toFixed(2)}:${c.lon.toFixed(2)}:${c.tz}`;
+        if (rpState.cache[cacheKey]) return rpState.cache[cacheKey];
+
+        const YOGA_ORDER = [
+          "Sarvarth Siddhi Yoga","Siddhi Yoga","Amrit Yoga","Tripuskar Yoga","Dwipuskar Yoga",
+          "Amrit Sidhi Yoga","Ravi Yoga","Ravi Pushya Yoga","Guru Pushya Yoga","RajPrad Yoga",
+          "Prashast Yoga","Mrityu Yoga","Kaal Yoga","Dagdha Yoga","Vish Yoga",
+          "Hutashan Yoga","Yamghant Yoga","Sidhi Nakshtra Yoga"
+        ];
+        const buckets = {};
+        YOGA_ORDER.forEach(name => { buckets[name] = []; });
+
+        const fnTithi = jd => { const p = rpSiderealPos(jd); return norm360(p.Moon - p.Sun) / 12; };
+        const fnNak   = jd => rpSiderealPos(jd).Moon / (360 / 27);
+        const startMs = Date.UTC(y, 0, 1);
+        const endMs = Date.UTC(y + 1, 0, 1);
+
+        for (let ms = startMs; ms < endMs; ms += DAY_MS) {
+          const dt = new Date(ms);
+          const m0 = dt.getUTCMonth(), d = dt.getUTCDate(), dow = dt.getUTCDay();
+          const sun = rpSunRiseSet(y, m0, d, c.lat, c.lon, c.tz);
+          const nextSun = rpSunRiseSet(y, m0, d + 1, c.lat, c.lon, c.tz);
+          const nextRiseH = 24 + nextSun.rise;
+          const tc = rpFindNextCrossing(y, m0, d, c.tz, sun.rise, nextRiseH, fnTithi);
+          const nc = rpFindNextCrossing(y, m0, d, c.tz, sun.rise, nextRiseH, fnNak);
+          const sNak = Math.floor(rpSiderealPos(rpLocalToJD(y, m0, d, sun.rise, c.tz)).Sun / (360 / 27));
+          const list = rpComputeSpecialYogasForDay(dow, ((tc.idx % 30) + 30) % 30, ((nc.idx % 27) + 27) % 27, sNak, sun.rise, nextRiseH, tc.endH, nc.endH);
+          const dtLbl = `${p2(d)} ${RP_MONTHS_SHORT[m0]}`;
+          list.forEach(item => {
+            if (buckets[item.yoga]) {
+              buckets[item.yoga].push({ dtLbl, start: rpFmtHMS(item.startH), end: rpFmtHMS(item.endH) });
+            }
+          });
+        }
+
+        const htmlOut = YOGA_ORDER.map(name => {
+          const arr = buckets[name];
+          const body = arr.length
+            ? arr.map(r => `<tr><td class="font-semibold">${r.dtLbl}</td><td class="font-mono-num">${r.start}</td><td class="font-semibold">${r.dtLbl}</td><td class="font-mono-num">${r.end}</td></tr>`).join("")
+            : `<tr><td colspan="4" class="text-center opacity-70">None in ${y}</td></tr>`;
+          return `<div class="rp-card">
+            <div class="rp-card-title crimson">${name}</div>
+            <div class="rp-table-wrap"><table class="rp-table">
+              <thead>
+                <tr><th colspan="2" class="text-center">Start</th><th colspan="2" class="text-center">End</th></tr>
+                <tr><th>Date</th><th>Time</th><th>Date</th><th>Time</th></tr>
+              </thead>
+              <tbody>${body}</tbody>
+            </table></div>
+          </div>`;
+        }).join("");
+
+        rpState.cache[cacheKey] = htmlOut;
+        return htmlOut;
+      }
+
+      // Helper for Yearly Transit Scanning (Rasi Entry or Nakshatra Entry)
+      function rpComputeYearlyIngresses(y, tz, divSize, labelArr) {
+        const PL_DEFS = [
+          { key: "Sun", label: "Sun", stepH: 24 },
+          { key: "Moon", label: "Moon", stepH: 6 },
+          { key: "Mars", label: "Mars", stepH: 24 },
+          { key: "Mercury", label: "Mercury", stepH: 12 },
+          { key: "Jupiter", label: "Jupiter", stepH: 24 },
+          { key: "Venus", label: "Venus", stepH: 12 },
+          { key: "Saturn", label: "Saturn", stepH: 24 },
+          { key: "Rahu", label: "Rahu(Mean)", stepH: 24 },
+          { key: "Ketu", label: "Ketu(Mean)", stepH: 24 },
+          { key: "RahuTrue", label: "Rahu(True)", stepH: 12 },
+          { key: "KetuTrue", label: "Ketu(True)", stepH: 12 }
+        ];
+        const startUtc = Date.UTC(y, 0, 1, 0, 0, 0) - tz * 3600000;
+        const endUtc   = Date.UTC(y + 1, 0, 1, 0, 0, 0) - tz * 3600000;
+        const count = Math.round(360 / divSize);
+
+        return PL_DEFS.map(def => {
+          const events = [];
+          const stepMs = def.stepH * 3600000;
+          const getIdx = ms => Math.floor(rpSiderealPos(toJulianDay(new Date(ms)))[def.key] / divSize) % count;
+          let prevMs = startUtc;
+          let prevIdx = getIdx(prevMs);
+
+          for (let ms = startUtc + stepMs; ms <= endUtc + stepMs; ms += stepMs) {
+            const curMs = Math.min(ms, endUtc);
+            const curIdx = getIdx(curMs);
+            if (curIdx !== prevIdx) {
+              let lo = prevMs, hi = curMs;
+              for (let k = 0; k < 16; k++) {
+                const mid = (lo + hi) / 2;
+                if (getIdx(mid) === prevIdx) lo = mid; else hi = mid;
+              }
+              const crossMs = (lo + hi) / 2;
+              const lonBefore = rpSiderealPos(toJulianDay(new Date(crossMs - 1800000)))[def.key];
+              const lonAfter  = rpSiderealPos(toJulianDay(new Date(crossMs + 1800000)))[def.key];
+              let diff = lonAfter - lonBefore;
+              if (diff > 180) diff -= 360;
+              if (diff < -180) diff += 360;
+              const isRetro = diff < 0;
+              const loc = new Date(crossMs + tz * 3600000);
+              events.push({
+                name: labelArr[curIdx] + (isRetro ? "(R)" : ""),
+                dt: `${p2(loc.getUTCDate())} ${RP_MONTHS_SHORT[loc.getUTCMonth()]}`,
+                tm: `${p2(loc.getUTCHours())}:${p2(loc.getUTCMinutes())}:${p2(loc.getUTCSeconds())}`
+              });
+              prevIdx = curIdx;
+            }
+            prevMs = curMs;
+            if (curMs >= endUtc) break;
+          }
+          return { label: def.label, currentName: labelArr[getIdx(startUtc)], events };
+        });
+      }
+
+      // Tab 8: Rasi Entry (Yearly)
+      function renderRpRasiEntry() {
+        const y = rpState.date.getFullYear(), tz = rpState.city.tz;
+        const cacheKey = `rasi:${y}:${tz}`;
+        if (rpState.cache[cacheKey]) return rpState.cache[cacheKey];
+        const groups = rpComputeYearlyIngresses(y, tz, 30, RP_SIGN_SHORT);
+        const out = groups.map(g => {
+          const rows = g.events.length
+            ? g.events.map(e => `<tr><td class="font-semibold">${e.name}</td><td>${e.dt}</td><td class="font-mono-num">${e.tm}</td></tr>`).join("")
+            : `<tr><td class="font-semibold">${g.currentName}</td><td>--</td><td>--</td></tr>`;
+          return `<div class="rp-card">
+            <div class="rp-card-title crimson">${g.label}</div>
+            <div class="rp-table-wrap"><table class="rp-table">
+              <thead><tr><th>Rasi</th><th>Entry Dt</th><th>Entry Tm</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table></div>
+          </div>`;
+        }).join("");
+        rpState.cache[cacheKey] = out;
+        return out;
+      }
+
+      // Tab 9: Nakshatra Entry (Yearly)
+      function renderRpNakEntry() {
+        const y = rpState.date.getFullYear(), tz = rpState.city.tz;
+        const cacheKey = `nak:${y}:${tz}`;
+        if (rpState.cache[cacheKey]) return rpState.cache[cacheKey];
+        const groups = rpComputeYearlyIngresses(y, tz, 360 / 27, RP_NAK_SHORT);
+        const out = groups.map(g => {
+          const rows = g.events.length
+            ? g.events.map(e => `<tr><td class="font-semibold">${e.name}</td><td>${e.dt}</td><td class="font-mono-num">${e.tm}</td></tr>`).join("")
+            : `<tr><td class="font-semibold">${g.currentName}</td><td>--</td><td>--</td></tr>`;
+          return `<div class="rp-card">
+            <div class="rp-card-title crimson">${g.label}</div>
+            <div class="rp-table-wrap"><table class="rp-table">
+              <thead><tr><th>Nak</th><th>Entry Dt</th><th>Entry Tm</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table></div>
+          </div>`;
+        }).join("");
+        rpState.cache[cacheKey] = out;
+        return out;
+      }
+
+      // Tab 10: Retrogression (Yearly)
+      function renderRpRetro() {
+        const y = rpState.date.getFullYear(), tz = rpState.city.tz;
+        const cacheKey = `retro:${y}:${tz}`;
+        if (rpState.cache[cacheKey]) return rpState.cache[cacheKey];
+        const startUtc = Date.UTC(y, 0, 1) - tz * 3600000;
+        const endUtc   = Date.UTC(y + 1, 0, 1) - tz * 3600000;
+        const pls = ["Mercury","Venus","Mars","Jupiter","Saturn"];
+
+        const vel = (pl, ms) => {
+          const l1 = rpSiderealPos(toJulianDay(new Date(ms - 3600000)))[pl];
+          const l2 = rpSiderealPos(toJulianDay(new Date(ms + 3600000)))[pl];
+          let d = l2 - l1;
+          if (d > 180) d -= 360;
+          if (d < -180) d += 360;
+          return d;
+        };
+
+        const out = pls.map(pl => {
+          const events = [];
+          let prevMs = startUtc, prevR = vel(pl, startUtc) < 0;
+          for (let ms = startUtc + DAY_MS; ms <= endUtc; ms += DAY_MS) {
+            const curR = vel(pl, ms) < 0;
+            if (curR !== prevR) {
+              let lo = prevMs, hi = ms;
+              for (let k = 0; k < 15; k++) {
+                const mid = (lo + hi) / 2;
+                if ((vel(pl, mid) < 0) === prevR) lo = mid; else hi = mid;
+              }
+              const cm = (lo + hi) / 2;
+              const lon = rpSiderealPos(toJulianDay(new Date(cm)))[pl];
+              const loc = new Date(cm + tz * 3600000);
+              events.push({
+                type: curR ? "Retrograde (Vakri)" : "Direct (Margi)",
+                dt: `${p2(loc.getUTCDate())} ${RP_MONTHS_SHORT[loc.getUTCMonth()]}`,
+                tm: `${p2(loc.getUTCHours())}:${p2(loc.getUTCMinutes())}:${p2(loc.getUTCSeconds())}`,
+                rasi: RP_SIGN_SHORT[Math.floor(lon / 30)],
+                deg: rpFmtDegDMS(lon % 30)
+              });
+              prevR = curR;
+            }
+            prevMs = ms;
+          }
+          const rows = events.length
+            ? events.map(e => `<tr><td class="font-bold" style="color:${e.type.startsWith("Retro") ? "#B82218" : "#047857"};">${e.type}</td><td>${e.dt}</td><td class="font-mono-num">${e.tm}</td><td>${e.rasi}</td><td class="font-mono-num">${e.deg}</td></tr>`).join("")
+            : `<tr><td colspan="5" class="text-center opacity-70">No station in ${y}</td></tr>`;
+          return `<div class="rp-card">
+            <div class="rp-card-title crimson">${pl}</div>
+            <div class="rp-table-wrap"><table class="rp-table">
+              <thead><tr><th>Motion</th><th>Date</th><th>Time</th><th>Rasi</th><th>Deg</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table></div>
+          </div>`;
+        }).join("");
+        rpState.cache[cacheKey] = out;
+        return out;
+      }
+
+      // Tab 11: Planet Combust (Yearly)
+      function renderRpCombust() {
+        const y = rpState.date.getFullYear(), tz = rpState.city.tz;
+        const cacheKey = `combust:${y}:${tz}`;
+        if (rpState.cache[cacheKey]) return rpState.cache[cacheKey];
+        const startUtc = Date.UTC(y, 0, 1) - tz * 3600000;
+        const endUtc   = Date.UTC(y + 1, 0, 1) - tz * 3600000;
+        const pls = [
+          { key: "Moon", orb: 12, stepH: 6 },
+          { key: "Mars", orb: 17, stepH: 24 },
+          { key: "Mercury", orb: 14, stepH: 12 },
+          { key: "Jupiter", orb: 11, stepH: 24 },
+          { key: "Venus", orb: 10, stepH: 12 },
+          { key: "Saturn", orb: 15, stepH: 24 }
+        ];
+        const isComb = (pl, orb, ms) => {
+          const p = rpSiderealPos(toJulianDay(new Date(ms)));
+          let sep = Math.abs(p[pl] - p.Sun);
+          if (sep > 180) sep = 360 - sep;
+          return sep <= orb;
+        };
+
+        const out = pls.map(def => {
+          const events = [];
+          const stepMs = def.stepH * 3600000;
+          let prevMs = startUtc, prevC = isComb(def.key, def.orb, startUtc);
+          for (let ms = startUtc + stepMs; ms <= endUtc; ms += stepMs) {
+            const curC = isComb(def.key, def.orb, ms);
+            if (curC !== prevC) {
+              let lo = prevMs, hi = ms;
+              for (let k = 0; k < 15; k++) {
+                const mid = (lo + hi) / 2;
+                if (isComb(def.key, def.orb, mid) === prevC) lo = mid; else hi = mid;
+              }
+              const cm = (lo + hi) / 2;
+              const lon = rpSiderealPos(toJulianDay(new Date(cm)))[def.key];
+              const loc = new Date(cm + tz * 3600000);
+              events.push({
+                type: curC ? "Combust Start (Asta)" : "Combust End (Udaya)",
+                dt: `${p2(loc.getUTCDate())} ${RP_MONTHS_SHORT[loc.getUTCMonth()]}`,
+                tm: `${p2(loc.getUTCHours())}:${p2(loc.getUTCMinutes())}:${p2(loc.getUTCSeconds())}`,
+                rasi: RP_SIGN_SHORT[Math.floor(lon / 30)]
+              });
+              prevC = curC;
+            }
+            prevMs = ms;
+          }
+          const rows = events.length
+            ? events.map(e => `<tr><td class="font-bold" style="color:${e.type.includes("Start") ? "#B82218" : "#047857"};">${e.type}</td><td>${e.dt}</td><td class="font-mono-num">${e.tm}</td><td>${e.rasi}</td></tr>`).join("")
+            : `<tr><td colspan="4" class="text-center opacity-70">No combustion transition in ${y}</td></tr>`;
+          return `<div class="rp-card">
+            <div class="rp-card-title crimson">${def.key} (Orb ${def.orb}°)</div>
+            <div class="rp-table-wrap"><table class="rp-table">
+              <thead><tr><th>Status</th><th>Date</th><th>Time</th><th>Rasi</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table></div>
+          </div>`;
+        }).join("");
+        rpState.cache[cacheKey] = out;
+        return out;
+      }
+
+      // =======================================================================
+      // CONTROLLER & UI WIRING
+      // =======================================================================
+      function rpGetActiveSec() {
+        return RP_SECTIONS.find(s => s.id === rpState.tab) || RP_SECTIONS[0];
+      }
+
+      function renderRunningPanchang() {
+        const hi = isHi();
+        const sec = rpGetActiveSec();
+        const dt = rpState.date;
+        const c = rpState.city;
+
+        const hdrTitle = document.getElementById("rp-hdr-title");
+        const backLbl = document.getElementById("rp-back-lbl");
+        const langBtn = document.getElementById("btn-rp-lang");
+        const secLbl = document.getElementById("rp-active-section-lbl");
+        if (hdrTitle) hdrTitle.textContent = hi ? "चलित पंचांग" : "Running Panchang";
+        if (backLbl) backLbl.textContent = hi ? "वापस" : "Back";
+        if (langBtn) langBtn.textContent = hi ? "● हिन्दी" : "● English";
+        if (secLbl) secLbl.textContent = hi ? sec.hi : sec.en;
+
+        document.querySelectorAll(".rp-tab-btn").forEach(btn => {
+          const active = btn.dataset.rpTab === rpState.tab;
+          btn.classList.toggle("active", active);
+          if (active) btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        });
+
+        // Update Date & City header
+        const dMain = document.getElementById("rp-date-main");
+        const dSub = document.getElementById("rp-date-sub");
+        if (sec.mode === "day") {
+          dMain.textContent = `${RP_MONTHS[dt.getMonth()]} ${dt.getDate()}, ${dt.getFullYear()}`;
+          dSub.textContent = RP_DAYS_FULL[dt.getDay()];
+        } else if (sec.mode === "month") {
+          dMain.textContent = `${RP_MONTHS[dt.getMonth()]}, ${dt.getFullYear()}`;
+          dSub.textContent = "12:00:00";
+        } else {
+          dMain.textContent = String(dt.getFullYear());
+          dSub.textContent = hi ? "वार्षिक गणना" : "Full Year";
+        }
+        document.getElementById("rp-city-main").textContent = c.name;
+        document.getElementById("rp-city-sub").textContent = `${rpFmtCoordCompact(c.lat, true)}  ${rpFmtCoordCompact(c.lon, false)} · Zone: ${rpTzToMeridian(c.tz)}`;
+
+        const content = document.getElementById("rp-content");
+        if (!content) return;
+        let out = "";
+        if (rpState.tab === "daily") out = renderRpDaily();
+        else if (rpState.tab === "ephemeris") out = renderRpEphemeris();
+        else if (rpState.tab === "naksub") out = renderRpNakSub();
+        else if (rpState.tab === "ascend") out = renderRpAscEnding();
+        else if (rpState.tab === "monthly") out = renderRpMonthly();
+        else if (rpState.tab === "rahukaal") out = renderRpRahukaal();
+        else if (rpState.tab === "yoga") out = renderRpYearlyYoga();
+        else if (rpState.tab === "rasi_entry") out = renderRpRasiEntry();
+        else if (rpState.tab === "nak_entry") out = renderRpNakEntry();
+        else if (rpState.tab === "retro") out = renderRpRetro();
+        else if (rpState.tab === "combust") out = renderRpCombust();
+        content.innerHTML = out;
+        document.getElementById("rp-body").scrollTop = 0;
+      }
+
+      function openRunningPanchang() {
+        const el = document.getElementById("vn-running-panchang");
+        if (!el) return;
+        el.classList.remove("hidden");
+        renderRunningPanchang();
+      }
+
+      // Launcher button -> Open Running Panchang
+      const lnRpBtn = document.getElementById("btn-ln-panchang");
+      if (lnRpBtn) lnRpBtn.addEventListener("click", openRunningPanchang);
+
+      // Back button -> Return to Begin Your Chart Session
+      const rpBackBtn = document.getElementById("btn-rp-back");
+      if (rpBackBtn) {
+        rpBackBtn.addEventListener("click", () => {
+          document.getElementById("vn-running-panchang").classList.add("hidden");
+        });
+      }
+
+      // Language toggle inside Running Panchang
+      const rpLangBtn = document.getElementById("btn-rp-lang");
+      if (rpLangBtn) {
+        rpLangBtn.addEventListener("click", () => {
+          state.lang = state.lang === "hi" ? "en" : "hi";
+          localStorage.setItem("vednetra_pro_lang", state.lang);
+          applyLanguageUI();
+          renderRunningPanchang();
+        });
+      }
+
+      // Tab strip click
+      document.querySelectorAll(".rp-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          rpState.tab = btn.dataset.rpTab;
+          renderRunningPanchang();
+        });
+      });
+
+      // Dropdown menu sheet
+      const menuSheet = document.getElementById("rp-menu-sheet");
+      const menuList = document.getElementById("rp-menu-list");
+      document.getElementById("btn-rp-section-menu").addEventListener("click", () => {
+        const hi = isHi();
+        menuList.innerHTML = RP_SECTIONS.map(s =>
+          `<button type="button" class="rp-menu-item${s.id === rpState.tab ? " active" : ""}" data-rp-sec="${s.id}">${hi ? s.hi : s.en}</button>`
+        ).join("");
+        menuList.querySelectorAll(".rp-menu-item").forEach(item => {
+          item.addEventListener("click", () => {
+            rpState.tab = item.dataset.rpSec;
+            menuSheet.classList.add("hidden");
+            renderRunningPanchang();
+          });
+        });
+        menuSheet.classList.remove("hidden");
+      });
+      menuSheet.addEventListener("click", e => {
+        if (e.target === menuSheet) menuSheet.classList.add("hidden");
+      });
+
+      // Prev / Next date/month/year buttons
+      document.getElementById("btn-rp-prev").addEventListener("click", () => {
+        const mode = rpGetActiveSec().mode;
+        const dt = new Date(rpState.date.getTime());
+        if (mode === "day") dt.setDate(dt.getDate() - 1);
+        else if (mode === "month") dt.setMonth(dt.getMonth() - 1);
+        else dt.setFullYear(dt.getFullYear() - 1);
+        rpState.date = dt;
+        renderRunningPanchang();
+      });
+      document.getElementById("btn-rp-next").addEventListener("click", () => {
+        const mode = rpGetActiveSec().mode;
+        const dt = new Date(rpState.date.getTime());
+        if (mode === "day") dt.setDate(dt.getDate() + 1);
+        else if (mode === "month") dt.setMonth(dt.getMonth() + 1);
+        else dt.setFullYear(dt.getFullYear() + 1);
+        rpState.date = dt;
+        renderRunningPanchang();
+      });
+
+      // Date / Month / Year Picker Modal
+      const rpDateModal = document.getElementById("rp-date-modal");
+      const rpMonthSel = document.getElementById("rp-input-month");
+      rpMonthSel.innerHTML = RP_MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+
+      document.getElementById("btn-rp-pick-date").addEventListener("click", () => {
+        const mode = rpGetActiveSec().mode;
+        const dt = rpState.date;
+        document.getElementById("rp-dp-day-wrap").classList.toggle("hidden", mode !== "day");
+        document.getElementById("rp-dp-month-wrap").classList.toggle("hidden", mode !== "month");
+        document.getElementById("rp-dp-year-wrap").classList.toggle("hidden", mode !== "year");
+        document.getElementById("rp-date-modal-title").textContent = mode === "day" ? "SET DATE" : (mode === "month" ? "SET MONTH & YEAR" : "SET YEAR");
+        document.getElementById("rp-input-date").value = `${dt.getFullYear()}-${p2(dt.getMonth() + 1)}-${p2(dt.getDate())}`;
+        rpMonthSel.value = String(dt.getMonth());
+        document.getElementById("rp-input-myear").value = String(dt.getFullYear());
+        document.getElementById("rp-input-year").value = String(dt.getFullYear());
+        rpDateModal.classList.remove("hidden");
+      });
+      document.getElementById("btn-rp-date-close").addEventListener("click", () => rpDateModal.classList.add("hidden"));
+      document.getElementById("btn-rp-date-cancel").addEventListener("click", () => rpDateModal.classList.add("hidden"));
+      document.getElementById("btn-rp-date-now").addEventListener("click", () => {
+        rpState.date = new Date();
+        rpDateModal.classList.add("hidden");
+        renderRunningPanchang();
+      });
+      document.getElementById("btn-rp-date-ok").addEventListener("click", () => {
+        const mode = rpGetActiveSec().mode;
+        if (mode === "day") {
+          const val = document.getElementById("rp-input-date").value;
+          if (val) {
+            const [yy, mm, dd] = val.split("-").map(Number);
+            rpState.date = new Date(yy, mm - 1, dd);
+          }
+        } else if (mode === "month") {
+          const mm = Number(rpMonthSel.value);
+          const yy = Number(document.getElementById("rp-input-myear").value) || rpState.date.getFullYear();
+          rpState.date = new Date(yy, mm, 1);
+        } else {
+          const yy = Number(document.getElementById("rp-input-year").value) || rpState.date.getFullYear();
+          rpState.date = new Date(yy, rpState.date.getMonth(), 1);
+        }
+        rpDateModal.classList.add("hidden");
+        renderRunningPanchang();
+      });
+
+      // City Picker Modal (backed by 238 CITY_PRESETS)
+      const rpCityModal = document.getElementById("rp-city-modal");
+      const rpCitySearch = document.getElementById("rp-city-search");
+      const rpCityList = document.getElementById("rp-city-list");
+      function renderRpCityList(q) {
+        const ql = (q || "").trim().toLowerCase();
+        const matches = CITY_PRESETS.filter(c => !ql || c.name.toLowerCase().includes(ql)).slice(0, 60);
+        rpCityList.innerHTML = matches.map(c => `
+          <button type="button" class="w-full text-left px-4 py-2.5 hover:bg-amber-50 cursor-pointer flex items-center justify-between gap-2" data-city-name="${c.name.replace(/"/g, '&quot;')}">
+            <div>
+              <div class="text-sm font-bold" style="color:#1C2331;">${c.name}</div>
+              <div class="text-[11px] font-mono-num" style="color:#6B7280;">${rpFmtCoordCompact(c.lat, true)}, ${rpFmtCoordCompact(c.lon, false)} · UTC${c.tz >= 0 ? "+" : ""}${c.tz}</div>
+            </div>
+            <span class="text-xs font-bold" style="color:#D9531E;">Select</span>
+          </button>`).join("") || `<div class="p-4 text-center text-xs text-gray-500">No matching city found.</div>`;
+        rpCityList.querySelectorAll("button[data-city-name]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const found = CITY_PRESETS.find(x => x.name === btn.dataset.cityName);
+            if (found) {
+              rpState.city = { name: found.name, lat: found.lat, lon: found.lon, tz: found.tz };
+              rpCityModal.classList.add("hidden");
+              renderRunningPanchang();
+            }
+          });
+        });
+      }
+      document.getElementById("btn-rp-pick-city").addEventListener("click", () => {
+        rpCitySearch.value = "";
+        renderRpCityList("");
+        rpCityModal.classList.remove("hidden");
+        setTimeout(() => rpCitySearch.focus(), 50);
+      });
+      rpCitySearch.addEventListener("input", () => renderRpCityList(rpCitySearch.value));
+      document.getElementById("btn-rp-city-close").addEventListener("click", () => rpCityModal.classList.add("hidden"));
+      rpCityModal.addEventListener("click", e => { if (e.target === rpCityModal) rpCityModal.classList.add("hidden"); });
+    })();
 
     // =========================================================================
     // 7. INIT
