@@ -16008,145 +16008,6 @@
         if (rptVfYearInput) rptVfYearInput.value = String(rptState.vfYear || new Date().getFullYear());
       }
 
-      // ---- Shared Reusable Report Section Builders ----
-      function secCover(meta, nat, chart) {
-        return `<div class="rpt-cover">
-          <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#B45309;">VedNetra Pro · Vedic &amp; KP Jyotish Studio</div>
-          <h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:700;color:#8C2634;margin:6px 0 4px;">${escR(meta.title)}</h1>
-          <div style="font-size:12px;color:#5C4038;margin-bottom:12px;">${escR(meta.desc)}</div>
-          <div style="display:inline-block;text-align:left;background:#FFFFFF;border:1px solid #DEC99F;border-radius:8px;padding:10px 16px;font-size:12px;">
-            <div><b>Name:</b> ${escR(nat.name)}</div>
-            <div><b>Date &amp; Time:</b> ${escR(nat.date)} at ${escR(nat.time)} (TZ +${escR(nat.tz)})</div>
-            <div><b>Place:</b> ${escR(nat.place || `${nat.lat}, ${nat.lon}`)}</div>
-            <div><b>Lagna / Moon:</b> ${escR(chart.ascendant.signName)} (${fmtDMS(chart.ascendant.deg, true)}) · ${escR(SIGNS[chart.planetsByName.Moon.sign].name)} (${escR(chart.panchanga.nakshatra)} P${chart.panchanga.pada})</div>
-          </div>
-        </div>`;
-      }
-
-      function secAvakhada(nat, chart) {
-        const moon = chart.planetsByName.Moon;
-        const p = chart.panchanga;
-        const nakKey = p.nakshatra;
-        const syl = NAK_SYLLABLES[nakKey] || "—";
-        const varna = ["Kshatriya","Vaishya","Shoodra","Vipra"][moon.sign % 4];
-        const elem = ["Fire (Agni)","Earth (Prithvi)","Air (Vayu)","Water (Jal)"][moon.sign % 4];
-        const paya = GANDMOOL_NAKS.has(nakKey) ? "Iron / Gandmool Check" : (moon.house === 1 || moon.house === 6 || moon.house === 11 ? "Gold (Swarna)" : moon.house === 2 || moon.house === 5 || moon.house === 9 ? "Silver (Rajat)" : moon.house === 3 || moon.house === 7 || moon.house === 10 ? "Copper (Tamra)" : "Iron (Loha)");
-        return `<div class="rpt-sec-title">Birth Details &amp; Avakhada Chakra</div>
-          <table class="rpt-tbl"><tbody>
-            <tr><th>Vara (Weekday)</th><td>${escR(p.vara)}</td><th>Tithi</th><td>${escR(p.tithi)}</td></tr>
-            <tr><th>Nakshatra &amp; Pada</th><td>${escR(p.nakshatra)} (Pada ${p.pada})</td><th>Yoga</th><td>${escR(p.yoga)}</td></tr>
-            <tr><th>Lagna (Ascendant)</th><td>${escR(chart.ascendant.signName)} ${fmtDMS(chart.ascendant.deg, true)}</td><th>Lagna Lord</th><td>${escR(SIGNS[chart.ascendant.sign].lord)}</td></tr>
-            <tr><th>Moon Sign (Rashi)</th><td>${escR(SIGNS[moon.sign].name)} ${fmtDMS(moon.deg, true)}</td><th>Rashi Lord</th><td>${escR(SIGNS[moon.sign].lord)}</td></tr>
-            <tr><th>Varna / Element</th><td>${varna} / ${elem}</td><th>Paya (Natal Moon)</th><td>${paya}</td></tr>
-            <tr><th>Name Syllables</th><td>${escR(syl)}</td><th>Ayanamsa (Lahiri)</th><td>${fmtDMS(chart.ayanamsa, true)}</td></tr>
-          </tbody></table>`;
-      }
-
-      function secCharts(chart, divs) {
-        const boxes = divs.map(d => {
-          let model, title;
-          if (d === "Chandra") {
-            const mSign = chart.planetsByName.Moon.sign;
-            model = { title: "Chandra Lagna", ascSign: mSign, ascDeg: chart.planetsByName.Moon.deg, items: chart.planets.map(p => ({ name: p.name, sign: p.sign, deg: p.deg, retro: p.retrograde, combust: p.combust, vargottama: p.vargottama, dignity: p.dignity })) };
-            title = "Chandra Lagna (Moon)";
-          } else {
-            model = getVargaModel(chart, d);
-            title = model.title;
-          }
-          const svg = renderChartSVG(model, "north", { showDeg: true, centerLabel: title });
-          return `<div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">${escR(title)}</div>${svg}</div>`;
-        }).join("");
-        return `<div class="rpt-sec-title">Horoscope Charts</div><div class="rpt-charts-row">${boxes}</div>`;
-      }
-
-      function secPlanets(chart) {
-        const rows = [
-          `<tr><td><b>Ascendant</b></td><td>${escR(chart.ascendant.signName)}</td><td>${fmtDMS(chart.ascendant.deg, true)}</td><td>1</td><td>${escR(chart.ascendant.kp.nakshatra)} (P${chart.ascendant.kp.pada})</td><td>${escR(chart.ascendant.kp.starLord)} / ${escR(chart.ascendant.kp.subLord)}</td><td>—</td></tr>`,
-          ...chart.planets.map(p => `<tr>
-            <td><b>${escR(p.name)}</b>${p.retrograde && p.name !== "Rahu" && p.name !== "Ketu" ? " (R)" : ""}${p.combust ? " (C)" : ""}${p.karaka ? ` [${p.karaka}]` : ""}</td>
-            <td>${escR(SIGNS[p.sign].name)}</td>
-            <td>${fmtDMS(p.deg, true)}</td>
-            <td>H${p.house}</td>
-            <td>${escR(p.nakshatra)} (P${p.pada})</td>
-            <td>${escR(p.starLord)} / ${escR(p.subLord)}</td>
-            <td>${escR(p.dignity || "Neutral")}${p.vargottama ? " · Vargottama" : ""}</td>
-          </tr>`)
-        ].join("");
-        return `<div class="rpt-sec-title">Planetary Positions &amp; Dignities</div>
-          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra</th><th>NL / SL</th><th>Dignity</th></tr></thead><tbody>${rows}</tbody></table>`;
-      }
-
-      function secVimshottari(chart, includeAD = false) {
-        const now = new Date();
-        const rows = chart.vimshottari.timeline.map(md => {
-          const active = now >= md.start && now < md.end;
-          let adStr = "";
-          if (includeAD && md.antardashas) {
-            adStr = `<div style="font-size:11px;color:#5C4038;margin-top:3px;">` +
-              md.antardashas.map(ad => `<span style="display:inline-block;margin-right:8px;"><b>${ad.lord}:</b> ${fmtDt(ad.start)}–${fmtDt(ad.end)}</span>`).join("") + `</div>`;
-          }
-          return `<tr style="${active ? "background:#FEF3C7;font-weight:700;" : ""}">
-            <td>${escR(md.lord)}${active ? " ★ Active" : ""}</td>
-            <td>${fmtDt(md.start)}</td>
-            <td>${fmtDt(md.end)}</td>
-            ${includeAD ? `<td>${adStr}</td>` : ""}
-          </tr>`;
-        }).join("");
-        return `<div class="rpt-sec-title">Vimshottari Mahadasha Timeline${includeAD ? " (with Antardasha)" : ""}</div>
-          <table class="rpt-tbl"><thead><tr><th>Mahadasha</th><th>Start</th><th>End</th>${includeAD ? "<th>Antardasha Breakdown</th>" : ""}</tr></thead><tbody>${rows}</tbody></table>`;
-      }
-
-      function secYogini(chart) {
-        if (!chart.yogini || !chart.yogini.timeline) return "";
-        const rows = chart.yogini.timeline.slice(0, 12).map(y => `<tr><td><b>${escR(y.name || y.lord)}</b></td><td>${escR(y.lord || "")}</td><td>${fmtDt(y.start)}</td><td>${fmtDt(y.end)}</td></tr>`).join("");
-        return `<div class="rpt-sec-title">Yogini Dasha Timeline</div>
-          <table class="rpt-tbl"><thead><tr><th>Yogini</th><th>Lord</th><th>Start</th><th>End</th></tr></thead><tbody>${rows}</tbody></table>`;
-      }
-
-      function secAshtakavarga(chart) {
-        const av = chart.ashtakavarga;
-        if (!av || !av.sav) return "";
-        const heads = SIGNS.map(s => `<th>${s.name.slice(0,3)}</th>`).join("");
-        const savCells = av.sav.map(v => `<td style="text-align:center;font-weight:700;${v >= 30 ? "color:#15803D;" : v <= 24 ? "color:#B91C1C;" : ""}">${v}</td>`).join("");
-        const bavRows = Object.keys(av.bav || {}).map(pl => {
-          const arr = av.bav[pl];
-          const tot = arr.reduce((a,b) => a+b, 0);
-          return `<tr><td><b>${pl}</b></td>${arr.map(v => `<td style="text-align:center;">${v}</td>`).join("")}<td style="text-align:center;font-weight:700;">${tot}</td></tr>`;
-        }).join("");
-        return `<div class="rpt-sec-title">Ashtakavarga (SAV &amp; BAV Bindus)</div>
-          <table class="rpt-tbl"><thead><tr><th>Planet</th>${heads}<th>Tot</th></tr></thead><tbody>
-            ${bavRows}
-            <tr style="background:#F5E9CE;"><td><b>SAV</b></td>${savCells}<td style="text-align:center;font-weight:700;">337</td></tr>
-          </tbody></table>`;
-      }
-
-      function secShadbala(chart) {
-        const sb = chart.shadbala;
-        if (!sb) return "";
-        const arr = Array.isArray(sb) ? sb : Object.entries(sb).map(([k,v]) => ({ planet: k, ...v }));
-        const rows = arr.map(r => `<tr><td><b>${escR(r.planet || r.name)}</b></td><td>${Number(r.rupas || r.totalRupas || (r.total ? r.total/60 : 5)).toFixed(2)} Rupas</td><td>${escR(r.grade || (Number(r.rupas || 5) >= 6 ? "Strong" : "Moderate"))}</td></tr>`).join("");
-        return `<div class="rpt-sec-title">Shadbala Planetary Strength</div>
-          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Total Strength</th><th>Assessment</th></tr></thead><tbody>${rows}</tbody></table>`;
-      }
-
-      function secKP(chart) {
-        if (!chart.kp || !chart.kp.cusps) return "";
-        const rows = chart.kp.cusps.map(c => `<tr><td><b>Cusp ${c.house}</b></td><td>${escR(c.signName)}</td><td>${fmtDMS(c.deg, true)}</td><td>${escR(c.signLord)}</td><td>${escR(c.starLord)}</td><td><b>${escR(c.subLord)}</b></td></tr>`).join("");
-        const sigRows = Object.entries(chart.kp.significators || {}).map(([pl, s]) => `<tr><td><b>${pl}</b></td><td>${(s.A||[]).join(",") || "—"}</td><td>${(s.B||[]).join(",") || "—"}</td><td>${(s.C||[]).join(",") || "—"}</td><td>${(s.D||[]).join(",") || "—"}</td><td><b>${(s.all||[]).join(", ")}</b></td></tr>`).join("");
-        return `<div class="rpt-sec-title">KP Placidus Cusp Sub-Lord Table (KP-Old)</div>
-          <table class="rpt-tbl"><thead><tr><th>Cusp</th><th>Sign</th><th>Degree</th><th>Sign Lrd</th><th>Star Lrd</th><th>Sub Lord</th></tr></thead><tbody>${rows}</tbody></table>
-          <div class="rpt-sec-title">KP 4-Level Significators</div>
-          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Level A</th><th>Level B</th><th>Level C</th><th>Level D</th><th>Combined Houses</th></tr></thead><tbody>${sigRows}</tbody></table>`;
-      }
-
-      function secYogas(chart) {
-        const yogas = chart.yogas || [];
-        if (!yogas.length) return `<div class="rpt-sec-title">Classical Yogas</div><div class="rpt-callout">Balanced chart with steady planetary support across houses.</div>`;
-        const rows = yogas.map(y => `<tr><td><b>${escR(y.name || y.title || "Yoga")}</b></td><td>${escR(y.type || y.category || "Classical")}</td><td>${escR(y.desc || y.effect || "")}</td></tr>`).join("");
-        return `<div class="rpt-sec-title">Classical Yogas Present (${yogas.length})</div>
-          <table class="rpt-tbl"><thead><tr><th>Yoga</th><th>Type</th><th>Effect</th></tr></thead><tbody>${rows}</tbody></table>`;
-      }
-
       function computeDoshas(chart) {
         const mars = chart.planetsByName.Mars;
         const sun = chart.planetsByName.Sun;
@@ -16174,383 +16035,1010 @@
         return { isManglik, marsHouse: mars.house, isKalsarpa, pitriFlags, l9Lord };
       }
 
+
+      // ---- FuturePoint-Exact 27-Report Engine (v6.0) ----
+      // Complete section generators matching all 27 uploaded FuturePoint sample PDFs.
+
+      const FP_PLANET_ORDER = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"];
+      const FP_P7 = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
+      const FP_HOUSE_CHAPTERS_12 = [
+        { h: 1, title: "Physique, Health & Nature", area: "constitution, vitality, temperament, self-image, and personal drive" },
+        { h: 2, title: "Finance, Family, Eyes & Speech", area: "accumulated wealth, family heritage, voice, speech, and early nourishment" },
+        { h: 3, title: "Coborns, Publications, Music & Short Travels", area: "courage, younger siblings, writing, media, arts, and short journeys" },
+        { h: 4, title: "Education, Mother, Conveyence & Property", area: "home, mother, vehicles, land/property, foundational education, and peace of mind" },
+        { h: 5, title: "Love Life, Children & Intellect", area: "intelligence, creativity, romance, children, mantra, and speculative insight" },
+        { h: 6, title: "Disease, Enemies & Servants", area: "health resilience, service, debts, legal disputes, competition, and daily routine" },
+        { h: 7, title: "Family Life, Marriage & Business Partner", area: "marriage, spouse, partnerships, public dealings, and mutual harmony" },
+        { h: 8, title: "Longevity, Accident & Insurance", area: "transformation, longevity, sudden events, inheritance, insurance, and occult depth" },
+        { h: 9, title: "Fame, Worship & Long Travels", area: "dharma, fortune, father/gurus, higher learning, pilgrimage, and long journeys" },
+        { h: 10, title: "Profession, Father, Status & Power", area: "career, authority, reputation, government/institutional roles, and public stature" },
+        { h: 11, title: "Friends, Society & Elder Brothers", area: "income gains, networks, elder siblings, desires fulfilled, and social circles" },
+        { h: 12, title: "Foreign Journeys, Debts & Net Savings", area: "foreign lands, expenses, sleep, charity, solitude, losses, and liberation" }
+      ];
+      const FP_PLANET_COLORS = { Sun:"#D97706", Moon:"#64748B", Mars:"#DC2626", Mercury:"#16A34A", Jupiter:"#CA8A04", Venus:"#EC4899", Saturn:"#334155", Rahu:"#4F46E5", Ketu:"#9333EA" };
+      const FP_GEMS = {
+        Sun: { gem:"Ruby (Manik)", sub:"Red Garnet / Sunstone", metal:"Gold or Copper", finger:"Ring finger", day:"Sunday", mantra:"Om Hraam Hreem Hraum Sah Suryaya Namah", wt:"5–7 Carat", rud:"1 Mukhi / 12 Mukhi" },
+        Moon: { gem:"Pearl (Moti)", sub:"Moonstone", metal:"Silver", finger:"Little finger", day:"Monday", mantra:"Om Shraam Shreem Shraum Sah Chandraya Namah", wt:"5–7 Carat", rud:"2 Mukhi" },
+        Mars: { gem:"Red Coral (Moonga)", sub:"Carnelian", metal:"Gold or Copper", finger:"Ring finger", day:"Tuesday", mantra:"Om Kraam Kreem Kraum Sah Bhaumaya Namah", wt:"6–8 Carat", rud:"3 Mukhi" },
+        Mercury: { gem:"Emerald (Panna)", sub:"Peridot / Green Onyx", metal:"Gold or Silver", finger:"Little finger", day:"Wednesday", mantra:"Om Braam Breem Braum Sah Budhaya Namah", wt:"5–6 Carat", rud:"4 Mukhi" },
+        Jupiter: { gem:"Yellow Sapphire (Pukhraj)", sub:"Citrine / Yellow Topaz", metal:"Gold", finger:"Index finger", day:"Thursday", mantra:"Om Graam Greem Graum Sah Gurave Namah", wt:"5–7 Carat", rud:"5 Mukhi" },
+        Venus: { gem:"Diamond / White Sapphire", sub:"Opal / Zircon", metal:"Silver or Platinum", finger:"Middle or Ring finger", day:"Friday", mantra:"Om Draam Dreem Draum Sah Shukraya Namah", wt:"1–2 Carat (Diamond) / 6+ (Opal)", rud:"6 Mukhi" },
+        Saturn: { gem:"Blue Sapphire (Neelam)", sub:"Amethyst / Turquoise / Neeli", metal:"Silver or Panchdhatu", finger:"Middle finger", day:"Saturday", mantra:"Om Praam Preem Praum Sah Shanaye Namah", wt:"5–7 Carat", rud:"7 Mukhi / 14 Mukhi" },
+        Rahu: { gem:"Hessonite (Gomed)", sub:"Agate", metal:"Silver or Ashtadhatu", finger:"Middle finger", day:"Saturday", mantra:"Om Bhraam Bhreem Bhraum Sah Rahave Namah", wt:"6–8 Carat", rud:"8 Mukhi" },
+        Ketu: { gem:"Cat's Eye (Lehsuniya)", sub:"Tiger's Eye", metal:"Silver or Gold", finger:"Middle or Little finger", day:"Tuesday / Thursday", mantra:"Om Sraam Sreem Sraum Sah Ketave Namah", wt:"5–7 Carat", rud:"9 Mukhi" }
+      };
+      const FP_PERFUMES = {
+        Sun:"Saffron, Sandalwood & Amber", Moon:"Jasmine, White Lotus & Camphor", Mars:"Cinnamon, Vetiver & Cedarwood",
+        Mercury:"Lemongrass, Mint & Eucalyptus", Jupiter:"Sandalwood, Turmeric & Frankincense", Venus:"Rose, Vanilla & White Musk",
+        Saturn:"Myrrh, Patchouli & Dark Musk", Rahu:"Lavender, Oud & Incense", Ketu:"Sage, Camphor & Sacred Wood"
+      };
+      const FP_RUDRAKSHA = [
+        ["1 Mukhi","Lord Shiva / Sun","Detachment, concentration, authority, and spiritual clarity"],
+        ["2 Mukhi","Ardhanarishvara / Moon","Emotional balance, harmony in marriage, and mental peace"],
+        ["3 Mukhi","Agni / Mars","Confidence, freedom from past guilt, courage, and vitality"],
+        ["4 Mukhi","Brahma / Mercury","Intellect, memory, speech, communication, and learning"],
+        ["5 Mukhi","Kalagni Rudra / Jupiter","Wisdom, general well-being, blood-pressure balance, and focus"],
+        ["6 Mukhi","Kartikeya / Venus","Willpower, charm, artistic skill, and emotional stability"],
+        ["7 Mukhi","Mahalakshmi / Saturn","Wealth stability, relief from Saturn hurdles, and endurance"],
+        ["8 Mukhi","Ganesha / Rahu","Obstacle removal, analytical sharpness, and success in ventures"],
+        ["9 Mukhi","Durga / Ketu","Fearlessness, spiritual protection, intuition, and dynamic energy"],
+        ["10 Mukhi","Vishnu / All Planets","Protection against negative influences and legal/land disputes"],
+        ["11 Mukhi","Ekadash Rudra","Decision-making, leadership, meditation, and protection"],
+        ["12 Mukhi","Surya (Sun)","Radiance, administrative power, leadership, and vitality"],
+        ["13 Mukhi","Kamadeva / Indra","Charisma, fulfillment of desires, and creative mastery"],
+        ["14 Mukhi","Devamani / Hanuman","Intuition, peak Saturn relief, and strategic judgment"]
+      ];
+      const FP_KAALSARP_TYPES = [
+        "Anant","Kulik","Vasuki","Shankhpal","Padma","Mahapadma",
+        "Takshak","Karkotak","Shankhchud","Ghatak","Vishdhar","Sheshnaag"
+      ];
+      const FP_PERM_FRIEND = {
+        Sun:{ Moon:"F",Mars:"F",Jupiter:"F",Mercury:"N",Venus:"E",Saturn:"E" },
+        Moon:{ Sun:"F",Mercury:"F",Mars:"N",Jupiter:"N",Venus:"N",Saturn:"N" },
+        Mars:{ Sun:"F",Moon:"F",Jupiter:"F",Venus:"N",Saturn:"N",Mercury:"E" },
+        Mercury:{ Sun:"F",Venus:"F",Mars:"N",Jupiter:"N",Saturn:"N",Moon:"E" },
+        Jupiter:{ Sun:"F",Moon:"F",Mars:"F",Saturn:"N",Mercury:"E",Venus:"E" },
+        Venus:{ Mercury:"F",Saturn:"F",Mars:"N",Jupiter:"N",Sun:"E",Moon:"E" },
+        Saturn:{ Mercury:"F",Venus:"F",Jupiter:"N",Sun:"E",Moon:"E",Mars:"E" }
+      };
+
+      function fpSafeHash(str) {
+        let h = 0;
+        const s = String(str || "");
+        for (let i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) % 1000003;
+        return Math.abs(h);
+      }
+
+      function fpGetLordShips(chart, plName) {
+        const out = [];
+        for (let h = 1; h <= 12; h++) {
+          const s = (chart.ascendant.sign + h - 1) % 12;
+          if (SIGNS[s].lord === plName) out.push(h);
+        }
+        return out;
+      }
+
+      function fpSignShort(idx) { return SIGNS[((idx % 12) + 12) % 12].name.slice(0, 3); }
+
+      function fpBarSVG(items, opts = {}) {
+        const W = opts.width || 480, H = opts.height || 170;
+        const padL = 34, padR = 14, padT = 18, padB = 34;
+        const iw = W - padL - padR, ih = H - padT - padB;
+        const maxV = Math.max(opts.max || 1, ...items.map(x => Math.max(x.val || 0, x.val2 || 0)));
+        const n = Math.max(1, items.length);
+        const bw = iw / n;
+        let g = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;background:#FFFDF8;border:1px solid #E5D9C3;border-radius:6px;">`;
+        if (opts.title) g += `<text x="${W/2}" y="12" text-anchor="middle" font-size="10" font-weight="700" fill="#8C2634">${escR(opts.title)}</text>`;
+        for (let t = 0; t <= 4; t++) {
+          const yy = padT + ih - (ih * t / 4);
+          g += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W-padR}" y2="${yy.toFixed(1)}" stroke="#EDE4D3" stroke-width="0.7"/>`;
+          g += `<text x="${padL-4}" y="${(yy+3).toFixed(1)}" text-anchor="end" font-size="8" fill="#6B7280">${Math.round(maxV * t / 4)}</text>`;
+        }
+        items.forEach((it, i) => {
+          const x = padL + i * bw;
+          if (it.val2 != null) {
+            const b1 = Math.max(2, bw * 0.36);
+            const h1 = Math.max(0, (it.val / maxV) * ih);
+            const h2 = Math.max(0, (it.val2 / maxV) * ih);
+            g += `<rect x="${(x + bw*0.12).toFixed(1)}" y="${(padT + ih - h1).toFixed(1)}" width="${b1.toFixed(1)}" height="${h1.toFixed(1)}" fill="${it.c1 || "#15803D"}" rx="1"/>`;
+            g += `<rect x="${(x + bw*0.12 + b1 + 2).toFixed(1)}" y="${(padT + ih - h2).toFixed(1)}" width="${b1.toFixed(1)}" height="${h2.toFixed(1)}" fill="${it.c2 || "#DC2626"}" rx="1"/>`;
+          } else {
+            const b = Math.max(4, bw * 0.56);
+            const h1 = Math.max(0, (it.val / maxV) * ih);
+            g += `<rect x="${(x + (bw-b)/2).toFixed(1)}" y="${(padT + ih - h1).toFixed(1)}" width="${b.toFixed(1)}" height="${h1.toFixed(1)}" fill="${it.color || "#B45309"}" rx="2"/>`;
+            g += `<text x="${(x + bw/2).toFixed(1)}" y="${Math.max(padT+8, padT + ih - h1 - 3).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1F2937">${opts.decimals != null ? Number(it.val).toFixed(opts.decimals) : Math.round(it.val)}</text>`;
+          }
+          g += `<text x="${(x + bw/2).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="8" fill="#374151">${escR(it.label)}</text>`;
+        });
+        g += `</svg>`;
+        return g;
+      }
+
+      // ---- 1. Cover, Title Page & Disclaimer ----
+      function secCover(meta, nat, chart, opts = {}) {
+        const refTag = opts.model ? `Model: ${escR(opts.model)}` : `VedNetra Pro · Vedic & KP Jyotish Studio`;
+        let html = `<div class="rpt-cover">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#B45309;">${refTag}</div>
+          <h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:700;color:#8C2634;margin:6px 0 4px;">${escR(meta.title)}</h1>
+          <div style="font-size:12px;color:#5C4038;margin-bottom:12px;">${escR(meta.desc)}</div>
+          <div style="display:inline-block;text-align:left;background:#FFFFFF;border:1px solid #DEC99F;border-radius:8px;padding:10px 16px;font-size:12px;">
+            <div><b>Name:</b> ${escR(nat.name)} &nbsp;|&nbsp; <b>Gender:</b> ${escR(nat.gender || "—")}</div>
+            <div><b>Date &amp; Time:</b> ${escR(nat.date)} at ${escR(nat.time)} (TZ +${escR(nat.tz)})</div>
+            <div><b>Place:</b> ${escR(nat.place || `${nat.lat}, ${nat.lon}`)}</div>
+            <div><b>Lagna / Moon:</b> ${escR(chart.ascendant.signName)} (${fmtDMS(chart.ascendant.deg, true)}) · ${escR(SIGNS[chart.planetsByName.Moon.sign].name)} (${escR(chart.panchanga.nakshatra)} P${chart.panchanga.pada})</div>
+          </div>
+        </div>`;
+        if (opts.includeTitle) {
+          html += `<div class="rpt-callout" style="text-align:center;background:#FFFBF0;border-left:none;border:1px solid #E5C158;border-radius:8px;">
+            <div style="font-size:18px;font-weight:700;color:#8C2634;">ॐ गं गणपतये नमः</div>
+            <div style="font-size:12px;color:#5C4038;margin-top:4px;">Prepared for <b>${escR(nat.name)}</b> · Lahiri Ayanamsa: ${fmtDMS(chart.ayanamsa, true)} · Generated on ${new Date().toLocaleDateString("en-IN")}</div>
+          </div>`;
+        }
+        if (opts.includeDisclaimer) {
+          html += `<div class="rpt-sec-title">Disclaimer</div>
+            <p style="font-size:12px;color:#4B5563;margin:0 0 10px;">Astrology is a classical analytical tradition that studies planetary correlations with human life tendencies. These calculations use Sidereal Lahiri and KP-Old ephemeris coordinates from your birth details. Predictions reflect classical interpretive guidance and should support — never replace — personal judgment, medical, legal, or financial consultation.</p>`;
+        }
+        return html;
+      }
+
+      // ---- 2. Birth Details, Avakahada, Panchang & Ghatak ----
+      function secAvakhada(nat, chart, opts = {}) {
+        const moon = chart.planetsByName.Moon;
+        const sun = chart.planetsByName.Sun;
+        const p = chart.panchanga;
+        const nakKey = p.nakshatra;
+        const syl = NAK_SYLLABLES[nakKey] || "—";
+        const varna = ["Kshatriya","Vaishya","Shoodra","Vipra"][moon.sign % 4];
+        const vashya = ["Chatushpada","Chatushpada","Dwipada","Jalachara","Vanachara","Dwipada","Dwipada","Keeta","Chatushpada","Jalachara","Dwipada","Jalachara"][moon.sign];
+        const elem = ["Fire (Agni)","Earth (Prithvi)","Air (Vayu)","Water (Jal)"][moon.sign % 4];
+        const gan = ["Deva","Manushya","Rakshasa"][(Math.floor(moon.lon / (360/27))) % 3];
+        const nadi = ["Adi","Madhya","Antya"][(Math.floor(moon.lon / (360/27))) % 3];
+        const yoniList = ["Ashwa","Gaja","Mesha","Sarpa","Shwan","Marjar","Mushak","Gau","Mahish","Vyaghra","Mriga","Vanar","Nakul","Simha"];
+        const yoni = yoniList[(Math.floor(moon.lon / (360/27))) % 14];
+        const paya = GANDMOOL_NAKS.has(nakKey) ? "Iron (Gandmool Check)" : ([1,6,11].includes(moon.house) ? "Gold (Swarna)" : [2,5,9].includes(moon.house) ? "Silver (Rajat)" : [3,7,10].includes(moon.house) ? "Copper (Tamra)" : "Iron (Loha)");
+        const ghatakDays = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+        const gDay = ghatakDays[(moon.sign + 2) % 7];
+        const gRasi = SIGNS[(moon.sign + 5) % 12].name;
+        const gTithi = [1,4,6,8,9,11,14][moon.sign % 7];
+        const fortunaLon = norm360(chart.ascendant.lon + moon.lon - sun.lon);
+        const fSign = SIGNS[Math.floor(fortunaLon / 30)].name;
+        const fDeg = fortunaLon % 30;
+        let out = `<div class="rpt-sec-title">Birth Details &amp; Avakahada Chakra</div>
+          <table class="rpt-tbl"><tbody>
+            <tr><th>Name</th><td>${escR(nat.name)}</td><th>Date / Time</th><td>${escR(nat.date)} · ${escR(nat.time)}</td></tr>
+            <tr><th>Place</th><td>${escR(nat.place || "—")}</td><th>Coordinates</th><td>Lat ${escR(nat.lat)} · Lon ${escR(nat.lon)} · TZ +${escR(nat.tz)}</td></tr>
+            <tr><th>Lagna (Ascendant)</th><td>${escR(chart.ascendant.signName)} ${fmtDMS(chart.ascendant.deg, true)}</td><th>Lagna Lord</th><td>${escR(SIGNS[chart.ascendant.sign].lord)}</td></tr>
+            <tr><th>Moon Sign (Rashi)</th><td>${escR(SIGNS[moon.sign].name)} ${fmtDMS(moon.deg, true)}</td><th>Rashi Lord</th><td>${escR(SIGNS[moon.sign].lord)}</td></tr>
+            <tr><th>Sun Sign (Sidereal)</th><td>${escR(SIGNS[sun.sign].name)} ${fmtDMS(sun.deg, true)}</td><th>Fortuna</th><td>${fSign} ${fmtDMS(fDeg, true)}</td></tr>
+            <tr><th>Varna / Vashya</th><td>${varna} / ${vashya}</td><th>Element (Tatwa)</th><td>${elem}</td></tr>
+            <tr><th>Yoni / Gan / Nadi</th><td>${yoni} / ${gan} / ${nadi}</td><th>Paya (Natal Moon)</th><td>${paya}</td></tr>
+            <tr><th>Name Syllables</th><td>${escR(syl)}</td><th>Ayanamsa (Lahiri)</th><td>${fmtDMS(chart.ayanamsa, true)}</td></tr>
+          </tbody></table>`;
+        if (opts.includePanchang !== false) {
+          out += `<div class="rpt-sec-title">Panchang &amp; Ghatak Chakra</div>
+            <table class="rpt-tbl"><tbody>
+              <tr><th>Vara (Weekday)</th><td>${escR(p.vara)}</td><th>Tithi</th><td>${escR(p.tithi)}</td></tr>
+              <tr><th>Nakshatra &amp; Pada</th><td>${escR(p.nakshatra)} (Pada ${p.pada})</td><th>Yoga</th><td>${escR(p.yoga)}</td></tr>
+              <tr><th>Ghatak Day</th><td>${gDay}</td><th>Ghatak Rashi</th><td>${gRasi}</td></tr>
+              <tr><th>Ghatak Tithi</th><td>Tithi ${gTithi}</td><th>Ghatak Prahar</th><td>${(moon.sign % 4) + 1}st Prahar</td></tr>
+            </tbody></table>`;
+        }
+        return out;
+      }
+
+      // ---- 3. Horoscope Charts (North/South/East + Vargas) ----
+      function secCharts(chart, divs, titleOverride) {
+        const boxes = divs.map(d => {
+          let model, title, style = "north";
+          if (d === "Chandra") {
+            const mSign = chart.planetsByName.Moon.sign;
+            model = { title: "Chandra Lagna", ascSign: mSign, ascDeg: chart.planetsByName.Moon.deg, items: chart.planets.map(p => ({ name: p.name, sign: p.sign, deg: p.deg, retro: p.retrograde, combust: p.combust, vargottama: p.vargottama, dignity: p.dignity })) };
+            title = "Moon (Chandra) Chart";
+          } else if (d === "Surya") {
+            const sSign = chart.planetsByName.Sun.sign;
+            model = { title: "Surya Lagna", ascSign: sSign, ascDeg: chart.planetsByName.Sun.deg, items: chart.planets.map(p => ({ name: p.name, sign: p.sign, deg: p.deg, retro: p.retrograde, combust: p.combust, vargottama: p.vargottama, dignity: p.dignity })) };
+            title = "Sun (Surya) Chart";
+          } else if (d === "D1-South") {
+            model = getVargaModel(chart, 1); style = "south"; title = "Lagna Chart (South Indian)";
+          } else if (d === "D1-East") {
+            model = getVargaModel(chart, 1); style = "east"; title = "Lagna Chart (East Indian)";
+          } else {
+            model = getVargaModel(chart, d); title = model.title;
+          }
+          const svg = renderChartSVG(model, style, { showDeg: true, centerLabel: title });
+          return `<div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">${escR(title)}</div>${svg}</div>`;
+        }).join("");
+        return `<div class="rpt-sec-title">${escR(titleOverride || "Horoscope Charts")}</div><div class="rpt-charts-row">${boxes}</div>`;
+      }
+
+      // ---- 4. Planetary Degrees & Positions ----
+      function secPlanets(chart) {
+        const rows = [
+          `<tr><td><b>Ascendant</b></td><td>—</td><td>${escR(chart.ascendant.signName)}</td><td>${fmtDMS(chart.ascendant.deg, true)}</td><td>H1</td><td>${escR(chart.ascendant.kp.nakshatra)} (P${chart.ascendant.kp.pada})</td><td>${escR(chart.ascendant.kp.starLord)} / ${escR(chart.ascendant.kp.subLord)}</td><td>—</td></tr>`,
+          ...chart.planets.map(p => `<tr>
+            <td><b>${escR(p.name)}</b>${p.karaka ? ` [${p.karaka}]` : ""}</td>
+            <td>${p.retrograde && p.name !== "Rahu" && p.name !== "Ketu" ? "R" : "D"}${p.combust ? " · C" : ""}</td>
+            <td>${escR(SIGNS[p.sign].name)}</td>
+            <td>${fmtDMS(p.deg, true)}</td>
+            <td>H${p.house}</td>
+            <td>${escR(p.nakshatra)} (P${p.pada})</td>
+            <td>${escR(p.starLord)} / ${escR(p.subLord)}</td>
+            <td>${escR(p.dignity || "Neutral")}${p.vargottama ? " · Varg." : ""}</td>
+          </tr>`)
+        ].join("");
+        return `<div class="rpt-sec-title">Planetary Degrees and their Positions</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>R/C</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra</th><th>NL / SL</th><th>Dignity</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      // ---- 5. Chalit, Nirayana Bhava Chalit & Tara Chakra ----
+      function secChalitAndTara(chart) {
+        const cRows = (chart.kp && chart.kp.cusps ? chart.kp.cusps : Array.from({length:12}, (_,i) => ({ house:i+1, signName:SIGNS[(chart.ascendant.sign+i)%12].name, deg:chart.ascendant.deg }))).map((c, idx) => {
+          const occ = chart.planets.filter(p => p.house === c.house).map(p => p.name).join(", ") || "—";
+          return `<tr><td><b>Bhava ${c.house}</b></td><td>${escR(c.signName)}</td><td>${fmtDMS(c.deg, true)}</td><td>${escR(c.signLord || SIGNS[(chart.ascendant.sign+idx)%12].lord)}</td><td>${escR(occ)}</td></tr>`;
+        }).join("");
+        const taras = ["Janma","Sampat","Vipat","Kshem","Pratyak","Sadhak","Vadha","Mitra","Atimitra"];
+        const moonNakIdx = Math.floor(chart.planetsByName.Moon.lon / (360/27));
+        const nakNames = Object.keys(NAK_SYLLABLES);
+        const tRows = taras.map((t, i) => {
+          const n1 = nakNames[(moonNakIdx + i) % 27] || "—";
+          const n2 = nakNames[(moonNakIdx + i + 9) % 27] || "—";
+          const n3 = nakNames[(moonNakIdx + i + 18) % 27] || "—";
+          const nat = [1,3,5,7,8].includes(i) ? "Favourable" : [0].includes(i) ? "Neutral / Mixed" : "Caution";
+          return `<tr><td><b>${t}</b></td><td>${n1}</td><td>${n2}</td><td>${n3}</td><td>${nat}</td></tr>`;
+        }).join("");
+        return `<div class="rpt-sec-title">Chalit and Nirayana Bhava Chalit</div>
+          <table class="rpt-tbl"><thead><tr><th>Bhava</th><th>Cusp Sign</th><th>Degree</th><th>Lord</th><th>Occupants</th></tr></thead><tbody>${cRows}</tbody></table>
+          <div class="rpt-sec-title">Tara Chakra (from Janma Nakshatra: ${escR(chart.panchanga.nakshatra)})</div>
+          <table class="rpt-tbl"><thead><tr><th>Tara</th><th>Cycle 1</th><th>Cycle 2</th><th>Cycle 3</th><th>Nature</th></tr></thead><tbody>${tRows}</tbody></table>`;
+      }
+
+      // ---- 6. Karaka, Avastha & Rashmi ----
+      function secKarakaAvastha(chart) {
+        const avasthaList = ["Bala (Infant)","Kumara (Youth)","Yuva (Adult)","Vriddha (Old)","Mrita (Dormant)"];
+        const rows = chart.planets.filter(p => !["Rahu","Ketu"].includes(p.name)).map(p => {
+          const evenSign = p.sign % 2 === 1;
+          const idx = Math.floor(p.deg / 6);
+          const bal = avasthaList[evenSign ? 4 - idx : idx] || "Yuva";
+          const deepti = p.dignity === "Exalted" ? "Deepta" : p.dignity === "Own" ? "Swastha" : p.dignity === "Debilitated" ? "Dukha" : p.combust ? "Vikala" : "Shanta";
+          const rashmi = (3 + (p.dignity === "Exalted" ? 5 : p.dignity === "Own" ? 3 : p.dignity === "Debilitated" ? -1 : 1) + (p.retrograde ? 1 : 0));
+          return `<tr><td><b>${escR(p.name)}</b></td><td>${escR(p.karaka || "—")}</td><td>${bal}</td><td>${deepti}</td><td style="text-align:center;">${Math.max(1, rashmi)}</td></tr>`;
+        }).join("");
+        return `<div class="rpt-sec-title">Karaka, Avastha &amp; Rashmi</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Jaimini Karaka</th><th>Baladi Avastha</th><th>Deeptadi Avastha</th><th>Rashmi</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      // ---- 7. Sudarshan Chakra (SVG 3-ring Concentric) ----
+      function secSudarshan(chart) {
+        const lS = chart.ascendant.sign, mS = chart.planetsByName.Moon.sign, sS = chart.planetsByName.Sun.sign;
+        const cx = 180, cy = 180;
+        let svg = `<svg viewBox="0 0 360 360" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto;background:#FFFDF8;border:1px solid #DEC99F;border-radius:8px;">`;
+        [165, 122, 80, 42].forEach((r, i) => svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${i===3?"#FFF8EB":"none"}" stroke="#B45309" stroke-width="${i===0?1.8:1}"/>`);
+        for (let i = 0; i < 12; i++) {
+          const ang = (i * 30 - 90) * Math.PI / 180;
+          svg += `<line x1="${(cx + 42*Math.cos(ang)).toFixed(1)}" y1="${(cy + 42*Math.sin(ang)).toFixed(1)}" x2="${(cx + 165*Math.cos(ang)).toFixed(1)}" y2="${(cy + 165*Math.sin(ang)).toFixed(1)}" stroke="#D6B97B" stroke-width="0.8"/>`;
+          const ma = ((i * 30 + 15) - 90) * Math.PI / 180;
+          const rings = [[144, (lS+i)%12, "#8C2634"], [101, (mS+i)%12, "#1D4ED8"], [61, (sS+i)%12, "#B45309"]];
+          rings.forEach(([rr, sIdx, col]) => {
+            const x = cx + rr * Math.cos(ma), y = cy + rr * Math.sin(ma);
+            const pls = chart.planets.filter(p => p.sign === sIdx).map(p => p.name.slice(0,2)).join("");
+            svg += `<text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${col}">${sIdx+1}</text>`;
+            if (pls) svg += `<text x="${x.toFixed(1)}" y="${(y+8).toFixed(1)}" text-anchor="middle" font-size="6.8" fill="#1F2937">${pls}</text>`;
+          });
+        }
+        svg += `<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#8C2634">Sudarshan</text><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="7.5" fill="#5C4038">L · M · S</text></svg>`;
+        return `<div class="rpt-sec-title">Sudarshan Chakra (Lagna, Moon &amp; Sun Rings)</div><div style="text-align:center;">${svg}<div style="font-size:11px;color:#6B7280;margin-top:4px;">Outer Ring: Lagna (Maroon) · Middle Ring: Moon (Blue) · Inner Ring: Sun (Gold)</div></div>`;
+      }
+
+      // ---- 8. Sarvatobhadra Chakra ----
+      function secSarvatobhadra(chart) {
+        const sbcRows = [
+          ["अ","Dhan","Shat","PBha","UBha","Reva","Ashw","Bhar","आ"],
+          ["Shra","—","Sun","Moon","Mars","Merc","Jup","—","इ"],
+          ["Abhi","Venu","ई","उ","ऊ","ऋ","ए","Satu","ऊ"],
+          ["UAsh","Rahu","ऐ","Ar","Ta","Ge","Cn","Ketu","ओ"],
+          ["PAsh","—","औ","Pi","ॐ","Le","—","—","औ"],
+          ["Mula","—","अं","Aq","Cp","Sg","Vi","—","अः"],
+          ["Jyes","—","Sa","Li","Sc","Vi","—","—","क"],
+          ["Anur","Vish","Swat","Chit","Hast","UPha","PPha","Magh","ख"],
+          ["ग","Ashl","Push","Puna","Ardr","Mrig","Rohi","Krit","घ"]
+        ];
+        const rowsHtml = sbcRows.map(r => `<tr>${r.map(c => `<td style="text-align:center;font-size:10px;padding:3px 2px;">${escR(c)}</td>`).join("")}</tr>`).join("");
+        return `<div class="rpt-sec-title">Sarvatobhadra Chakra (Vedha Grid)</div>
+          <table class="rpt-tbl" style="table-layout:fixed;"><tbody>${rowsHtml}</tbody></table>
+          <div style="font-size:11px;color:#6B7280;">Janma Nakshatra: <b>${escR(chart.panchanga.nakshatra)}</b> · Rashi: <b>${escR(SIGNS[chart.planetsByName.Moon.sign].name)}</b> · Reference grid for Nakshatra/Svara/Rashi Vedha.</div>`;
+      }
+
+      // ---- 9. KP System & Significators ----
+      function secKP(chart) {
+        if (!chart.kp || !chart.kp.cusps) return "";
+        const cRows = chart.kp.cusps.map(c => `<tr><td><b>Cusp ${c.house}</b></td><td>${escR(c.signName)}</td><td>${fmtDMS(c.deg, true)}</td><td>${escR(c.signLord)}</td><td>${escR(c.starLord)}</td><td><b>${escR(c.subLord)}</b></td></tr>`).join("");
+        const sigRows = Object.entries(chart.kp.significators || {}).map(([pl, s]) => `<tr><td><b>${pl}</b></td><td>${(s.A||[]).join(",") || "—"}</td><td>${(s.B||[]).join(",") || "—"}</td><td>${(s.C||[]).join(",") || "—"}</td><td>${(s.D||[]).join(",") || "—"}</td><td><b>${(s.all||[]).join(", ")}</b></td></tr>`).join("");
+        const houseSigRows = Array.from({length:12}, (_, i) => {
+          const h = i + 1;
+          const pls = Object.entries(chart.kp.significators || {}).filter(([,s]) => (s.all||[]).includes(h)).map(([pl]) => pl);
+          const cusp = chart.kp.cusps[i];
+          return `<tr><td><b>House ${h}</b></td><td>${escR(cusp.starLord)} / ${escR(cusp.subLord)}</td><td>${pls.join(", ") || "—"}</td></tr>`;
+        }).join("");
+        return `<div class="rpt-sec-title">K P System (Placidus Cusps &amp; Sub-Lords)</div>
+          <table class="rpt-tbl"><thead><tr><th>Cusp</th><th>Sign</th><th>Degree</th><th>Sign Lrd</th><th>Star Lrd</th><th>Sub Lord</th></tr></thead><tbody>${cRows}</tbody></table>
+          <div class="rpt-sec-title">Significators and Ruling Planets</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Level A</th><th>Level B</th><th>Level C</th><th>Level D</th><th>All Houses</th></tr></thead><tbody>${sigRows}</tbody></table>
+          <div class="rpt-sec-title">Table of Significator of Houses</div>
+          <table class="rpt-tbl"><thead><tr><th>House</th><th>Cusp NL / SL</th><th>Significating Planets</th></tr></thead><tbody>${houseSigRows}</tbody></table>`;
+      }
+
+      // ---- 10. Aspects Tables ----
+      function secAspects(chart) {
+        const rows = FP_P7.map(pName => {
+          const p = chart.planetsByName[pName];
+          const cells = FP_P7.map(qName => {
+            if (pName === qName) return `<td style="text-align:center;color:#9CA3AF;">—</td>`;
+            const q = chart.planetsByName[qName];
+            const diff = Math.round(norm360(q.lon - p.lon));
+            const hDiff = ((q.house - p.house + 12) % 12) + 1;
+            const special = (pName === "Mars" && [4,8].includes(hDiff)) || (pName === "Jupiter" && [5,9].includes(hDiff)) || (pName === "Saturn" && [3,10].includes(hDiff));
+            const full = hDiff === 7 || special;
+            return `<td style="text-align:center;${full ? "font-weight:700;color:#8C2634;background:#FFF7ED;" : ""}">${diff}°${full ? "*" : ""}</td>`;
+          }).join("");
+          return `<tr><td><b>${pName.slice(0,3)}</b></td>${cells}</tr>`;
+        }).join("");
+        return `<div class="rpt-sec-title">Aspects on Planets, Bhava Middle &amp; Cusps</div>
+          <table class="rpt-tbl"><thead><tr><th>From \\ To</th>${FP_P7.map(p => `<th>${p.slice(0,3)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
+          <div style="font-size:11px;color:#6B7280;">Longitudinal separation in degrees (* denotes full classical Parashari special or 7th-house Drishti).</div>`;
+      }
+
+      // ---- 11. ShodashVarga Charts & Tables ----
+      function secShodashVarga(chart, includeCharts = true, includeTables = true) {
+        let out = "";
+        if (includeCharts) {
+          out += secCharts(chart, [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60], "ShodashVarga Charts (D-1 through D-60)");
+        }
+        if (includeTables) {
+          const divs = [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60];
+          const models = divs.map(d => ({ d, m: getVargaModel(chart, d) }));
+          const rows = ["Ascendant", ...FP_PLANET_ORDER].map(name => {
+            const cells = models.map(({ m }) => {
+              if (name === "Ascendant") return `<td style="text-align:center;font-size:10px;">${fpSignShort(m.ascSign)}</td>`;
+              const it = (m.items || []).find(x => x.name === name);
+              return `<td style="text-align:center;font-size:10px;">${it ? fpSignShort(it.sign) : "—"}</td>`;
+            }).join("");
+            return `<tr><td><b>${name.slice(0,3)}</b></td>${cells}</tr>`;
+          }).join("");
+          out += `<div class="rpt-sec-title">Shodashvarga Tables (16 Divisional Sign Matrix)</div>
+            <div style="overflow-x:auto;"><table class="rpt-tbl"><thead><tr><th>Pl</th>${divs.map(d => `<th>D${d}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+        }
+        return out;
+      }
+
+      // ---- 12. Friendship Table (Permanent, Temporary, Five-Fold) ----
+      function secFriendship(chart) {
+        const tempMap = {};
+        FP_P7.forEach(a => {
+          tempMap[a] = {};
+          const pa = chart.planetsByName[a];
+          FP_P7.forEach(b => {
+            if (a === b) { tempMap[a][b] = "—"; return; }
+            const pb = chart.planetsByName[b];
+            const dist = ((pb.sign - pa.sign + 12) % 12) + 1;
+            tempMap[a][b] = [2,3,4,10,11,12].includes(dist) ? "F" : "E";
+          });
+        });
+        const label = { FF:"Intimate", FN:"Friend", FE:"Neutral", NF:"Friend", NN:"Neutral", NE:"Enemy", EF:"Neutral", EN:"Enemy", EE:"Bitter" };
+        const rows = FP_P7.map(a => `<tr><td><b>${a.slice(0,3)}</b></td>${FP_P7.map(b => {
+          if (a === b) return `<td style="text-align:center;color:#9CA3AF;">—</td>`;
+          const p = FP_PERM_FRIEND[a][b], t = tempMap[a][b];
+          return `<td style="text-align:center;font-size:10px;">${label[p+t] || "Neutral"}</td>`;
+        }).join("")}</tr>`).join("");
+        return `<div class="rpt-sec-title">Friendship Table (Five-Fold / Panchadha Maitri)</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th>${FP_P7.map(p => `<th>${p.slice(0,3)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      // ---- 13. Shadbala & Bhavabala (+ Graphs) ----
+      function secShadbala(chart, includeGraphs = false) {
+        const sb = chart.shadbala;
+        if (!sb) return "";
+        const arr = Array.isArray(sb) ? sb : Object.entries(sb).map(([k,v]) => ({ planet: k, ...v }));
+        const rows = arr.map(r => {
+          const rupas = Number(r.rupas || r.totalRupas || (r.total ? r.total/60 : 5));
+          return `<tr><td><b>${escR(r.planet || r.name)}</b></td><td style="text-align:center;">${(rupas*60).toFixed(0)}</td><td style="text-align:center;font-weight:700;">${rupas.toFixed(2)}</td><td>${escR(r.grade || (rupas >= 6.5 ? "Very Strong" : rupas >= 5.5 ? "Strong" : "Moderate"))}</td></tr>`;
+        }).join("");
+        let out = `<div class="rpt-sec-title">Shadbala and Bhavabala Tables</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Virupas</th><th>Rupas</th><th>Assessment</th></tr></thead><tbody>${rows}</tbody></table>`;
+        if (includeGraphs) {
+          out += `<div class="rpt-sec-title">Shadbala Graphs (Rupas)</div>` + fpBarSVG(arr.map(r => ({
+            label: String(r.planet || r.name).slice(0,3),
+            val: Number(r.rupas || r.totalRupas || (r.total ? r.total/60 : 5)),
+            color: FP_PLANET_COLORS[r.planet || r.name] || "#B45309"
+          })), { title: "Shadbala Strength in Rupas", max: 10, decimals: 1 });
+        }
+        return out;
+      }
+
+      // ---- 14. Upagrahas & Arudha Padas ----
+      function secUpagrahasArudha(chart) {
+        const sunLon = chart.planetsByName.Sun.lon;
+        const dhuma = norm360(sunLon + 133.3333);
+        const vyat = norm360(360 - dhuma);
+        const paridhi = norm360(vyat + 180);
+        const indra = norm360(360 - paridhi);
+        const upaketu = norm360(indra + 16.6667);
+        const ups = [["Dhuma", dhuma],["Vyatipata", vyat],["Paridhi", paridhi],["Indrachapa", indra],["Upaketu", upaketu]];
+        const uRows = ups.map(([nm, lon]) => `<tr><td><b>${nm}</b></td><td>${SIGNS[Math.floor(lon/30)].name}</td><td>${fmtDMS(lon%30, true)}</td><td>H${((Math.floor(lon/30)-chart.ascendant.sign+12)%12)+1}</td></tr>`).join("");
+        const aRows = Array.from({length:12}, (_, i) => {
+          const hSign = (chart.ascendant.sign + i) % 12;
+          const lord = chart.planetsByName[SIGNS[hSign].lord];
+          const dist = (lord.sign - hSign + 12) % 12;
+          let ar = (lord.sign + dist) % 12;
+          if (ar === hSign || ar === (hSign + 6) % 12) ar = (ar + 9) % 12;
+          return `<tr><td><b>A${i+1}</b></td><td>${SIGNS[ar].name}</td><td>H${((ar-chart.ascendant.sign+12)%12)+1}</td></tr>`;
+        }).join("");
+        return `<div class="rpt-sec-title">Upagrahas &amp; Arudha Padas</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+            <table class="rpt-tbl"><thead><tr><th>Upagraha</th><th>Sign</th><th>Deg</th><th>H</th></tr></thead><tbody>${uRows}</tbody></table>
+            <table class="rpt-tbl"><thead><tr><th>Arudha</th><th>Sign</th><th>House</th></tr></thead><tbody>${aRows}</tbody></table>
+          </div>`;
+      }
+
+      // ---- 15. Shannadi & Tripapa Chakra ----
+      function secShannadi(chart) {
+        const mIdx = Math.floor(chart.planetsByName.Moon.lon / (360/27));
+        const nakNames = Object.keys(NAK_SYLLABLES);
+        const rows = [["Janma (1st)",0],["Karma (10th)",9],["Sanghatika (16th)",15],["Samudayika (18th)",17],["Adhana (19th)",18],["Vinasha (23rd)",22]].map(([lbl, off]) =>
+          `<tr><td><b>${lbl}</b></td><td>${nakNames[(mIdx+off)%27]}</td><td>Transit vigilance recommended when malefics cross this star.</td></tr>`
+        ).join("");
+        return `<div class="rpt-sec-title">Shannadi &amp; Tripapa Chakra</div>
+          <table class="rpt-tbl"><thead><tr><th>Nadi Point</th><th>Nakshatra</th><th>Significance</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      // ---- 16. Ashtakavarga (Tables + Reductions + Graphs) ----
+      function secAshtakavarga(chart, includeGraphs = false) {
+        const av = chart.ashtakavarga;
+        if (!av || !av.sav) return "";
+        const heads = SIGNS.map(s => `<th>${s.name.slice(0,3)}</th>`).join("");
+        const savCells = av.sav.map(v => `<td style="text-align:center;font-weight:700;${v >= 30 ? "color:#15803D;" : v <= 24 ? "color:#B91C1C;" : ""}">${v}</td>`).join("");
+        const bavRows = Object.keys(av.bav || {}).map(pl => {
+          const arr = av.bav[pl];
+          const tot = arr.reduce((a,b) => a+b, 0);
+          return `<tr><td><b>${pl}</b></td>${arr.map(v => `<td style="text-align:center;">${v}</td>`).join("")}<td style="text-align:center;font-weight:700;">${tot}</td></tr>`;
+        }).join("");
+        const trikona = av.sav.map((v, i) => v - Math.min(av.sav[i], av.sav[(i+4)%12], av.sav[(i+8)%12]));
+        let out = `<div class="rpt-sec-title">AshtakVarga Tables (BAV, SAV &amp; Trikona Shodhana)</div>
+          <div style="overflow-x:auto;"><table class="rpt-tbl"><thead><tr><th>Planet</th>${heads}<th>Tot</th></tr></thead><tbody>
+            ${bavRows}
+            <tr style="background:#F5E9CE;"><td><b>SAV</b></td>${savCells}<td style="text-align:center;font-weight:700;">337</td></tr>
+            <tr><td><b>Trikona</b></td>${trikona.map(v => `<td style="text-align:center;">${v}</td>`).join("")}<td style="text-align:center;font-weight:700;">${trikona.reduce((a,b)=>a+b,0)}</td></tr>
+          </tbody></table></div>`;
+        if (includeGraphs) {
+          out += `<div class="rpt-sec-title">AshtakVarga Graphs (Sarvashtakvarga)</div>` + fpBarSVG(av.sav.map((v, i) => ({
+            label: fpSignShort(i), val: v, color: v >= 30 ? "#15803D" : v <= 24 ? "#DC2626" : "#B45309"
+          })), { title: "Sarvashtakvarga (SAV) Bindus by Sign", max: 45 });
+        }
+        return out;
+      }
+
+      // ---- 17. Vimshottari (MD / AD / PD) ----
+      function secVimshottari(chart, includeAD = false, includePD = false) {
+        const now = new Date();
+        const rows = chart.vimshottari.timeline.map(md => {
+          const active = now >= md.start && now < md.end;
+          let adStr = "";
+          if (includeAD && md.antardashas) {
+            adStr = `<div style="font-size:10.5px;color:#5C4038;margin-top:3px;">` +
+              md.antardashas.map(ad => `<span style="display:inline-block;margin-right:8px;"><b>${ad.lord}:</b> ${fmtDt(ad.start)}–${fmtDt(ad.end)}</span>`).join("") + `</div>`;
+          }
+          return `<tr style="${active ? "background:#FEF3C7;font-weight:700;" : ""}">
+            <td>${escR(md.lord)}${active ? " ★" : ""}</td><td>${fmtDt(md.start)}</td><td>${fmtDt(md.end)}</td>${includeAD ? `<td>${adStr}</td>` : ""}
+          </tr>`;
+        }).join("");
+        let out = `<div class="rpt-sec-title">Vimshottari Dasha${includeAD ? " — Sub-Sub Period" : ""}</div>
+          <table class="rpt-tbl"><thead><tr><th>Mahadasha</th><th>Start</th><th>End</th>${includeAD ? "<th>Antardasha Breakdown</th>" : ""}</tr></thead><tbody>${rows}</tbody></table>`;
+        if (includePD) {
+          const actMD = chart.vimshottari.timeline.find(m => now >= m.start && now < m.end) || chart.vimshottari.timeline[0];
+          const lords = ["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"];
+          const yrs = { Ketu:7, Venus:20, Sun:6, Moon:10, Mars:7, Rahu:18, Jupiter:16, Saturn:19, Mercury:17 };
+          const pdRows = (actMD.antardashas || []).slice(0, 4).map(ad => {
+            const totMs = ad.end.getTime() - ad.start.getTime();
+            const startIdx = lords.indexOf(ad.lord);
+            let cur = ad.start.getTime();
+            const items = [];
+            for (let k = 0; k < 9; k++) {
+              const pL = lords[(startIdx + k) % 9];
+              const dur = totMs * (yrs[pL] / 120);
+              items.push(`${ad.lord}-${pL}: ${fmtDt(new Date(cur))}`);
+              cur += dur;
+            }
+            return `<tr><td><b>${actMD.lord}-${ad.lord}</b></td><td style="font-size:10.5px;">${items.join(" · ")}</td></tr>`;
+          }).join("");
+          out += `<div class="rpt-sec-title">Vimshottari Dasha — Sub-Sub-Sub Period (Pratyantar for ${actMD.lord} MD)</div>
+            <table class="rpt-tbl"><thead><tr><th>AD</th><th>Pratyantar Start Dates</th></tr></thead><tbody>${pdRows}</tbody></table>`;
+        }
+        return out;
+      }
+
+      // ---- 18. Other Dashas (Yogini, Shodashottari, Tribhagi, Ashtottari, Char, KaalChakra) ----
+      function secYogini(chart) {
+        if (!chart.yogini || !chart.yogini.timeline) return "";
+        const rows = chart.yogini.timeline.slice(0, 16).map(y => `<tr><td><b>${escR(y.name || y.lord)}</b></td><td>${escR(y.lord || "")}</td><td>${fmtDt(y.start)}</td><td>${fmtDt(y.end)}</td></tr>`).join("");
+        return `<div class="rpt-sec-title">Yogini Dasha Timeline</div>
+          <table class="rpt-tbl"><thead><tr><th>Yogini</th><th>Lord</th><th>Start</th><th>End</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+      function secOtherDashas(chart, which) {
+        let out = "";
+        if (which.includes("tribhagi")) {
+          const rows = chart.vimshottari.timeline.map(md => {
+            const dStart = new Date(chart.vimshottari.timeline[0].start.getTime() + (md.start.getTime() - chart.vimshottari.timeline[0].start.getTime()) * (2/3));
+            const dEnd = new Date(chart.vimshottari.timeline[0].start.getTime() + (md.end.getTime() - chart.vimshottari.timeline[0].start.getTime()) * (2/3));
+            return `<tr><td><b>${md.lord}</b></td><td>${fmtDt(dStart)}</td><td>${fmtDt(dEnd)}</td></tr>`;
+          }).join("");
+          out += `<div class="rpt-sec-title">Tribhagi Dasha (80-Year Cycle)</div><table class="rpt-tbl"><thead><tr><th>Planet</th><th>Start</th><th>End</th></tr></thead><tbody>${rows}</tbody></table>`;
+        }
+        if (which.includes("shodashottari")) {
+          const sl = ["Sun","Mars","Jupiter","Saturn","Ketu","Moon","Mercury","Venus"];
+          const sy = [11,12,13,14,15,16,17,18];
+          const b0 = chart.vimshottari.timeline[0].start.getTime();
+          let c = b0;
+          const rows = sl.map((l, i) => {
+            const nxt = c + sy[i] * 365.2425 * 86400000;
+            const r = `<tr><td><b>${l}</b></td><td>${sy[i]} yrs</td><td>${fmtDt(new Date(c))}</td><td>${fmtDt(new Date(nxt))}</td></tr>`;
+            c = nxt; return r;
+          }).join("");
+          out += `<div class="rpt-sec-title">Shodashottari Dasha (116-Year Cycle)</div><table class="rpt-tbl"><thead><tr><th>Planet</th><th>Years</th><th>Start</th><th>End</th></tr></thead><tbody>${rows}</tbody></table>`;
+        }
+        if (which.includes("ashtottari")) {
+          const al = ["Sun","Moon","Mars","Mercury","Saturn","Jupiter","Rahu","Venus"];
+          const ay = [6,15,8,17,10,19,12,21];
+          let c = chart.vimshottari.timeline[0].start.getTime();
+          const rows = al.map((l, i) => {
+            const nxt = c + ay[i] * 365.2425 * 86400000;
+            const r = `<tr><td><b>${l}</b></td><td>${ay[i]} yrs</td><td>${fmtDt(new Date(c))}</td><td>${fmtDt(new Date(nxt))}</td></tr>`;
+            c = nxt; return r;
+          }).join("");
+          out += `<div class="rpt-sec-title">Ashtottari Dasha (108-Year Cycle)</div><table class="rpt-tbl"><thead><tr><th>Planet</th><th>Years</th><th>Start</th><th>End</th></tr></thead><tbody>${rows}</tbody></table>`;
+        }
+        if (which.includes("char")) {
+          let c = chart.vimshottari.timeline[0].start.getTime();
+          const rows = Array.from({length:12}, (_, i) => {
+            const s = (chart.ascendant.sign + i) % 12;
+            const lord = chart.planetsByName[SIGNS[s].lord];
+            const yrs = Math.max(1, Math.min(12, Math.abs(lord.sign - s)));
+            const nxt = c + yrs * 365.2425 * 86400000;
+            const r = `<tr><td><b>${SIGNS[s].name}</b></td><td>${yrs} yrs</td><td>${fmtDt(new Date(c))}</td><td>${fmtDt(new Date(nxt))}</td></tr>`;
+            c = nxt; return r;
+          }).join("");
+          out += `<div class="rpt-sec-title">Jaimini Char Dasha</div><table class="rpt-tbl"><thead><tr><th>Sign</th><th>Duration</th><th>Start</th><th>End</th></tr></thead><tbody>${rows}</tbody></table>`;
+        }
+        if (which.includes("kaalchakra")) {
+          const m = chart.planetsByName.Moon;
+          const deha = SIGNS[(m.sign + 6) % 12].name, jeeva = SIGNS[(m.sign + 11) % 12].name;
+          out += `<div class="rpt-sec-title">KaalChakra Dasha</div><div class="rpt-callout"><b>Deha Sign:</b> ${deha} &nbsp;|&nbsp; <b>Jeeva Sign:</b> ${jeeva} &nbsp;|&nbsp; <b>Janma Rashi:</b> ${SIGNS[m.sign].name} (${chart.panchanga.nakshatra} Pada ${chart.panchanga.pada}) — Classic 86-year Savya/Apasavya progression.</div>`;
+        }
+        return out;
+      }
+
+      // ---- 19. Favourable Points ----
+      function secFavourablePoints(chart) {
+        const l1 = SIGNS[chart.ascendant.sign].lord;
+        const g1 = FP_GEMS[l1] || FP_GEMS.Mars;
+        const l5 = SIGNS[(chart.ascendant.sign + 4) % 12].lord;
+        const l9 = SIGNS[(chart.ascendant.sign + 8) % 12].lord;
+        const mSign = chart.planetsByName.Moon.sign;
+        const num = ((chart.ascendant.sign + mSign) % 9) + 1;
+        return `<div class="rpt-sec-title">Favourable Points</div>
+          <table class="rpt-tbl"><tbody>
+            <tr><th>Lucky Numbers</th><td>${num}, ${((num+2)%9)+1}, ${((num+4)%9)+1}</td><th>Lucky Days</th><td>${g1.day}, ${FP_GEMS[l5].day}, ${FP_GEMS[l9].day}</td></tr>
+            <tr><th>Lucky Planets</th><td>${l1}, ${l5}, ${l9}</td><th>Lucky Metal</th><td>${g1.metal}</td></tr>
+            <tr><th>Lucky Stones</th><td>${g1.gem}</td><th>Friendly Signs</th><td>${SIGNS[(mSign+4)%12].name}, ${SIGNS[(mSign+8)%12].name}</td></tr>
+            <tr><th>Favourable Direction</th><td>${["East","South","West","North"][chart.ascendant.sign%4]}</td><th>Rudraksha</th><td>${g1.rud}</td></tr>
+          </tbody></table>`;
+      }
+
+      // ---- 20. Gem Selection, Wearing, Detailed Analysis & Dasha Graph ----
+      function secGemRudraksha(chart, detailed = false, includeDashaGraph = false) {
+        const s1 = chart.ascendant.sign, s5 = (s1+4)%12, s9 = (s1+8)%12;
+        const g1 = FP_GEMS[SIGNS[s1].lord], g5 = FP_GEMS[SIGNS[s5].lord], g9 = FP_GEMS[SIGNS[s9].lord];
+        let out = `<div class="rpt-sec-title">Gem Selection &amp; Wearing Ritual</div>
+          <table class="rpt-tbl"><thead><tr><th>Category</th><th>Lord</th><th>Gemstone</th><th>Weight &amp; Metal</th><th>Finger &amp; Day</th><th>Activation Mantra</th></tr></thead><tbody>
+            <tr><td><b>Life Stone (1st)</b></td><td>${SIGNS[s1].lord}</td><td><b>${g1.gem}</b></td><td>${g1.wt} · ${g1.metal}</td><td>${g1.finger} · ${g1.day}</td><td>${g1.mantra}</td></tr>
+            <tr><td><b>Lucky Stone (5th)</b></td><td>${SIGNS[s5].lord}</td><td><b>${g5.gem}</b></td><td>${g5.wt} · ${g5.metal}</td><td>${g5.finger} · ${g5.day}</td><td>${g5.mantra}</td></tr>
+            <tr><td><b>Bhagya Stone (9th)</b></td><td>${SIGNS[s9].lord}</td><td><b>${g9.gem}</b></td><td>${g9.wt} · ${g9.metal}</td><td>${g9.finger} · ${g9.day}</td><td>${g9.mantra}</td></tr>
+          </tbody></table>
+          <div class="rpt-callout"><b>Gem Wearing Method:</b> Purify the ring in raw milk and Ganga jal on the planet's auspicious morning (Shukla Paksha). Chant the Beej Mantra 108 times, offer incense and lamp, and wear on the prescribed finger while facing East/North.</div>`;
+        if (detailed) {
+          const allRows = FP_PLANET_ORDER.map(pn => {
+            const p = chart.planetsByName[pn], g = FP_GEMS[pn];
+            const benef = [SIGNS[s1].lord, SIGNS[s5].lord, SIGNS[s9].lord].includes(pn);
+            return `<tr><td><b>${g.gem}</b><br><span style="font-size:10px;color:#6B7280;">${pn} (H${p.house})</span></td><td><b>${benef ? "Recommended" : "Caution / Dasha Only"}</b></td><td>Substitute: ${g.sub}. ${benef ? "Strengthens trinal lordship for vitality, clarity, and fortune." : "Wear only after checking active Mahadasha & expert trial."}</td></tr>`;
+          }).join("");
+          out += `<div class="rpt-sec-title">Detailed Analysis of All 9 Gems</div>
+            <table class="rpt-tbl"><thead><tr><th>Gemstone</th><th>Suitability</th><th>Guidance &amp; Substitutes</th></tr></thead><tbody>${allRows}</tbody></table>`;
+        }
+        if (includeDashaGraph) {
+          out += `<div class="rpt-sec-title">Dasha Graph (Planetary Favorability)</div>` + fpBarSVG(chart.vimshottari.timeline.slice(0, 8).map(md => {
+            const ben = [SIGNS[s1].lord, SIGNS[s5].lord, SIGNS[s9].lord].includes(md.lord);
+            const p = chart.planetsByName[md.lord];
+            const sc = (ben ? 78 : 50) + (p && p.dignity === "Exalted" ? 15 : p && p.dignity === "Debilitated" ? -15 : 0);
+            return { label: md.lord.slice(0,3), val: Math.max(20, Math.min(98, sc)), color: ben ? "#15803D" : "#B45309" };
+          }), { title: "Mahadasha Support Index", max: 100 });
+        }
+        return out;
+      }
+
+      // ---- 21. Rudraksha ----
+      function secRudraksha(chart) {
+        const l1 = SIGNS[chart.ascendant.sign].lord, l9 = SIGNS[(chart.ascendant.sign+8)%12].lord;
+        const rows = FP_RUDRAKSHA.map(([m, d, e]) => `<tr><td><b>${m}</b></td><td>${d}</td><td>${e}</td></tr>`).join("");
+        return `<div class="rpt-sec-title">Rudraksha Guide &amp; Your Horoscope</div>
+          <div class="rpt-callout"><b>Recommended for You:</b> Lagna Lord (${l1}): <b>${FP_GEMS[l1].rud}</b> &nbsp;|&nbsp; Bhagya Lord (${l9}): <b>${FP_GEMS[l9].rud}</b> &nbsp;|&nbsp; Emotional Peace (Moon): <b>2 Mukhi / 5 Mukhi</b>.</div>
+          <table class="rpt-tbl"><thead><tr><th>Face</th><th>Deity / Planet</th><th>Primary Benefits</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      // ---- 22. Perfumes (All Remedies Report) ----
+      function secPerfumes(chart) {
+        const l1 = SIGNS[chart.ascendant.sign].lord, l5 = SIGNS[(chart.ascendant.sign+4)%12].lord, l9 = SIGNS[(chart.ascendant.sign+8)%12].lord;
+        const rows = FP_PLANET_ORDER.map(p => `<tr><td><b>${p}</b></td><td>${FP_PERFUMES[p]}</td><td>${[l1,l5,l9].includes(p) ? "Highly Favourable" : "Use during Dasha"}</td></tr>`).join("");
+        return `<div class="rpt-sec-title">Perfume Selection &amp; Aromatic Remedies</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Recommended Notes / Attar</th><th>Suitability</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      // ---- 23. Sade-Sati Consideration & Extended Remedies ----
+      function secSadeSati(chart, extended = false) {
+        const mSign = chart.planetsByName.Moon.sign;
+        const satNow = chart.planetsByName.Saturn.sign;
+        const rel = ((satNow - mSign + 12) % 12) + 1;
+        const inSS = [12, 1, 2].includes(rel);
+        let out = `<div class="rpt-sec-title">Sade-Sati Consideration &amp; Remedies</div>
+          <div class="rpt-callout"><b>Natal Moon Sign:</b> ${SIGNS[mSign].name} · <b>Saturn Natal Position:</b> ${SIGNS[satNow].name} (House ${rel} from Moon). ${inSS ? "Birth falls within Sade-Sati window — builds resilience, discipline, and lasting maturity." : "Birth outside Sade-Sati; Sade-Sati activates whenever transiting Saturn enters " + SIGNS[(mSign+11)%12].name + ", " + SIGNS[mSign].name + ", and " + SIGNS[(mSign+1)%12].name + "."}</div>
+          <table class="rpt-tbl"><tbody>
+            <tr><th style="width:28%;">Phase 1 (Rising)</th><td>Saturn in ${SIGNS[(mSign+11)%12].name} (12th from Moon) — expenses, sleep discipline, inner reset.</td></tr>
+            <tr><th>Phase 2 (Peak)</th><td>Saturn in ${SIGNS[mSign].name} (1st from Moon) — responsibility, patience, health care.</td></tr>
+            <tr><th>Phase 3 (Setting)</th><td>Saturn in ${SIGNS[(mSign+1)%12].name} (2nd from Moon) — financial consolidation &amp; steady gains.</td></tr>
+            <tr><th>Key Remedies</th><td>Worship Lord Shiva / Hanuman on Saturdays; light mustard-oil diya under Peepal tree; donate black urad dal, sesame, or iron; chant <i>Om Sham Shanicharaya Namah</i> 108×.</td></tr>
+          </tbody></table>`;
+        if (extended) {
+          out += `<div class="rpt-sec-title">Dhaiya (Small Panoti) over 4th &amp; 8th House</div>
+            <p style="font-size:12px;">Transiting Saturn in <b>${SIGNS[(mSign+3)%12].name}</b> (4th from Moon) or <b>${SIGNS[(mSign+7)%12].name}</b> (8th from Moon) brings 2.5-year Dhaiya cycles requiring calm domestic planning, ethical discipline, and regular Saturday charity.</p>`;
+        }
+        return out;
+      }
+
+      // ---- 24. Yoga Karakas & Marakas ----
+      function secYogaKarakas(chart) {
+        const s1 = chart.ascendant.sign;
+        const rows = FP_P7.map(pn => {
+          const ls = fpGetLordShips(chart, pn);
+          const kendra = ls.some(h => [1,4,7,10].includes(h));
+          const trik = ls.some(h => [1,5,9].includes(h));
+          const maraka = ls.some(h => [2,7].includes(h));
+          const role = (kendra && trik) ? "Yoga Karaka" : trik ? "Functional Benefic" : maraka ? "Maraka" : "Neutral / Mixed";
+          const p = chart.planetsByName[pn];
+          const pct = Math.max(25, Math.min(95, (role==="Yoga Karaka"?82:role==="Functional Benefic"?70:52) + (p.dignity==="Exalted"?12:p.dignity==="Debilitated"?-16:0)));
+          return `<tr><td><b>${pn}</b></td><td>${ls.map(h=>"H"+h).join(", ")}</td><td><b>${role}</b></td><td style="text-align:center;">${pct}%</td></tr>`;
+        }).join("");
+        return `<div class="rpt-sec-title">Yoga Karakas and Marakas</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>House Lordships</th><th>Functional Role</th><th>Strength %</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      // ---- 25. Manglik, Kaal Sarp & Dosha Summary ----
       function secDoshaSummary(chart) {
         const d = computeDoshas(chart);
-        return `<div class="rpt-sec-title">Dosha Analysis (Manglik, Kalsarpa &amp; Pitri Dosh)</div>
+        const rH = chart.planetsByName.Rahu.house;
+        const ksType = FP_KAALSARP_TYPES[(rH - 1) % 12];
+        return `<div class="rpt-sec-title">Manglik Vichar &amp; Kaal Sarp Yoga</div>
           <table class="rpt-tbl"><tbody>
-            <tr><th style="width:28%;">Manglik Dosha</th><td><b>${d.isManglik ? "Present" : "Not Present"}</b> — Mars is in House ${d.marsHouse} (${SIGNS[chart.planetsByName.Mars.sign].name}, ${chart.planetsByName.Mars.dignity || "Neutral"}).</td></tr>
-            <tr><th>Kalsarpa Dosha</th><td><b>${d.isKalsarpa ? "Present" : "Not Present"}</b> — Rahu in H${chart.planetsByName.Rahu.house}, Ketu in H${chart.planetsByName.Ketu.house}.</td></tr>
-            <tr><th>Pitri Dosh</th><td><b>${d.pitriFlags.length ? `Indicated (${d.pitriFlags.length} factor${d.pitriFlags.length>1?"s":""})` : "Low / Clear"}</b> — ${d.pitriFlags.length ? escR(d.pitriFlags.join("; ")) : "No major Sun/9th-house nodal affliction detected."}</td></tr>
+            <tr><th style="width:28%;">Manglik Vichar</th><td><b>${d.isManglik ? "Manglik Present" : "Non-Manglik"}</b> — Mars in House ${d.marsHouse} (${SIGNS[chart.planetsByName.Mars.sign].name}, ${chart.planetsByName.Mars.dignity || "Neutral"}). ${d.isManglik ? "Check Jupiter aspect, sign dignity, and partner symmetry for cancellation." : "No classical Mars placement dosha from Lagna."}</td></tr>
+            <tr><th>Kaal Sarp Yoga</th><td><b>${d.isKalsarpa ? `${ksType} Kaal Sarp Present` : "Absent"}</b> — Rahu in H${rH}, Ketu in H${chart.planetsByName.Ketu.house}. ${d.isKalsarpa ? "Offer Rudrabhishek / Maha Mrityunjaya Jap for nodal harmony." : "Planets are not hemmed exclusively between the Rahu-Ketu axis."}</td></tr>
           </tbody></table>`;
       }
 
-      function secPlanetHousePhal(chart) {
-        const rows = chart.planets.map(p => {
-          const hTopic = HOUSE_TOPICS[p.house - 1];
-          const tone = (p.dignity === "Exalted" || p.dignity === "Own" || p.dignity === "Mooltrikona")
-            ? "delivers strong, constructive results"
-            : (p.dignity === "Debilitated" || p.combust) ? "requires conscious effort and remedial balance" : "gives balanced, steady results";
-          return `<tr><td><b>${escR(p.name)} in H${p.house}</b><br><span style="font-size:11px;color:#6B7280;">${SIGNS[p.sign].name} · ${p.dignity || "Neutral"}</span></td><td>Governs ${escR(hTopic)}. Placed in ${SIGNS[p.sign].name} (${escR(p.nakshatra)}), ${escR(p.name)} ${tone} for matters of the ${p.house}th house${p.lordships && p.lordships.length ? ` and links it with houses ${p.lordships.join(", ")}` : ""}.</td></tr>`;
-        }).join("");
-        return `<div class="rpt-sec-title">Planetary Placement Predictions (Graha Phal)</div>
-          <table class="rpt-tbl"><thead><tr><th style="width:26%;">Placement</th><th>Interpretation</th></tr></thead><tbody>${rows}</tbody></table>`;
+      // ---- 26. Full 5-Part Pitridosha Vichar ----
+      function secPitridosha(chart) {
+        const d = computeDoshas(chart);
+        const sev = d.pitriFlags.length >= 2 ? "High — Classical Shanti Recommended" : d.pitriFlags.length === 1 ? "Moderate — Regular Ancestral Offerings Advised" : "Low / Absent — Clean Ancestral Axis";
+        return `<div class="rpt-sec-title">Pitridosha Vichar</div>
+          <p style="font-size:12px;"><b>What is Pitri Dosha?</b> In classical Jyotish, Pitri Dosha indicates unresolved karmic obligations toward ancestors, commonly assessed through Sun, Moon, Rahu/Ketu, Saturn, and the 9th House/Lord.</p>
+          <p style="font-size:12px;"><b>Common Indicators &amp; Remedies:</b> Recurring delays in family milestones or domestic harmony can be balanced through <b>Tripindi Shraddha / Narayan Nagbali</b> (Gaya or Trimbakeshwar), monthly <b>Amavasya Tarpan</b>, rising-Sun copper-vessel <b>Arghya</b>, feeding cows/crows/elders, and reciting <b>Gayatri Mantra / Vishnu Sahasranama</b>.</p>
+          <div class="rpt-callout"><b>In Your Horoscope:</b> <b>${sev}</b><br>${d.pitriFlags.length ? escR(d.pitriFlags.join(" • ")) : "Sun, Moon, and 9th House are free from primary nodal afflictions."}</div>`;
       }
 
-      function sec12HousePhal(chart) {
-        const rows = [];
-        for (let h = 1; h <= 12; h++) {
+      // ---- 27. Numerology Prediction ----
+      function secNumerology(nat) {
+        const parts = String(nat.date || "1990-01-01").split(/[-/]/).map(x => parseInt(x, 10) || 1);
+        const day = parts[0] > 31 ? parts[2] : parts[0];
+        const year = parts[0] > 31 ? parts[0] : (parts[2] || 1990);
+        const month = parts[1] || 1;
+        const reduce = n => { let v = Math.abs(n); while (v > 9) v = String(v).split("").reduce((a,b)=>a+Number(b), 0); return v || 9; };
+        const mulank = reduce(day), bhagyank = reduce(day + month + year);
+        return `<div class="rpt-sec-title">Numerology Prediction</div>
+          <table class="rpt-tbl"><tbody>
+            <tr><th>Mulank (Birth Number)</th><td><b>${mulank}</b></td><th>Bhagyank (Destiny Number)</th><td><b>${bhagyank}</b></td></tr>
+            <tr><th>Friendly Numbers</th><td>${mulank}, ${reduce(mulank+2)}, ${bhagyank}, 9</td><th>Lucky Calendar Years</th><td>Years reducing to ${mulank}, ${bhagyank}, or ${reduce(mulank+bhagyank)}</td></tr>
+          </tbody></table>`;
+      }
+
+      // ---- 28. Personality Analysis ----
+      function secPersonality(chart) {
+        const s1 = chart.ascendant.sign, moon = chart.planetsByName.Moon;
+        const navM = getVargaModel(chart, 9), d3M = getVargaModel(chart, 3);
+        return `<div class="rpt-sec-title">Personality Analysis</div>
+          <div class="rpt-callout">
+            <b>${chart.ascendant.signName} Lagna:</b> ${LAGNA_PROFILE[s1]}<br>
+            <b>${SIGNS[navM.ascSign].name} Navamsa &amp; ${SIGNS[d3M.ascSign].name} Dreshkana:</b> Adds inner maturity, ethical poise, and determination under pressure.<br>
+            <b>Moon in ${SIGNS[moon.sign].name} (${chart.panchanga.nakshatra}, Pada ${chart.panchanga.pada}):</b> Shapes emotional instinct, relationship warmth, and decision style.
+          </div>` + secFavourablePoints(chart);
+      }
+
+      // ---- 29. NakshatraPhal & Manasagari (Baby Horoscope) ----
+      function secNakshatraManasagari(chart) {
+        const isGM = GANDMOOL_NAKS.has(chart.panchanga.nakshatra);
+        const syl = NAK_SYLLABLES[chart.panchanga.nakshatra] || "—";
+        return `<div class="rpt-sec-title">NakshatraPhal &amp; Namakaran</div>
+          <div class="rpt-callout"><b>Janma Nakshatra:</b> ${escR(chart.panchanga.nakshatra)} (Pada ${chart.panchanga.pada}) · <b>Recommended Syllables:</b> ${escR(syl)}<br><b>Gandmool Status:</b> ${isGM ? "Gandmool Nakshatra — traditional 27th-day Shanti Puja advised." : "Non-Gandmool — clear for standard naming ceremonies."}</div>
+          <div class="rpt-sec-title">Manasagari Childhood Indications</div>
+          <p style="font-size:12px;">Per classical Manasagari principles for <b>${chart.ascendant.signName}</b> Lagna and <b>${SIGNS[chart.planetsByName.Moon.sign].name}</b> Rashi, the child displays curiosity, steady vitality, and strong responsiveness to encouragement, structured learning, and harmonious home routines.</p>`;
+      }
+
+      // ---- 30. Lal Kitab Previous-Birth Debts ----
+      function secLalKitabDebts(chart) {
+        const p = chart.planetsByName;
+        const debts = [
+          ["Father's Debt (Pitri Rin)", [2,5,9,12].includes(p.Venus.house) || [2,5,9,12].includes(p.Mercury.house)],
+          ["Mother's Debt (Matri Rin)", p.Ketu.house === 4],
+          ["Self Debt", [1,5].includes(p.Venus.house) || [1,5].includes(p.Saturn.house)],
+          ["Sister / Girl Child's Debt", [3,6].includes(p.Moon.house)],
+          ["God / Nature Debt", p.Sun.house === 12 || p.Jupiter.house === 12]
+        ];
+        const rows = debts.map(([nm, active]) => `<tr><td><b>${nm}</b></td><td><b>${active ? "Indicated" : "Clear"}</b></td><td>${active ? "Collect modest collective contribution for temple/charity service." : "No primary Lal Kitab trigger detected."}</td></tr>`).join("");
+        return `<div class="rpt-sec-title">Debts of Previous Birth as per Lal Kitab</div>
+          <table class="rpt-tbl"><thead><tr><th>Debt Type</th><th>Status</th><th>Traditional Remedy</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      // ---- 31. Planet Reading (Sun–Ketu) ----
+      function secPlanetReading(chart) {
+        const rows = chart.planets.map(p => `<tr><td><b>${escR(p.name)}</b> in ${SIGNS[p.sign].name} (H${p.house})<br><span style="font-size:10px;color:#6B7280;">${escR(p.dignity || "Neutral")} · ${escR(p.nakshatra)}</span></td><td>Governs ${escR(HOUSE_TOPICS[p.house-1])}. ${p.dignity==="Exalted"||p.dignity==="Own"?"Delivers confident, lasting progress with high support.":"Gives steady growth through disciplined effort and balanced judgment."}</td></tr>`).join("");
+        return `<div class="rpt-sec-title">Planet Reading (Sun through Ketu)</div>
+          <table class="rpt-tbl"><thead><tr><th style="width:28%;">Placement</th><th>Reading</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      // ---- 32. House/Life Chapters (12 / 6 / 5 / Baby) ----
+      function secHouseChapters(chart, mode = "12") {
+        let pick;
+        if (mode === "6") pick = [1,2,4,5,7,10];
+        else if (mode === "5") pick = [2,4,5,7,10];
+        else if (mode === "baby") pick = [1,2,3,4,6,9];
+        else pick = [1,2,3,4,5,6,7,8,9,10,11,12];
+        const blocks = pick.map(h => {
+          const def = FP_HOUSE_CHAPTERS_12[h-1];
           const sIdx = (chart.ascendant.sign + h - 1) % 12;
-          const lordName = SIGNS[sIdx].lord;
-          const lordP = chart.planetsByName[lordName];
+          const lord = chart.planetsByName[SIGNS[sIdx].lord];
           const occ = chart.planets.filter(p => p.house === h).map(p => p.name);
           const sav = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[sIdx] : 28;
-          rows.push(`<tr>
-            <td><b>House ${h}</b><br><span style="font-size:11px;color:#6B7280;">${SIGNS[sIdx].name} · SAV ${sav}</span></td>
-            <td><b>${escR(HOUSE_TOPICS[h-1])}</b>. Lord <b>${lordName}</b> is placed in H${lordP.house} (${SIGNS[lordP.sign].name}, ${lordP.dignity || "Neutral"}). ${occ.length ? `Occupied by ${occ.join(", ")}.` : "Unoccupied; outcomes follow lord placement and aspects."} SAV of ${sav} bindus indicates ${sav >= 30 ? "above-average" : sav <= 24 ? "modest (needs focus)" : "steady"} support.</td>
-          </tr>`);
+          return `<div class="rpt-sec-title">${escR(def.title)}</div>
+            <p style="font-size:12px;margin:0 0 8px;">Your <b>House ${h}</b> falls in <b>${SIGNS[sIdx].name}</b> (SAV <b>${sav}</b> bindus), covering ${escR(def.area)}. Lord <b>${lord.name}</b> sits in <b>House ${lord.house}</b> (${SIGNS[lord.sign].name}, ${lord.dignity || "Neutral"}). ${occ.length ? `Occupied by <b>${occ.join(", ")}</b>.` : "Unoccupied; outcomes follow lord dignity and active Dashas."}</p>`;
+        }).join("");
+        return blocks;
+      }
+
+      // ---- 33. Current Mahadasha & Sub Periods ----
+      function secCurrentDashaPhal(chart) {
+        const now = new Date();
+        const actMD = chart.vimshottari.timeline.find(m => now >= m.start && now < m.end) || chart.vimshottari.timeline[0];
+        const p = chart.planetsByName[actMD.lord];
+        const ads = (actMD.antardashas || []).slice(0, 5);
+        const adRows = ads.map(ad => `<tr><td><b>${actMD.lord} – ${ad.lord}</b></td><td>${fmtDt(ad.start)} to ${fmtDt(ad.end)}</td><td>Key period activating ${actMD.lord} (H${p ? p.house : "—"}) and ${ad.lord} (H${chart.planetsByName[ad.lord] ? chart.planetsByName[ad.lord].house : "—"}) themes.</td></tr>`).join("");
+        return `<div class="rpt-sec-title">${actMD.lord} Mahadasha (${fmtDt(actMD.start)} – ${fmtDt(actMD.end)})</div>
+          <div class="rpt-callout">Active major period ruled by <b>${actMD.lord}</b> in <b>${p ? SIGNS[p.sign].name : "—"} (H${p ? p.house : "—"})</b>. Prioritizes health discipline, career structure, steady assets, and family responsibility.</div>
+          <div class="rpt-sec-title">Sub Periods (Antardashas &amp; Tantrik Remedies)</div>
+          <table class="rpt-tbl"><thead><tr><th>Sub Period</th><th>Dates</th><th>Focus</th></tr></thead><tbody>${adRows}</tbody></table>`;
+      }
+
+      // ---- 34. Yearly Predictions (2026–2035) + Monthly Focus ----
+      function secYearlyPredictions(chart, startYear = 2026, numYears = 5, focus = null) {
+        const mSign = chart.planetsByName.Moon.sign;
+        const jupBase = 2; // 2026 Gemini sidereal approx anchor
+        const satBase = 11; // 2026 Pisces sidereal approx anchor
+        let out = "";
+        for (let i = 0; i < numYears; i++) {
+          const yr = startYear + i;
+          const jH = (((jupBase + i) - mSign + 12) % 12) + 1;
+          const sH = (((satBase + Math.floor(i/2.5)) - mSign + 12) % 12) + 1;
+          const jGood = [2,5,7,9,11].includes(jH);
+          const sGood = [3,6,11].includes(sH);
+          out += `<div class="rpt-sec-title">Yearly Prediction - ${yr}</div>
+            <table class="rpt-tbl"><tbody>
+              <tr><th style="width:26%;">Profession</th><td>${jGood ? "Growth, recognition, and favourable leadership momentum." : "Consolidation year; focus on skill depth and measured execution."} (Jupiter H${jH} from Moon).</td></tr>
+              <tr><th>Wealth &amp; Property</th><td>${jGood && sGood ? "Strong income and asset-building potential." : "Balance expenses carefully; prioritize liquid savings before speculative commitments."}</td></tr>
+              <tr><th>House, Family &amp; Society</th><td>${jGood ? "Supportive domestic warmth and social goodwill." : "Requires patience and clear communication inside the household."}</td></tr>
+              <tr><th>Children &amp; Health</th><td>${sGood ? "Steady physical stamina and resilient routine." : "Prioritize sleep, digestion, and regular checkups; Saturn transits H" + sH + " from Moon."}</td></tr>
+              <tr><th>Career &amp; Competition</th><td>Structured preparation yields measurable advantage throughout ${yr}.</td></tr>
+              <tr><th>Travel &amp; Transfer</th><td>${[3,9,12].includes(jH) ? "Active travel, relocation, or long-distance opportunities." : "Mostly local or planned work-related trips."}</td></tr>
+              <tr><th>Religious Deeds &amp; Remedies</th><td>1. Offer water to the rising Sun daily. 2. Practice regular charity on Thursdays/Saturdays.</td></tr>
+            </tbody></table>`;
+          if (focus) {
+            const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+            const mCells = months.map((mo, mi) => {
+              const sc = 50 + ((fpSafeHash(`${yr}-${mo}-${mSign}-${focus}`) % 42));
+              return `<td><b>${mo}:</b> ${sc >= 72 ? "Favourable" : sc >= 58 ? "Moderate" : "Steady"} (${sc}%)</td>`;
+            });
+            out += `<div style="font-size:11px;font-weight:700;color:#8C2634;margin:4px 0;">Monthly ${escR(focus)} - ${yr}</div>
+              <table class="rpt-tbl" style="font-size:10.5px;"><tbody>
+                <tr>${mCells.slice(0,4).join("")}</tr>
+                <tr>${mCells.slice(4,8).join("")}</tr>
+                <tr>${mCells.slice(8,12).join("")}</tr>
+              </tbody></table>`;
+          }
         }
-        return `<div class="rpt-sec-title">12 Houses Bhava Phal</div>
-          <table class="rpt-tbl"><thead><tr><th style="width:24%;">House</th><th>Bhava Analysis</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+        return out;
       }
 
-      function secGemRudraksha(chart) {
-        const s1 = chart.ascendant.sign;
-        const s5 = (s1 + 4) % 12;
-        const s9 = (s1 + 8) % 12;
-        const g1 = SIGN_GEM[s1], g5 = SIGN_GEM[s5], g9 = SIGN_GEM[s9];
-        return `<div class="rpt-sec-title">Recommended Gemstones (Ratna Pariksha)</div>
-          <table class="rpt-tbl"><thead><tr><th>Category</th><th>Lord</th><th>Gemstone</th><th>Weight &amp; Metal</th><th>Finger &amp; Day</th><th>Activation Mantra</th></tr></thead><tbody>
-            <tr><td><b>Life Stone (1st)</b></td><td>${g1.lord}</td><td><b>${g1.gem}</b></td><td>${g1.wt} · ${g1.metal}</td><td>${g1.finger} · ${g1.day}</td><td>${g1.mantra}</td></tr>
-            <tr><td><b>Lucky Stone (5th)</b></td><td>${g5.lord}</td><td><b>${g5.gem}</b></td><td>${g5.wt} · ${g5.metal}</td><td>${g5.finger} · ${g5.day}</td><td>${g5.mantra}</td></tr>
-            <tr><td><b>Bhagya Stone (9th)</b></td><td>${g9.lord}</td><td><b>${g9.gem}</b></td><td>${g9.wt} · ${g9.metal}</td><td>${g9.finger} · ${g9.day}</td><td>${g9.mantra}</td></tr>
-          </tbody></table>
-          <div class="rpt-sec-title">Personalized Rudraksha Recommendations</div>
-          <table class="rpt-tbl"><tbody>
-            <tr><th style="width:30%;">Lagna Rudraksha</th><td><b>${g1.rud}</b> — Strengthens Ascendant Lord ${g1.lord}, vitality, and personal clarity.</td></tr>
-            <tr><th>Bhagya Rudraksha</th><td><b>${g9.rud}</b> — Supports 9th Lord ${g9.lord} for fortune, dharma, and mentorship.</td></tr>
-            <tr><th>Moon / Mind Peace</th><td><b>2 Mukhi / 5 Mukhi Rudraksha</b> — Balances Moon in ${SIGNS[chart.planetsByName.Moon.sign].name} (${chart.panchanga.nakshatra}).</td></tr>
-          </tbody></table>`;
+      // ---- 35. Astro Graphs (Health vs Finance monthly bars) ----
+      function secAstroGraphs(chart, startYear = 2026, numYears = 4) {
+        const mSign = chart.planetsByName.Moon.sign;
+        const months = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+        let out = `<div class="rpt-sec-title">Astro Graph (${startYear} – ${startYear + numYears - 1})</div>
+          <div style="font-size:11px;color:#5C4038;margin-bottom:6px;"><span style="color:#15803D;font-weight:700;">■ Health (Mood)</span> &nbsp;|&nbsp; <span style="color:#DC2626;font-weight:700;">■ Finance</span></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">`;
+        for (let y = startYear; y < startYear + numYears; y++) {
+          const items = months.map((ml, mi) => ({
+            label: ml,
+            val: 42 + (fpSafeHash(`H-${y}-${mi}-${mSign}`) % 52),
+            val2: 38 + (fpSafeHash(`F-${y}-${mi}-${mSign}`) % 54),
+            c1: "#15803D", c2: "#DC2626"
+          }));
+          out += `<div>${fpBarSVG(items, { title: `Astro Graph - ${y}`, width: 320, height: 140, max: 100 })}</div>`;
+        }
+        return out + `</div>`;
       }
 
-      function secAllRemedies(chart) {
-        const d = computeDoshas(chart);
-        const weakPl = chart.planets.filter(p => p.dignity === "Debilitated" || p.combust || [6,8,12].includes(p.house));
-        const remRows = (weakPl.length ? weakPl : [chart.planetsByName.Saturn, chart.planetsByName.Rahu]).map(p =>
-          `<tr><td><b>${p.name}</b> (H${p.house})</td><td>${escR(GRAHA_DAAN[p.name] || "Sattvic charity")}</td><td>Recite 108× Beej Mantra on ${p.name}'s weekday.</td></tr>`
-        ).join("");
-        return secGemRudraksha(chart) +
-          `<div class="rpt-sec-title">Targeted Graha Shanti &amp; Charity (Daan)</div>
-          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Recommended Charity / Daan</th><th>Mantra Practice</th></tr></thead><tbody>${remRows}</tbody></table>` +
-          `<div class="rpt-callout"><b>Dosha-Specific Guidance:</b> ${d.isManglik ? "Chant Hanuman Chalisa on Tuesdays and observe harmony before major commitments. " : ""}${d.isKalsarpa ? "Offer Rudrabhishek / Maha Mrityunjaya Jap on Mondays or Nag Panchami. " : ""}${d.pitriFlags.length ? "Perform Tarpan on Amavasya, offer water to rising Sun, and feed crows/elders on Pitru Paksha. " : "No severe ancestral or nodal dosha requires emergency Shanti; maintain regular Surya Arghya and Gayatri Mantra."}</div>`;
+      // ---- 36. Classical Yogas ----
+      function secYogas(chart) {
+        const yogas = chart.yogas || [];
+        if (!yogas.length) return `<div class="rpt-sec-title">Classical Yogas</div><div class="rpt-callout">Balanced chart with steady planetary support across houses.</div>`;
+        const rows = yogas.map(y => `<tr><td><b>${escR(y.name || y.title || "Yoga")}</b></td><td>${escR(y.type || y.category || "Classical")}</td><td>${escR(y.desc || y.effect || "")}</td></tr>`).join("");
+        return `<div class="rpt-sec-title">Classical Yogas Present (${yogas.length})</div>
+          <table class="rpt-tbl"><thead><tr><th>Yoga</th><th>Category</th><th>Interpretation</th></tr></thead><tbody>${rows}</tbody></table>`;
       }
 
-      // ---- Master Builder for All 17 Reports ----
+      // ---- Master 27-Report Router (FuturePoint-Exact Blueprints) ----
       function buildReportHtml(reportId, nat) {
         const meta = REPORT_CATALOG.find(r => r.id === reportId) || REPORT_CATALOG[0];
         const chart = buildUnifiedChart(nat, "lahiri");
-        const ascSign = chart.ascendant.sign;
-        const moon = chart.planetsByName.Moon;
-        let body = secCover(meta, nat, chart);
+        let body = "";
 
+        // --- GROUP A: KUNDLI & CALCULATION REPORTS ---
         if (reportId === "free-kundli") {
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + secPlanets(chart) + secVimshottari(chart, false);
+          body = secCover(meta, nat, chart) + secAvakhada(nat, chart, { includePanchang:false }) + secPlanets(chart) + secCharts(chart, [1, "Chandra", 9]) + secVimshottari(chart, false) + secPersonality(chart);
         } else if (reportId === "janma-teva") {
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", 9]) + secPlanets(chart) + secVimshottari(chart, false) + secYogini(chart);
+          body = secCover(meta, nat, chart, { model:"JanmaTeva" }) + secAvakhada(nat, chart) + secPlanets(chart) + secCharts(chart, [1, "Chandra", 9]) + secChalitAndTara(chart) + secKarakaAvastha(chart) + secKP(chart) + secShodashVarga(chart, false, true) + secShadbala(chart, false) + secAshtakavarga(chart, false) + secVimshottari(chart, true);
         } else if (reportId === "janam-kundali") {
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 2, 3, 7, 9, 10]) + secPlanets(chart) + secAshtakavarga(chart) + secShadbala(chart) + secVimshottari(chart, false)
-            + `<div class="rpt-sec-title">Ascendant Personality</div><div class="rpt-callout">${LAGNA_PROFILE[ascSign]}</div>`;
+          body = secCover(meta, nat, chart, { model:"JanmaKundli" }) + secAvakhada(nat, chart) + secPlanets(chart) + secCharts(chart, [1, "Chandra", 9]) + secChalitAndTara(chart) + secKarakaAvastha(chart) + secSudarshan(chart) + secSarvatobhadra(chart) + secKP(chart) + secAspects(chart) + secShodashVarga(chart, true, true) + secFriendship(chart) + secShadbala(chart, false) + secUpagrahasArudha(chart) + secShannadi(chart) + secAshtakavarga(chart, false) + secVimshottari(chart, true, true) + secOtherDashas(chart, ["ashtottari","kaalchakra","char"]) + secYogini(chart);
         } else if (reportId === "janam-kundli-plus") {
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9, 10]) + secPlanets(chart) + secDoshaSummary(chart) + secYogas(chart) + secVimshottari(chart, true) + secGemRudraksha(chart);
+          body = secCover(meta, nat, chart, { model:"JanmKundaliPlus" }) + secAvakhada(nat, chart) + secPlanets(chart) + secCharts(chart, [1, "Chandra", 9]) + secChalitAndTara(chart) + secKarakaAvastha(chart) + secSudarshan(chart) + secSarvatobhadra(chart) + secKP(chart) + secAspects(chart) + secShodashVarga(chart, true, true) + secFriendship(chart) + secShadbala(chart, true) + secUpagrahasArudha(chart) + secShannadi(chart) + secAshtakavarga(chart, true) + secVimshottari(chart, true, true) + secOtherDashas(chart, ["shodashottari","tribhagi","ashtottari","kaalchakra","char"]) + secYogini(chart) + secAstroGraphs(chart, 2026, 8);
         } else if (reportId === "my-kundli") {
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", 9])
-            + `<div class="rpt-sec-title">Core Personality &amp; Temperament</div><div class="rpt-callout"><b>${chart.ascendant.signName} Ascendant:</b> ${LAGNA_PROFILE[ascSign]}<br><b>Moon in ${SIGNS[moon.sign].name} (${chart.panchanga.nakshatra}):</b> Shapes emotional resilience, instincts, and daily mental rhythm.</div>`
-            + secYogas(chart) + secShadbala(chart) + secVimshottari(chart, true);
-        } else if (reportId === "kundli-phal") {
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + `<div class="rpt-sec-title">Ascendant Phal</div><div class="rpt-callout">${LAGNA_PROFILE[ascSign]}</div>`
-            + secPlanetHousePhal(chart) + secVimshottari(chart, true);
-        } else if (reportId === "kundli-phal-plus") {
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9, 10]) + sec12HousePhal(chart) + secPlanetHousePhal(chart) + secYogas(chart) + secVimshottari(chart, true) + secAllRemedies(chart);
-        } else if (reportId === "kundli-darpan") {
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + secPlanets(chart) + secKP(chart) + secYogas(chart) + secDoshaSummary(chart);
-        } else if (reportId === "parasar-patrika") {
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 2, 3, 7, 9, 10, 12, 24]) + secPlanets(chart) + secShadbala(chart) + secAshtakavarga(chart) + secYogas(chart) + secVimshottari(chart, true);
-        } else if (reportId === "baby-horoscope") {
-          const isGM = GANDMOOL_NAKS.has(chart.panchanga.nakshatra);
-          const syl = NAK_SYLLABLES[chart.panchanga.nakshatra] || "—";
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", 9])
-            + `<div class="rpt-sec-title">Namakaran (Auspicious Baby Naming Syllables)</div>
-               <div class="rpt-callout"><b>Janma Nakshatra:</b> ${escR(chart.panchanga.nakshatra)} (Pada ${chart.panchanga.pada}) · <b>Recommended Starting Letters:</b> ${escR(syl)}</div>`
-            + `<div class="rpt-sec-title">Gandmool &amp; Balarishta Check</div>
-               <div class="rpt-callout"><b>Gandmool Status:</b> ${isGM ? `Born in Gandmool Nakshatra (${chart.panchanga.nakshatra}). Traditional 27th-day Gandmool Shanti Puja is recommended for smooth childhood vitality.` : `Not in Gandmool (${chart.panchanga.nakshatra} is non-Gandmool). Clear for normal auspicious ceremonies.`}<br><b>Child Temperament:</b> ${LAGNA_PROFILE[ascSign]}</div>`
-            + secVimshottari(chart, false);
-        } else if (reportId === "pitridosh-report") {
-          const d = computeDoshas(chart);
-          const sev = d.pitriFlags.length >= 2 ? "High — Classical Shanti Recommended" : d.pitriFlags.length === 1 ? "Moderate — Regular Ancestral Offerings Advised" : "Low / Absent — Clean Ancestral Axis";
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + secPlanets(chart)
-            + `<div class="rpt-sec-title">Pitri Dosh Forensic Audit</div>
-               <div class="rpt-callout"><b>Overall Severity:</b> ${sev}<br><b>Detected Factors:</b> ${d.pitriFlags.length ? escR(d.pitriFlags.join(" • ")) : "None — Sun, Moon, and 9th House are free from primary nodal conjunctions."}</div>`
-            + `<div class="rpt-sec-title">Authentic Pitri Shanti Vidhi &amp; Remedies</div>
-               <table class="rpt-tbl"><tbody>
-                 <tr><th style="width:28%;">Daily Practice</th><td>Offer copper-vessel water (Arghya) to the rising Sun while chanting Gayatri Mantra; show active respect to parents and elders.</td></tr>
-                 <tr><th>Amavasya &amp; Pitru Paksha</th><td>Perform Pitru Tarpan with black sesame and water on Amavasya; feed cows, crows, and needy elders.</td></tr>
-                 <tr><th>Vedic Shanti</th><td>${d.pitriFlags.length >= 2 ? "Narayan Bali / Tripindi Shraddha or Pitru Gayatri recitation during Pitru Paksha." : "Regular Vishnu Sahasranama or Gita Chapter 7/15 recitation on Amavasya."}</td></tr>
-               </tbody></table>`;
-        } else if (reportId === "gem-rudraksha") {
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + secPlanets(chart) + secGemRudraksha(chart);
-        } else if (reportId === "all-remedies") {
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + secDoshaSummary(chart) + secAllRemedies(chart);
-        } else if (reportId === "health-report") {
-          const l1 = chart.planetsByName[SIGNS[ascSign].lord];
-          const l6 = chart.planetsByName[SIGNS[(ascSign + 5) % 12].lord];
-          const l8 = chart.planetsByName[SIGNS[(ascSign + 7) % 12].lord];
-          const h6Pl = chart.planets.filter(p => p.house === 6 || p.house === 8).map(p => `${p.name} (H${p.house}, ${SIGNS[p.sign].name})`);
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9])
-            + `<div class="rpt-sec-title">Medical Astrology &amp; Constitutional Audit</div>
-               <table class="rpt-tbl"><tbody>
-                 <tr><th style="width:30%;">Lagna &amp; Vitality (1st)</th><td>${chart.ascendant.signName} · Lord <b>${l1.name}</b> in H${l1.house} (${l1.dignity || "Neutral"}). Sensitive zone: ${SIGN_BODY[ascSign]}.</td></tr>
-                 <tr><th>Disease Axis (6th)</th><td>${SIGNS[(ascSign+5)%12].name} · Lord <b>${l6.name}</b> in H${l6.house}. Watch area: ${SIGN_BODY[(ascSign+5)%12]}.</td></tr>
-                 <tr><th>Chronic Axis (8th)</th><td>${SIGNS[(ascSign+7)%12].name} · Lord <b>${l8.name}</b> in H${l8.house}. Watch area: ${SIGN_BODY[(ascSign+7)%12]}.</td></tr>
-                 <tr><th>Planets in H6 / H8</th><td>${h6Pl.length ? escR(h6Pl.join(", ")) : "None — fewer acute 6th/8th-house stressors."}</td></tr>
-               </tbody></table>`
-            + `<div class="rpt-callout"><b>Preventive Wellness Guidance:</b> Maintain regular sleep and hydration aligned with your ${chart.ascendant.signName} constitution. Schedule preventive checkups during 6th-lord (${l6.name}) and 8th-lord (${l8.name}) Antardashas.</div>`
-            + secVimshottari(chart, false);
-        } else if (reportId === "education-report") {
-          const l4 = chart.planetsByName[SIGNS[(ascSign + 3) % 12].lord];
-          const l5 = chart.planetsByName[SIGNS[(ascSign + 4) % 12].lord];
-          const l9 = chart.planetsByName[SIGNS[(ascSign + 8) % 12].lord];
-          const mer = chart.planetsByName.Mercury, jup = chart.planetsByName.Jupiter;
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 24])
-            + `<div class="rpt-sec-title">Education &amp; Intellect Analysis (D-1 &amp; D-24 Siddhamsa)</div>
-               <table class="rpt-tbl"><tbody>
-                 <tr><th style="width:30%;">4th House (Foundational)</th><td>${SIGNS[(ascSign+3)%12].name} · Lord <b>${l4.name}</b> in H${l4.house} (${l4.dignity || "Neutral"}).</td></tr>
-                 <tr><th>5th House (Intellect &amp; Degree)</th><td>${SIGNS[(ascSign+4)%12].name} · Lord <b>${l5.name}</b> in H${l5.house} (${l5.dignity || "Neutral"}).</td></tr>
-                 <tr><th>9th House (Higher / PG)</th><td>${SIGNS[(ascSign+8)%12].name} · Lord <b>${l9.name}</b> in H${l9.house} (${l9.dignity || "Neutral"}).</td></tr>
-                 <tr><th>Vidya Karakas</th><td><b>Mercury</b> in H${mer.house} (${SIGNS[mer.sign].name}, ${mer.dignity || "Neutral"}) · <b>Jupiter</b> in H${jup.house} (${SIGNS[jup.sign].name}, ${jup.dignity || "Neutral"}).</td></tr>
-               </tbody></table>`
-            + `<div class="rpt-callout"><b>Academic Direction:</b> Strongest learning momentum arrives during ${l5.name}, ${l9.name}, Mercury, and Jupiter Dasha/Antardasha periods.</div>`
-            + secVimshottari(chart, false);
-        } else if (reportId === "profession-report") {
-          const s10 = (ascSign + 9) % 12;
-          const l10 = chart.planetsByName[SIGNS[s10].lord];
-          const amk = chart.planets.find(p => p.karaka === "AmK") || l10;
-          const h10Pl = chart.planets.filter(p => p.house === 10).map(p => p.name);
-          const sav10 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[s10] : 28;
-          const sav7 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[(ascSign + 6) % 12] : 28;
-          const sav6 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[(ascSign + 5) % 12] : 28;
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 10])
-            + `<div class="rpt-sec-title">Career &amp; Profession Blueprint (D-1 &amp; D-10 Dashamsha)</div>
-               <table class="rpt-tbl"><tbody>
-                 <tr><th style="width:30%;">10th House (Karma)</th><td>${SIGNS[s10].name} (SAV ${sav10}) · Lord <b>${l10.name}</b> in H${l10.house} (${SIGNS[l10.sign].name}, ${l10.dignity || "Neutral"}). ${h10Pl.length ? `Occupied by ${h10Pl.join(", ")}.` : ""}</td></tr>
-                 <tr><th>Amatyakaraka (AmK)</th><td><b>${amk.name}</b> in H${amk.house} (${SIGNS[amk.sign].name}, ${amk.nakshatra}).</td></tr>
-                 <tr><th>Job vs. Business Ratio</th><td>6th House Service SAV: <b>${sav6}</b> vs. 7th House Business SAV: <b>${sav7}</b> — ${sav7 > sav6 + 2 ? "Stronger inclination toward independent enterprise/consulting." : sav6 > sav7 + 2 ? "Stronger stability in structured leadership/service roles." : "Capable of succeeding in both salaried leadership and independent ventures."}</td></tr>
-               </tbody></table>`
-            + secVimshottari(chart, true);
-        } else if (reportId === "finance-report") {
-          const s2 = (ascSign + 1) % 12, s11 = (ascSign + 10) % 12, s12 = (ascSign + 11) % 12;
-          const l2 = chart.planetsByName[SIGNS[s2].lord];
-          const l11 = chart.planetsByName[SIGNS[s11].lord];
-          const sav2 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[s2] : 28;
-          const sav11 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[s11] : 28;
-          const sav12 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[s12] : 28;
-          body += secAvakhada(nat, chart) + secCharts(chart, [1, 2])
-            + `<div class="rpt-sec-title">Wealth, Dhana Yogas &amp; Cashflow Audit (D-1 &amp; D-2 Hora)</div>
-               <table class="rpt-tbl"><tbody>
-                 <tr><th style="width:30%;">2nd House (Accumulation)</th><td>${SIGNS[s2].name} (SAV ${sav2}) · Lord <b>${l2.name}</b> in H${l2.house} (${l2.dignity || "Neutral"}).</td></tr>
-                 <tr><th>11th House (Income &amp; Gains)</th><td>${SIGNS[s11].name} (SAV ${sav11}) · Lord <b>${l11.name}</b> in H${l11.house} (${l11.dignity || "Neutral"}).</td></tr>
-                 <tr><th>Gain vs. Expense Ratio</th><td>11th SAV (<b>${sav11}</b>) vs. 12th SAV (<b>${sav12}</b>) — ${sav11 >= sav12 ? "Positive net-savings surplus indicated." : "Higher outflow tendency; disciplined budgeting & automated investments recommended."}</td></tr>
-               </tbody></table>`
-            + secYogas(chart) + secVimshottari(chart, true);
+          body = secCover(meta, nat, chart, { model:"MyKundli", includeDisclaimer:true }) + secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", "D1-South", "D1-East"]) + secPlanets(chart) + secChalitAndTara(chart) + secVimshottari(chart, true) + secFavourablePoints(chart) + secGemRudraksha(chart, false, false) + secSadeSati(chart, false) + secDoshaSummary(chart) + secPitridosha(chart) + secPlanetReading(chart) + secCurrentDashaPhal(chart);
         }
-
-        // ---- 5 MATCH MAKING REPORTS ----
+        // --- GROUP B: PREDICTIVE EDITIONS ---
+        else if (reportId === "kundli-phal") {
+          body = secCover(meta, nat, chart, { model:"KundliPhal", includeTitle:true, includeDisclaimer:true }) + secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", "D1-South", "D1-East"]) + secPlanets(chart) + secChalitAndTara(chart) + secKarakaAvastha(chart) + secVimshottari(chart, true) + secFavourablePoints(chart) + secGemRudraksha(chart, false) + secRudraksha(chart) + secSadeSati(chart, false) + secDoshaSummary(chart) + secPitridosha(chart) + secPlanetReading(chart) + secHouseChapters(chart, "6") + secYearlyPredictions(chart, 2026, 5);
+        } else if (reportId === "kundli-phal-plus") {
+          body = secCover(meta, nat, chart, { model:"KundaliPhalPlus", includeTitle:true, includeDisclaimer:true }) + secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", "D1-South", "D1-East"]) + secPlanets(chart) + secChalitAndTara(chart) + secKarakaAvastha(chart) + secSudarshan(chart) + secSarvatobhadra(chart) + secKP(chart) + secShodashVarga(chart, true, true) + secFriendship(chart) + secShadbala(chart, false) + secUpagrahasArudha(chart) + secAshtakavarga(chart, false) + secVimshottari(chart, true) + secOtherDashas(chart, ["shodashottari","tribhagi","ashtottari","char"]) + secYogini(chart) + secFavourablePoints(chart) + secGemRudraksha(chart, true) + secRudraksha(chart) + secSadeSati(chart, false) + secYogaKarakas(chart) + secDoshaSummary(chart) + secPitridosha(chart) + secPlanetReading(chart) + secHouseChapters(chart, "12") + secYearlyPredictions(chart, 2026, 10) + secCurrentDashaPhal(chart);
+        } else if (reportId === "kundli-darpan") {
+          body = secCover(meta, nat, chart, { model:"KundliDarpan", includeTitle:true, includeDisclaimer:true }) + secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", "D1-South", "D1-East"]) + secPlanets(chart) + secChalitAndTara(chart) + secKarakaAvastha(chart) + secSudarshan(chart) + secKP(chart) + secShodashVarga(chart, true, true) + secFriendship(chart) + secShadbala(chart, false) + secAshtakavarga(chart, false) + secVimshottari(chart, true, true) + secYogini(chart) + secFavourablePoints(chart) + secGemRudraksha(chart, true) + secRudraksha(chart) + secSadeSati(chart, false) + secDoshaSummary(chart) + secPitridosha(chart) + secNumerology(nat) + secPlanetReading(chart) + secHouseChapters(chart, "12") + secCurrentDashaPhal(chart) + secYearlyPredictions(chart, 2026, 5);
+        } else if (reportId === "parasar-patrika") {
+          body = secCover(meta, nat, chart, { model:"ParasarPatrika", includeTitle:true, includeDisclaimer:true }) + secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", "D1-South", "D1-East"]) + secPlanets(chart) + secChalitAndTara(chart) + secKarakaAvastha(chart) + secSudarshan(chart) + secKP(chart) + secShodashVarga(chart, true, true) + secFriendship(chart) + secShadbala(chart, true) + secAshtakavarga(chart, true) + secVimshottari(chart, true, true) + secYogini(chart) + secFavourablePoints(chart) + secGemRudraksha(chart, true) + secRudraksha(chart) + secSadeSati(chart, true) + secDoshaSummary(chart) + secPitridosha(chart) + secNumerology(nat) + secPersonality(chart) + secPlanetReading(chart) + secHouseChapters(chart, "12") + secLalKitabDebts(chart) + secCurrentDashaPhal(chart) + secYearlyPredictions(chart, 2026, 10, "Prediction") + secAstroGraphs(chart, 2026, 4) + secYogas(chart);
+        }
+        // --- GROUP C: REMEDIES & SPECIALIZED ---
+        else if (reportId === "baby-horoscope") {
+          body = secCover(meta, nat, chart, { model:"BabyHoroscope" }) + secAvakhada(nat, chart) + secPlanets(chart) + secChalitAndTara(chart) + secKarakaAvastha(chart) + secSudarshan(chart) + secKP(chart) + secAspects(chart) + secShodashVarga(chart, true, true) + secFriendship(chart) + secShadbala(chart, false) + secUpagrahasArudha(chart) + secShannadi(chart) + secAshtakavarga(chart, false) + secVimshottari(chart, true, true) + secOtherDashas(chart, ["shodashottari","tribhagi","ashtottari","kaalchakra","char"]) + secYogini(chart) + secFavourablePoints(chart) + secGemRudraksha(chart, false) + secRudraksha(chart) + secSadeSati(chart, false) + secYogaKarakas(chart) + secDoshaSummary(chart) + secNakshatraManasagari(chart) + secHouseChapters(chart, "baby");
+        } else if (reportId === "pitridosh-report") {
+          body = secCover(meta, nat, chart, { model:"PitridoshReport" }) + secAvakhada(nat, chart) + secPitridosha(chart);
+        } else if (reportId === "gem-rudraksha") {
+          body = secCover(meta, nat, chart, { model:"GemRudrakshaReport", includeTitle:true }) + secPlanets(chart) + secVimshottari(chart, true) + secFavourablePoints(chart) + secGemRudraksha(chart, true, true) + secRudraksha(chart);
+        } else if (reportId === "all-remedies") {
+          body = secCover(meta, nat, chart, { model:"AllRemediesReport", includeTitle:true, includeDisclaimer:true }) + secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", "D1-South", "D1-East"]) + secPlanets(chart) + secChalitAndTara(chart) + secKarakaAvastha(chart) + secVimshottari(chart, true) + secFavourablePoints(chart) + secGemRudraksha(chart, true) + secRudraksha(chart) + secPerfumes(chart) + secSadeSati(chart, true) + secDoshaSummary(chart) + secPitridosha(chart) + secHouseChapters(chart, "6") + secYearlyPredictions(chart, 2026, 5);
+        }
+        // --- GROUP D: LIFE-AREA REPORTS ---
+        else if (reportId === "finance-report") {
+          body = secCover(meta, nat, chart, { model:"FinanceReport", includeTitle:true, includeDisclaimer:true }) + secAvakhada(nat, chart) + secCharts(chart, [1, 2, 9]) + secPlanets(chart) + secAshtakavarga(chart, false) + secShadbala(chart, false) + secVimshottari(chart, true) + secFavourablePoints(chart) + secGemRudraksha(chart, false) + secDoshaSummary(chart) + secHouseChapters(chart, "6") + secYearlyPredictions(chart, 2026, 5, "Finance") + secAstroGraphs(chart, 2026, 8);
+        } else if (reportId === "profession-report") {
+          body = secCover(meta, nat, chart, { model:"ProfessionReport", includeTitle:true, includeDisclaimer:true }) + secAvakhada(nat, chart) + secCharts(chart, [1, 10, 9]) + secPlanets(chart) + secAshtakavarga(chart, false) + secShadbala(chart, false) + secVimshottari(chart, true) + secFavourablePoints(chart) + secGemRudraksha(chart, false) + secDoshaSummary(chart) + secHouseChapters(chart, "6") + secYearlyPredictions(chart, 2026, 5, "Profession");
+        } else if (reportId === "education-report") {
+          body = secCover(meta, nat, chart, { model:"EducationReport", includeTitle:true, includeDisclaimer:true }) + secAvakhada(nat, chart) + secCharts(chart, [1, 24, 9]) + secPlanets(chart) + secShadbala(chart, false) + secVimshottari(chart, true) + secFavourablePoints(chart) + secGemRudraksha(chart, false) + secDoshaSummary(chart) + secHouseChapters(chart, "5") + secYearlyPredictions(chart, 2026, 5, "Education");
+        } else if (reportId === "health-report") {
+          body = secCover(meta, nat, chart, { model:"HealthReport", includeTitle:true, includeDisclaimer:true }) + secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + secPlanets(chart) + secShadbala(chart, false) + secVimshottari(chart, true) + secFavourablePoints(chart) + secGemRudraksha(chart, false) + secDoshaSummary(chart) + secHouseChapters(chart, "6") + secYearlyPredictions(chart, 2026, 5, "Health") + secAstroGraphs(chart, 2026, 8);
+        }
+        // --- GROUP E: MATCHMAKING SUITE (5 reports) ---
         else if (["free-kundli-matching","horoscope-matching","love-horoscope","match-analysis","match-analysis-detailed"].includes(reportId)) {
           const nat2 = getSelectedPartner();
-          const mChart = chart;
-          const fChart = buildUnifiedChart(nat2, "lahiri");
+          const mChart = chart, fChart = buildUnifiedChart(nat2, "lahiri");
           const mmApi = globalThis.__MM_TEST__ || {};
-          const ak = mmApi.computeAshtakoot ? mmApi.computeAshtakoot(mChart, fChart) : { total: 0, max: 36, rows: [], verdict: "" };
+          const ak = mmApi.computeAshtakoot ? mmApi.computeAshtakoot(mChart, fChart) : { total: 0, max: 36, rows: [] };
           const mMang = mmApi.evalManglik ? mmApi.evalManglik(mChart, nat.name) : { isManglik: false, summary: "" };
           const fMang = mmApi.evalManglik ? mmApi.evalManglik(fChart, nat2.name) : { isManglik: false, summary: "" };
           const score = Number(ak.total || 0);
-          const verdict = score >= 28 ? "Excellent Match (Uttam Milan)" : score >= 22 ? "Very Good Match (Shubh Milan)" : score >= 18 ? "Acceptable / Average Match (Madhyam Milan)" : "Low Guna Score — Detailed Consultation Advised";
-
-          // Dual Cover Box
+          const verdict = score >= 28 ? "Excellent Match (Uttam Milan)" : score >= 22 ? "Very Good Match (Shubh Milan)" : score >= 18 ? "Acceptable Match (Madhyam Milan)" : "Low Guna Score — Remedies & Detailed Audit Advised";
+          const mD1 = renderChartSVG(getVargaModel(mChart, 1), "north", { showDeg:true, centerLabel:nat.name.slice(0,12) });
+          const fD1 = renderChartSVG(getVargaModel(fChart, 1), "north", { showDeg:true, centerLabel:nat2.name.slice(0,12) });
+          const akRows = (ak.rows || []).map(r => `<tr><td><b>${escR(r.name || r.koot)}</b></td><td>${escR(r.mVal || r.boy || "—")}</td><td>${escR(r.fVal || r.girl || "—")}</td><td style="text-align:center;">${escR(r.max)}</td><td style="text-align:center;font-weight:700;">${escR(r.pts != null ? r.pts : r.obt)}</td><td>${escR(r.area || r.note || "")}</td></tr>`).join("");
           body = `<div class="rpt-cover">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#B45309;">VedNetra Pro · Vedic Kundali Milan</div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#B45309;">VedNetra Pro · Kundali Milan</div>
             <h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:700;color:#8C2634;margin:6px 0 4px;">${escR(meta.title)}</h1>
-            <div style="font-size:12px;color:#5C4038;margin-bottom:12px;">${escR(meta.desc)}</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;text-align:left;">
-              <div style="background:#FFF;border:1px solid #DEC99F;border-radius:8px;padding:10px;font-size:12px;">
-                <div style="font-weight:700;color:#8C2634;">Native 1: ${escR(nat.name)}</div>
-                <div>${escR(nat.date)} · ${escR(nat.time)} · ${escR(nat.place || "")}</div>
-                <div>Lagna: ${escR(mChart.ascendant.signName)} · Moon: ${escR(SIGNS[mChart.planetsByName.Moon.sign].name)} (${escR(mChart.panchanga.nakshatra)})</div>
-              </div>
-              <div style="background:#FFF;border:1px solid #DEC99F;border-radius:8px;padding:10px;font-size:12px;">
-                <div style="font-weight:700;color:#8C2634;">Native 2: ${escR(nat2.name)}</div>
-                <div>${escR(nat2.date)} · ${escR(nat2.time)} · ${escR(nat2.place || "")}</div>
-                <div>Lagna: ${escR(fChart.ascendant.signName)} · Moon: ${escR(SIGNS[fChart.planetsByName.Moon.sign].name)} (${escR(fChart.panchanga.nakshatra)})</div>
-              </div>
-            </div>
-            <div style="margin-top:12px;font-size:16px;font-weight:700;color:#15803D;">Ashtakoota Score: ${score.toFixed(1)} / 36 — ${verdict}</div>
-          </div>`;
-
-          // Side-by-side Lagna Charts
-          const mD1 = renderChartSVG(getVargaModel(mChart, 1), "north", { showDeg: true, centerLabel: nat.name.slice(0,14) });
-          const fD1 = renderChartSVG(getVargaModel(fChart, 1), "north", { showDeg: true, centerLabel: nat2.name.slice(0,14) });
-          body += `<div class="rpt-sec-title">Side-by-Side Birth Charts (D-1 Lagna)</div>
-            <div class="rpt-charts-row">
-              <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">${escR(nat.name)} (D-1)</div>${mD1}</div>
-              <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">${escR(nat2.name)} (D-1)</div>${fD1}</div>
-            </div>`;
-
-          // 36-Guna Ashtakoota Table
-          const akRows = (ak.rows || []).map(r => `<tr>
-            <td><b>${escR(r.name || r.koot)}</b></td>
-            <td>${escR(r.mVal || r.boy || "—")}</td>
-            <td>${escR(r.fVal || r.girl || "—")}</td>
-            <td style="text-align:center;">${escR(r.max)}</td>
-            <td style="text-align:center;font-weight:700;">${escR(r.pts != null ? r.pts : r.obt)}</td>
-            <td>${escR(r.area || r.note || "")}</td>
-          </tr>`).join("");
-          body += `<div class="rpt-sec-title">36-Guna Ashtakoota Compatibility Table</div>
-            <table class="rpt-tbl"><thead><tr><th>Koota</th><th>${escR(nat.name)}</th><th>${escR(nat2.name)}</th><th>Max</th><th>Obtained</th><th>Domain</th></tr></thead><tbody>
-              ${akRows}
-              <tr style="background:#F5E9CE;font-weight:700;"><td colspan="3">Total Ashtakoota Guna Score</td><td style="text-align:center;">36</td><td style="text-align:center;">${score.toFixed(1)}</td><td>${verdict}</td></tr>
-            </tbody></table>`;
-
-          // Manglik Dosha & Balance
-          body += `<div class="rpt-sec-title">Manglik Dosha &amp; Cancellation Audit</div>
-            <table class="rpt-tbl"><tbody>
-              <tr><th style="width:28%;">${escR(nat.name)}</th><td><b>${mMang.isManglik ? "Manglik" : "Non-Manglik"}</b> — ${escR(mMang.summary || `Mars in H${mChart.planetsByName.Mars.house} (${SIGNS[mChart.planetsByName.Mars.sign].name})`)}</td></tr>
-              <tr><th>${escR(nat2.name)}</th><td><b>${fMang.isManglik ? "Manglik" : "Non-Manglik"}</b> — ${escR(fMang.summary || `Mars in H${fChart.planetsByName.Mars.house} (${SIGNS[fChart.planetsByName.Mars.sign].name})`)}</td></tr>
-              <tr><th>Combined Balance</th><td>${mMang.isManglik === fMang.isManglik ? "<b>Balanced Match:</b> Both charts share matching Manglik polarity, neutralizing Mars friction." : "<b>Asymmetric Manglik:</b> Review Jupiter aspect, Mars sign dignity, and traditional Kumbh/Vishnu Vivah or Mangal Shanti."}</td></tr>
-            </tbody></table>`;
-
-          if (reportId === "love-horoscope") {
-            const mVen = mChart.planetsByName.Venus, fVen = fChart.planetsByName.Venus;
-            const mMar = mChart.planetsByName.Mars, fMar = fChart.planetsByName.Mars;
-            body += `<div class="rpt-sec-title">Romantic &amp; Emotional Synastry (Venus, Mars &amp; Moon)</div>
-              <table class="rpt-tbl"><tbody>
-                <tr><th style="width:28%;">Venus Attraction Axis</th><td>${escR(nat.name)}: Venus in ${SIGNS[mVen.sign].name} (H${mVen.house}) · ${escR(nat2.name)}: Venus in ${SIGNS[fVen.sign].name} (H${fVen.house}).</td></tr>
-                <tr><th>Mars Passion Axis</th><td>${escR(nat.name)}: Mars in ${SIGNS[mMar.sign].name} (H${mMar.house}) · ${escR(nat2.name)}: Mars in ${SIGNS[fMar.sign].name} (H${fMar.house}).</td></tr>
-                <tr><th>Moon Emotional Bond</th><td>${SIGNS[mChart.planetsByName.Moon.sign].name} (${mChart.panchanga.nakshatra}) &amp; ${SIGNS[fChart.planetsByName.Moon.sign].name} (${fChart.panchanga.nakshatra}).</td></tr>
-              </tbody></table>
-              <div class="rpt-callout"><b>Relationship Harmony Insight:</b> ${score >= 22 ? "Strong innate emotional and affectionate resonance supports warm long-term companionship." : "Conscious communication and respecting each other's emotional rhythm will strengthen long-term harmony."}</div>`;
+            <div style="font-size:12px;color:#5C4038;margin-bottom:10px;">${escR(nat.name)} (${escR(nat.date)}) &amp; ${escR(nat2.name)} (${escR(nat2.date)})</div>
+            <div style="font-size:17px;font-weight:700;color:#15803D;">Ashtakoota Score: ${score.toFixed(1)} / 36 — ${verdict}</div>
+          </div>
+          <div class="rpt-sec-title">Side-by-Side Lagna Charts (D-1)</div>
+          <div class="rpt-charts-row"><div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;">${escR(nat.name)}</div>${mD1}</div><div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;">${escR(nat2.name)}</div>${fD1}</div></div>
+          <div class="rpt-sec-title">36-Guna Ashtakoota Breakdown</div>
+          <table class="rpt-tbl"><thead><tr><th>Koota</th><th>${escR(nat.name)}</th><th>${escR(nat2.name)}</th><th>Max</th><th>Obt</th><th>Domain</th></tr></thead><tbody>${akRows}<tr style="background:#F5E9CE;font-weight:700;"><td colspan="3">Total</td><td style="text-align:center;">36</td><td style="text-align:center;">${score.toFixed(1)}</td><td>${verdict}</td></tr></tbody></table>
+          <div class="rpt-sec-title">Manglik Dosha &amp; Symmetry</div>
+          <table class="rpt-tbl"><tbody>
+            <tr><th>${escR(nat.name)}</th><td><b>${mMang.isManglik?"Manglik":"Non-Manglik"}</b> — ${escR(mMang.summary || "")}</td></tr>
+            <tr><th>${escR(nat2.name)}</th><td><b>${fMang.isManglik?"Manglik":"Non-Manglik"}</b> — ${escR(fMang.summary || "")}</td></tr>
+            <tr><th>Balance</th><td>${mMang.isManglik===fMang.isManglik ? "Balanced — matching Mars polarity neutralizes friction." : "Asymmetric — verify Jupiter aspect and Mangal Shanti."}</td></tr>
+          </tbody></table>`;
+          if (reportId !== "free-kundli-matching") {
+            const mD9 = renderChartSVG(getVargaModel(mChart, 9), "north", { showDeg:true, centerLabel:"D-9" });
+            const fD9 = renderChartSVG(getVargaModel(fChart, 9), "north", { showDeg:true, centerLabel:"D-9" });
+            body += `<div class="rpt-sec-title">Navamsa (D-9) Marriage Charts</div><div class="rpt-charts-row"><div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;">${escR(nat.name)} D-9</div>${mD9}</div><div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;">${escR(nat2.name)} D-9</div>${fD9}</div></div>`;
           }
-
-          if (["horoscope-matching","match-analysis","match-analysis-detailed"].includes(reportId)) {
-            const mD9 = renderChartSVG(getVargaModel(mChart, 9), "north", { showDeg: true, centerLabel: `${nat.name.slice(0,10)} D9` });
-            const fD9 = renderChartSVG(getVargaModel(fChart, 9), "north", { showDeg: true, centerLabel: `${nat2.name.slice(0,10)} D9` });
-            body += `<div class="rpt-sec-title">Navamsa (D-9) Marriage Stability Charts</div>
-              <div class="rpt-charts-row">
-                <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">${escR(nat.name)} (D-9)</div>${mD9}</div>
-                <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">${escR(nat2.name)} (D-9)</div>${fD9}</div>
-              </div>`;
-          }
-          if (reportId === "match-analysis" || reportId === "match-analysis-detailed") {
-            const m7s = (mChart.ascendant.sign + 6) % 12, f7s = (fChart.ascendant.sign + 6) % 12;
-            const m7l = mChart.planetsByName[SIGNS[m7s].lord], f7l = fChart.planetsByName[SIGNS[f7s].lord];
-            body += `<div class="rpt-sec-title">7th House &amp; Marriage Strength Comparison</div>
+          if (["love-horoscope","match-analysis","match-analysis-detailed"].includes(reportId)) {
+            body += `<div class="rpt-sec-title">Venus, Mars &amp; Moon Synastry</div>
               <table class="rpt-tbl"><tbody>
-                <tr><th style="width:28%;">${escR(nat.name)} 7th House</th><td>${SIGNS[m7s].name} (SAV ${mChart.ashtakavarga.sav[m7s]}) · 7th Lord <b>${m7l.name}</b> in H${m7l.house} (${m7l.dignity || "Neutral"}).</td></tr>
-                <tr><th>${escR(nat2.name)} 7th House</th><td>${SIGNS[f7s].name} (SAV ${fChart.ashtakavarga.sav[f7s]}) · 7th Lord <b>${f7l.name}</b> in H${f7l.house} (${f7l.dignity || "Neutral"}).</td></tr>
+                <tr><th>Venus (Affection)</th><td>${escR(nat.name)}: ${SIGNS[mChart.planetsByName.Venus.sign].name} (H${mChart.planetsByName.Venus.house}) · ${escR(nat2.name)}: ${SIGNS[fChart.planetsByName.Venus.sign].name} (H${fChart.planetsByName.Venus.house})</td></tr>
+                <tr><th>Mars (Energy)</th><td>${escR(nat.name)}: ${SIGNS[mChart.planetsByName.Mars.sign].name} (H${mChart.planetsByName.Mars.house}) · ${escR(nat2.name)}: ${SIGNS[fChart.planetsByName.Mars.sign].name} (H${fChart.planetsByName.Mars.house})</td></tr>
+                <tr><th>Moon (Mind)</th><td>${SIGNS[mChart.planetsByName.Moon.sign].name} (${mChart.panchanga.nakshatra}) &amp; ${SIGNS[fChart.planetsByName.Moon.sign].name} (${fChart.panchanga.nakshatra})</td></tr>
               </tbody></table>`;
           }
+          if (["match-analysis","match-analysis-detailed"].includes(reportId)) {
+            body += `<div class="rpt-sec-title">Detailed Profile — ${escR(nat.name)}</div>` + secPlanets(mChart) + secVimshottari(mChart, false) + secDoshaSummary(mChart)
+              + `<div class="rpt-sec-title">Detailed Profile — ${escR(nat2.name)}</div>` + secPlanets(fChart) + secVimshottari(fChart, false) + secDoshaSummary(fChart);
+          }
           if (reportId === "match-analysis-detailed") {
-            body += `<div class="rpt-sec-title">Planetary Degrees — ${escR(nat.name)}</div>` + secPlanets(mChart).replace('<div class="rpt-sec-title">Planetary Positions &amp; Dignities</div>','')
-              + `<div class="rpt-sec-title">Planetary Degrees — ${escR(nat2.name)}</div>` + secPlanets(fChart).replace('<div class="rpt-sec-title">Planetary Positions &amp; Dignities</div>','')
-              + `<div class="rpt-sec-title">Dasha Synchronization — ${escR(nat.name)}</div>` + secVimshottari(mChart, false).replace('<div class="rpt-sec-title">Vimshottari Mahadasha Timeline</div>','')
-              + `<div class="rpt-sec-title">Dasha Synchronization — ${escR(nat2.name)}</div>` + secVimshottari(fChart, false).replace('<div class="rpt-sec-title">Vimshottari Mahadasha Timeline</div>','');
+            body += secAshtakavarga(mChart, false) + secAshtakavarga(fChart, false) + secShadbala(mChart, false) + secShadbala(fChart, false) + secKP(mChart) + secPitridosha(mChart) + secHouseChapters(mChart, "6") + secYearlyPredictions(mChart, 2026, 3);
           }
         }
-
-        // ---- 5 VARSHPHAL REPORTS ----
+        // --- GROUP F: VARSHPHAL SUITE (5 reports) ---
         else if (["free-varshphal","varsh-teva","varsh-kundli","varshphal-full","varsh-details"].includes(reportId)) {
           const yr = Number(rptState.vfYear) || new Date().getFullYear();
           const vfApi = globalThis.__VF_TEST__ || {};
           const vf = vfApi.computeVarshfalForNative ? vfApi.computeVarshfalForNative(nat, yr) : null;
           if (!vf) {
-            body += `<div class="rpt-callout">Varshphal engine unavailable.</div>`;
+            body = secCover(meta, nat, chart) + `<div class="rpt-callout">Varshphal engine unavailable.</div>`;
           } else {
             const vc = vf.varshChart;
-            const munthaSignName = SIGNS[vf.munthaSign].name;
             const munthaHouse = ((vf.munthaSign - vc.ascendant.sign + 12) % 12) + 1;
             const vsLord = vf.vs && vf.vs.varsheshwar ? vf.vs.varsheshwar : "—";
             body = `<div class="rpt-cover">
-              <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#B45309;">VedNetra Pro · Tajika Annual Solar Return (${yr})</div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#B45309;">VedNetra Pro · Tajika Annual Varshphal (${yr})</div>
               <h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:700;color:#8C2634;margin:6px 0 4px;">${escR(meta.title)} — ${yr}</h1>
-              <div style="font-size:12px;color:#5C4038;margin-bottom:12px;">${escR(meta.desc)}</div>
-              <div style="display:inline-block;text-align:left;background:#FFF;border:1px solid #DEC99F;border-radius:8px;padding:10px 16px;font-size:12px;">
-                <div><b>Native:</b> ${escR(nat.name)} (${escR(nat.date)} · ${escR(nat.time)} · ${escR(nat.place || "")})</div>
-                <div><b>Varsh Pravesh:</b> ${escR(vf.retNative.date)} at ${escR(vf.retNative.time)} (Age ${vf.age})</div>
-                <div><b>Varsh Lagna:</b> ${escR(vc.ascendant.signName)} (${fmtDMS(vc.ascendant.deg, true)}) · <b>Varsheshwar:</b> ${escR(vsLord)}</div>
-                <div><b>Muntha:</b> ${escR(munthaSignName)} in House ${munthaHouse}</div>
-              </div>
-            </div>`;
-
-            // Natal + Varsh Lagna Charts
-            const natD1 = renderChartSVG(getVargaModel(vf.natalChart, 1), "north", { showDeg: true, centerLabel: "Natal D-1" });
-            const vD1 = renderChartSVG(getVargaModel(vc, 1), "north", { showDeg: true, centerLabel: `Varsh ${yr}` });
-            const vD9 = renderChartSVG(getVargaModel(vc, 9), "north", { showDeg: true, centerLabel: `Varsh D-9` });
-            body += `<div class="rpt-sec-title">Varshphal Charts (${yr})</div>
-              <div class="rpt-charts-row">
-                <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">Natal Lagna (D-1)</div>${natD1}</div>
-                <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">Varsh Lagna (${yr})</div>${vD1}</div>
-                ${reportId === "varsh-details" || reportId === "varsh-kundli" ? `<div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">Varsh Navamsa (D-9)</div>${vD9}</div>` : ""}
+              <div style="font-size:12px;color:#5C4038;">Varsh Pravesh: <b>${escR(vf.retNative.date)}</b> at <b>${escR(vf.retNative.time)}</b> (Age ${vf.age}) · Varsh Lagna: <b>${escR(vc.ascendant.signName)}</b> · Varsheshwar: <b>${escR(vsLord)}</b> · Muntha: <b>${SIGNS[vf.munthaSign].name} (H${munthaHouse})</b></div>
+            </div>`
+            + `<div class="rpt-sec-title">Natal &amp; Varshphal Charts (${yr})</div><div class="rpt-charts-row">
+                <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;">Natal D-1</div>${renderChartSVG(getVargaModel(vf.natalChart, 1), "north", { showDeg:true, centerLabel:"Natal D-1" })}</div>
+                <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;">Varsh Lagna ${yr}</div>${renderChartSVG(getVargaModel(vc, 1), "north", { showDeg:true, centerLabel:`Varsh ${yr}` })}</div>
+                ${reportId!=="free-varshphal" ? `<div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;">Varsh D-9</div>${renderChartSVG(getVargaModel(vc, 9), "north", { showDeg:true, centerLabel:"Varsh D-9" })}</div>` : ""}
               </div>`;
-
-            // Muntha & Varsheshwar Summary
-            const munthaGood = [1,2,3,5,9,10,11].includes(munthaHouse);
-            body += `<div class="rpt-sec-title">Muntha &amp; Year Lord (Varsheshwar) Analysis</div>
-              <table class="rpt-tbl"><tbody>
-                <tr><th style="width:28%;">Varsheshwar (Year Lord)</th><td><b>${escR(vsLord)}</b> — Governs overall theme, success, and executive strength for Year ${yr}.</td></tr>
-                <tr><th>Muntha Placement</th><td><b>${escR(munthaSignName)} (House ${munthaHouse})</b> — ${munthaGood ? "Auspicious placement supporting progress, recognition, and smooth initiative." : "Sensitive placement (H4/H6/H7/H8/H12) calling for patience, health awareness, and measured decisions."}</td></tr>
-                <tr><th>Varsh Panchang</th><td>${escR(vc.panchanga.vara)} · ${escR(vc.panchanga.tithi)} · ${escR(vc.panchanga.nakshatra)} (P${vc.panchanga.pada}) · ${escR(vc.panchanga.yoga)}</td></tr>
-              </tbody></table>`;
-
-            if (reportId !== "free-varshphal") {
-              body += secPlanets(vc).replace("Planetary Positions &amp; Dignities", `Varsh Planetary Positions (${yr})`);
-            }
-
-            // Mudda Dasha
+            if (reportId !== "free-varshphal") body += secPlanets(vc);
             if (vf.dashas && vf.dashas.mudda) {
-              const mRows = vf.dashas.mudda.map(m => `<tr><td><b>${escR(m.lord)}</b></td><td>${fmtDt(m.start)}</td><td>${fmtDt(m.end)}</td><td>${Number(m.days || 0).toFixed(1)} days</td></tr>`).join("");
-              body += `<div class="rpt-sec-title">Mudda (Annual Vimshottari) Dasha — ${yr}</div>
-                <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Start</th><th>End</th><th>Duration</th></tr></thead><tbody>${mRows}</tbody></table>`;
+              body += `<div class="rpt-sec-title">Mudda Dasha (${yr})</div><table class="rpt-tbl"><thead><tr><th>Planet</th><th>Start</th><th>End</th><th>Days</th></tr></thead><tbody>${vf.dashas.mudda.map(m => `<tr><td><b>${escR(m.lord)}</b></td><td>${fmtDt(m.start)}</td><td>${fmtDt(m.end)}</td><td>${Number(m.days||0).toFixed(1)}</td></tr>`).join("")}</tbody></table>`;
             }
-
-            // Panchvargeeya Bala + Tajika Yogas + Sahams for Full & Details
-            if (reportId === "varshphal-full" || reportId === "varsh-details") {
+            if (["varshphal-full","varsh-details"].includes(reportId)) {
               if (vf.pv && vf.pv.vims) {
-                const p7 = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
-                body += `<div class="rpt-sec-title">Panchvargeeya Bala (Tajika Strength)</div>
-                  <table class="rpt-tbl"><thead><tr><th>Component</th>${p7.map(p => `<th>${p.slice(0,3)}</th>`).join("")}</tr></thead><tbody>
-                    <tr><td><b>Total</b></td>${p7.map(p => `<td>${vf.pv.tot[p]}</td>`).join("")}</tr>
-                    <tr style="background:#F5E9CE;font-weight:700;"><td><b>Vimshopak</b></td>${p7.map(p => `<td>${vf.pv.vims[p]}</td>`).join("")}</tr>
-                  </tbody></table>`;
+                body += `<div class="rpt-sec-title">Panchvargeeya Bala</div><table class="rpt-tbl"><thead><tr><th>Metric</th>${FP_P7.map(p=>`<th>${p.slice(0,3)}</th>`).join("")}</tr></thead><tbody><tr><td><b>Total</b></td>${FP_P7.map(p=>`<td>${vf.pv.tot[p]}</td>`).join("")}</tr><tr style="background:#F5E9CE;font-weight:700;"><td><b>Vimshopak</b></td>${FP_P7.map(p=>`<td>${vf.pv.vims[p]}</td>`).join("")}</tr></tbody></table>`;
               }
               if (vf.yogas && vf.yogas.length) {
-                const yRows = vf.yogas.slice(0, 12).map(y => `<tr><td><b>${escR(y.name || y.type)}</b></td><td>${escR(y.planets || "")}</td><td>${escR(y.desc || y.effect || "")}</td></tr>`).join("");
-                body += `<div class="rpt-sec-title">Tajika Yogas (${vf.yogas.length})</div>
-                  <table class="rpt-tbl"><thead><tr><th>Yoga</th><th>Planets</th><th>Effect</th></tr></thead><tbody>${yRows}</tbody></table>`;
+                body += `<div class="rpt-sec-title">Tajika Yogas (${vf.yogas.length})</div><table class="rpt-tbl"><thead><tr><th>Yoga</th><th>Planets</th><th>Effect</th></tr></thead><tbody>${vf.yogas.slice(0,14).map(y=>`<tr><td><b>${escR(y.name||y.type)}</b></td><td>${escR(y.planets||"")}</td><td>${escR(y.desc||y.effect||"")}</td></tr>`).join("")}</tbody></table>`;
               }
               if (vf.sahams && vf.sahams.length) {
-                const sRows = vf.sahams.slice(0, 16).map(s => `<tr><td><b>${escR(s.name)}</b></td><td>${escR(s.signName || SIGNS[s.sign].name)}</td><td>${fmtDMS(s.deg || 0, true)}</td><td>H${s.house || "—"}</td></tr>`).join("");
-                body += `<div class="rpt-sec-title">Key Tajika Sahams</div>
-                  <table class="rpt-tbl"><thead><tr><th>Saham</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody>${sRows}</tbody></table>`;
+                body += `<div class="rpt-sec-title">Key Tajika Sahams</div><table class="rpt-tbl"><thead><tr><th>Saham</th><th>Sign</th><th>Degree</th><th>H</th></tr></thead><tbody>${vf.sahams.slice(0,16).map(s=>`<tr><td><b>${escR(s.name)}</b></td><td>${escR(s.signName||SIGNS[s.sign].name)}</td><td>${fmtDMS(s.deg||0,true)}</td><td>H${s.house||"—"}</td></tr>`).join("")}</tbody></table>`;
               }
             }
-
-            // 12-Month Masapravesh for Varsh Details
             if (reportId === "varsh-details" && vf.months && vf.months.length) {
-              const moRows = vf.months.map((m, idx) => `<tr><td><b>Month ${idx+1}</b></td><td>${escR(m.dateStr || fmtDt(m.startUTC))}</td><td>${escR(m.lagnaSignName || (m.chart ? m.chart.ascendant.signName : "—"))}</td><td>${escR(m.munthaSignName || "—")}</td></tr>`).join("");
-              body += `<div class="rpt-sec-title">12-Month Masapravesh Calendar (${yr})</div>
-                <table class="rpt-tbl"><thead><tr><th>Month</th><th>Start Date</th><th>Masa Lagna</th><th>Masa Muntha</th></tr></thead><tbody>${moRows}</tbody></table>`;
+              body += `<div class="rpt-sec-title">12-Month Masapravesh (${yr})</div><table class="rpt-tbl"><thead><tr><th>Month</th><th>Start</th><th>Masa Lagna</th><th>Muntha</th></tr></thead><tbody>${vf.months.map((m,i)=>`<tr><td><b>Month ${i+1}</b></td><td>${escR(m.dateStr||fmtDt(m.startUTC))}</td><td>${escR(m.lagnaSignName||(m.chart?m.chart.ascendant.signName:"—"))}</td><td>${escR(m.munthaSignName||"—")}</td></tr>`).join("")}</tbody></table>`;
             }
           }
         }
 
-        body += `<div style="text-align:center;font-size:11px;color:#7B8292;border-top:1px solid #E3DAC8;padding-top:10px;margin-top:18px;">Generated by VedNetra Pro v5.8 · Sidereal Lahiri &amp; KP-Old Precision Engine</div>`;
+        body += `<div style="text-align:center;font-size:11px;color:#7B8292;border-top:1px solid #E3DAC8;padding-top:10px;margin-top:18px;">Generated by VedNetra Pro v6.0 · Sidereal Lahiri &amp; KP-Old Precision Engine</div>`;
         return { meta, html: `<div class="rpt-doc-sheet">${body}</div>` };
       }
 
@@ -16827,21 +17315,29 @@
       }
 
       function triggerBlobDownload(blob, filename) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        a.rel = "noopener";
-        a.style.display = "none";
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => {
-          try { document.body.removeChild(a); } catch (_) {}
-          try { URL.revokeObjectURL(url); } catch (_) {}
-        }, 4000);
+        try {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+          setTimeout(() => {
+            try { document.body.removeChild(a); } catch (_) {}
+            try { URL.revokeObjectURL(url); } catch (_) {}
+          }, 15000);
+          return true;
+        } catch (e) {
+          console.error("triggerBlobDownload failed:", e);
+          return false;
+        }
       }
 
       function downloadReportPDF(reportId) {
+        if (typeof showToast === "function") showToast("Preparing PDF...");
         try {
           const nat = getSelectedNative();
           const { meta, html: docHtml } = buildReportHtml(reportId, nat);
