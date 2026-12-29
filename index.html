@@ -1438,7 +1438,7 @@
     #vn-festivals.hidden { display: none !important; }
 
 
-    /* REPORTS LAUNCHER & VIEWER MODULE (v5.7) */
+    /* REPORTS LAUNCHER & VIEWER MODULE (v5.8) */
     #vn-reports {
       position: fixed;
       inset: 0;
@@ -1671,7 +1671,7 @@
       }
     }
 
-    /* TABLES REFERENCE MODULE (v5.7) */
+    /* TABLES REFERENCE MODULE (v5.8) */
     #vn-tables {
       position: fixed;
       inset: 0;
@@ -1959,7 +1959,7 @@
     </div>
   </div>
 
-  <!-- LANDING / LAUNCHER PAGE (v5.7) -->
+  <!-- LANDING / LAUNCHER PAGE (v5.8) -->
   <div id="vn-launcher" class="vn-launcher-hidden" role="dialog" aria-modal="true" aria-label="VedNetra Pro Home">
     <!-- Top Saffron Header Bar -->
     <header class="vn-ln-topbar">
@@ -1972,7 +1972,7 @@
         />
         <div class="min-w-0 leading-tight">
           <div id="ln-app-title" class="text-lg sm:text-xl font-semibold tracking-tight text-white truncate">VedNetra Pro</div>
-          <div id="ln-hdr-date" class="text-[12px] text-white/90 font-mono-num">2026/12/28 · v5.7</div>
+          <div id="ln-hdr-date" class="text-[12px] text-white/90 font-mono-num">2026/12/28 · v5.8</div>
         </div>
       </div>
       <div class="flex items-center shrink-0">
@@ -2135,7 +2135,7 @@
 
 
 
-  <!-- COLORS THEME PICKER MODAL (v5.7) -->
+  <!-- COLORS THEME PICKER MODAL (v5.8) -->
   <div id="vn-colors-modal" class="hidden fixed inset-0 z-[960] flex items-center justify-center p-4" style="background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(3px);" role="dialog" aria-modal="true" aria-label="App Color Themes">
     <div class="w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border" style="background: var(--bg-surface); border-color: var(--border-strong);">
       <div class="flex items-center justify-between px-4 py-3 text-white" style="background: linear-gradient(135deg, var(--vn-hdr-a), var(--vn-hdr-b));">
@@ -2180,7 +2180,7 @@
     </div>
   </div>
 
-  <!-- REPORTS LAUNCHER FULL-SCREEN MODULE (v5.7) -->
+  <!-- REPORTS LAUNCHER FULL-SCREEN MODULE (v5.8) -->
   <div id="vn-reports" class="hidden" role="dialog" aria-modal="true" aria-label="Horoscope Reports">
     <div class="rpt-topbar">
       <div class="flex items-center gap-2 min-w-0">
@@ -2192,7 +2192,7 @@
       <button id="btn-rpt-lang" type="button" class="px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer" style="background: rgba(255,255,255,0.2); color: #FFF;">● English</button>
     </div>
 
-    <!-- Searchable Native, Partner & Year Selector Bar (v5.7) -->
+    <!-- Searchable Native, Partner & Year Selector Bar (v5.8) -->
     <div class="rpt-native-bar">
       <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
         <div class="flex items-center gap-1.5 flex-1 min-w-[190px] max-w-[300px]">
@@ -2239,7 +2239,7 @@
     </div>
   </div>
 
-  <!-- REPORT DISPLAY VIEWER MODAL (v5.7) -->
+  <!-- REPORT DISPLAY VIEWER MODAL (v5.8) -->
   <div id="rpt-viewer-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Report Viewer">
     <div class="rpt-topbar">
       <div class="flex items-center gap-2 min-w-0">
@@ -2257,7 +2257,7 @@
   <!-- Hidden Print Container for Clean A4 PDF Export -->
   <div id="rpt-print-root" class="hidden"></div>
 
-  <!-- TABLES REFERENCE FULL-SCREEN MODULE (v5.7) -->
+  <!-- TABLES REFERENCE FULL-SCREEN MODULE (v5.8) -->
   <div id="vn-tables" class="hidden" role="dialog" aria-modal="true" aria-label="Astrology Reference Tables">
     <div class="tb-topbar">
       <div class="flex items-center gap-2 min-w-0">
@@ -8287,7 +8287,7 @@
       const ss = document.getElementById("splash-subtitle");
       const eb = document.getElementById("btn-enter-app");
       if (st) st.textContent = hi ? "वेदनेत्र प्रो" : "VedNetra Pro";
-      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v5.7" : "Brihat Parashara & KP Jyotish Studio · v5.7";
+      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v5.8" : "Brihat Parashara & KP Jyotish Studio · v5.8";
       if (eb) eb.textContent = hi ? "प्रवेश करें" : "Enter";
       // Launcher header & labels
       const _lnTitle = document.getElementById("ln-app-title");
@@ -8298,7 +8298,7 @@
       if (_lnDate) {
         const _d = new Date();
         const _ymd = `${_d.getFullYear()}/${String(_d.getMonth() + 1).padStart(2, "0")}/${String(_d.getDate()).padStart(2, "0")}`;
-        _lnDate.textContent = `${_ymd} · v5.7`;
+        _lnDate.textContent = `${_ymd} · v5.8`;
       }
       const _lNew = document.getElementById("ln-new-title");
       const _lEx = document.getElementById("ln-ex-title");
@@ -8506,7 +8506,7 @@
         recomputeAndRenderAll();
       });
 
-      // Multi-Palette Theme Engine (v5.7)
+      // Multi-Palette Theme Engine (v5.8)
       const THEME_NAMES = {
         saffron: { en: "Saffron", hi: "केसरिया" },
         indigo: { en: "Royal Indigo", hi: "रॉयल इंडिगो" },
@@ -14742,7 +14742,7 @@
     })();
 
     // =========================================================================
-    // TABLES REFERENCE MODULE (v5.7) — ALL 12 TABS
+    // TABLES REFERENCE MODULE (v5.8) — ALL 12 TABS
     // =========================================================================
     (() => {
       const tbModal = document.getElementById("vn-tables");
@@ -15715,7 +15715,7 @@
     })();
 
     // =========================================================================
-    // UNIVERSAL HOME NAVIGATION & EXIT-TO-SPLASH RESET (v5.7)
+    // UNIVERSAL HOME NAVIGATION & EXIT-TO-SPLASH RESET (v5.8)
     // =========================================================================
     (() => {
       const OVERLAY_IDS = [
@@ -15812,7 +15812,7 @@
     })();
 
     // =========================================================================
-    // REPORTS LAUNCHER & 17-REPORT ENGINE (v5.7)
+    // REPORTS LAUNCHER & 17-REPORT ENGINE (v5.8)
     // =========================================================================
     (() => {
       const rptModal = document.getElementById("vn-reports");
@@ -16550,7 +16550,7 @@
           }
         }
 
-        body += `<div style="text-align:center;font-size:11px;color:#7B8292;border-top:1px solid #E3DAC8;padding-top:10px;margin-top:18px;">Generated by VedNetra Pro v5.7 · Sidereal Lahiri &amp; KP-Old Precision Engine</div>`;
+        body += `<div style="text-align:center;font-size:11px;color:#7B8292;border-top:1px solid #E3DAC8;padding-top:10px;margin-top:18px;">Generated by VedNetra Pro v5.8 · Sidereal Lahiri &amp; KP-Old Precision Engine</div>`;
         return { meta, html: `<div class="rpt-doc-sheet">${body}</div>` };
       }
 
@@ -16566,36 +16566,320 @@
         viewerModal.classList.remove("hidden");
       }
 
-      function downloadReportPDF(reportId) {
-        const nat = getSelectedNative();
-        const { meta, html: docHtml } = buildReportHtml(reportId, nat);
-        printRoot.innerHTML = docHtml;
-        printRoot.classList.remove("hidden");
-        document.body.classList.add("rpt-printing");
-        const prevTitle = document.title;
-        document.title = `${nat.name} - ${meta.title}`;
-        const cleanup = () => {
-          document.body.classList.remove("rpt-printing");
-          printRoot.classList.add("hidden");
-          printRoot.innerHTML = "";
-          document.title = prevTitle;
-        };
-        window.addEventListener("afterprint", cleanup, { once: true });
+      // ---- Pure-JS Synchronous Vector PDF 1.4 Engine (Zero External Deps, Works Offline & on iOS PWA) ----
+      function buildVectorPDFBytes(titleStr, nat, containerEl) {
+        const PAGE_W = 595.28, PAGE_H = 841.89; // A4 pt
+        const ML = 36, MR = 36, MT = 42, MB = 42;
+        const CW = PAGE_W - ML - MR;
+        const pages = [];
+        let cur = [];
+        let y = PAGE_H - MT;
+
+        function cleanPdfText(s) {
+          return String(s == null ? "" : s)
+            .replace(/[\u2018\u2019]/g, "'")
+            .replace(/[\u201C\u201D]/g, '"')
+            .replace(/[\u2013\u2014]/g, "-")
+            .replace(/\u2022|\u00B7/g, " | ")
+            .replace(/\u00B0/g, " deg ")
+            .replace(/\u2032/g, "'")
+            .replace(/\u2033/g, '"')
+            .replace(/\u2605/g, "*")
+            .replace(/\u2191/g, "^")
+            .replace(/\u2193/g, "v")
+            .replace(/[^\x20-\x7E]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+        }
+        function pdfEsc(s) {
+          return cleanPdfText(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+        }
+        function newPage() {
+          if (cur.length) pages.push(cur);
+          cur = [];
+          y = PAGE_H - MT;
+        }
+        function ensureSpace(h) {
+          if (y - h < MB) newPage();
+        }
+        function setFill(r, g, b) { cur.push(`${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} rg`); }
+        function setStroke(r, g, b) { cur.push(`${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} RG`); }
+        function drawRect(x, yy, w, h, fill, stroke, lw = 0.6) {
+          if (fill) { setFill(fill[0], fill[1], fill[2]); cur.push(`${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`); }
+          if (stroke) { setStroke(stroke[0], stroke[1], stroke[2]); cur.push(`${lw} w ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`); }
+        }
+        function drawLine(x1, y1, x2, y2, stroke, lw = 0.7) {
+          setStroke(stroke[0], stroke[1], stroke[2]);
+          cur.push(`${lw} w ${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S`);
+        }
+        function drawText(txt, x, yy, size = 9, bold = false, color = [0.11, 0.14, 0.19]) {
+          const t = pdfEsc(txt);
+          if (!t) return;
+          setFill(color[0], color[1], color[2]);
+          cur.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${x.toFixed(2)} ${yy.toFixed(2)} Td (${t}) Tj ET`);
+        }
+        function wrapText(txt, maxWidthPt, fontSize) {
+          const clean = cleanPdfText(txt);
+          if (!clean) return [""];
+          const maxChars = Math.max(8, Math.floor(maxWidthPt / (fontSize * 0.54)));
+          const words = clean.split(" ");
+          const lines = [];
+          let line = "";
+          for (const w of words) {
+            const next = line ? `${line} ${w}` : w;
+            if (next.length <= maxChars) {
+              line = next;
+            } else {
+              if (line) lines.push(line);
+              if (w.length > maxChars) {
+                for (let k = 0; k < w.length; k += maxChars) lines.push(w.slice(k, k + maxChars));
+                line = "";
+              } else {
+                line = w;
+              }
+            }
+          }
+          if (line) lines.push(line);
+          return lines.length ? lines : [""];
+        }
+
+        // Draw a crisp vector North Indian chart extracted from SVG <text> nodes
+        function drawNorthChartBox(boxEl, x, topY, size) {
+          const titleEl = boxEl.querySelector("div");
+          const chTitle = titleEl ? cleanPdfText(titleEl.textContent) : "Chart";
+          const botY = topY - size;
+          drawRect(x, botY, size, size, [1, 0.985, 0.94], [0.55, 0.15, 0.20], 1.1);
+          const midX = x + size / 2, midY = botY + size / 2;
+          // Diagonals & inner diamond
+          drawLine(x, botY, x + size, topY, [0.55, 0.15, 0.20], 0.7);
+          drawLine(x, topY, x + size, botY, [0.55, 0.15, 0.20], 0.7);
+          drawLine(midX, topY, x + size, midY, [0.55, 0.15, 0.20], 0.7);
+          drawLine(x + size, midY, midX, botY, [0.55, 0.15, 0.20], 0.7);
+          drawLine(midX, botY, x, midY, [0.55, 0.15, 0.20], 0.7);
+          drawLine(x, midY, midX, topY, [0.55, 0.15, 0.20], 0.7);
+          drawText(chTitle, x + 4, topY + 4, 8.5, true, [0.55, 0.15, 0.20]);
+
+          // Project SVG text elements directly into the PDF square
+          const svg = boxEl.querySelector("svg");
+          if (svg) {
+            const vb = (svg.getAttribute("viewBox") || "0 0 400 400").split(/\s+/).map(Number);
+            const vw = vb[2] || 400, vh = vb[3] || 400;
+            svg.querySelectorAll("text").forEach(tNode => {
+              const raw = cleanPdfText(tNode.textContent);
+              if (!raw || raw.startsWith("H") && raw.includes("->")) return;
+              const tx = parseFloat(tNode.getAttribute("x") || "0");
+              const ty = parseFloat(tNode.getAttribute("y") || "0");
+              if (isNaN(tx) || isNaN(ty)) return;
+              const px = x + (tx / vw) * size;
+              const py = topY - (ty / vh) * size;
+              const fs = Math.max(5.5, Math.min(7.5, size * 0.044));
+              const approxW = raw.length * fs * 0.48;
+              const isNum = /^\d+$/.test(raw);
+              drawText(raw, Math.max(x + 2, Math.min(x + size - approxW - 2, px - approxW / 2)), py - fs * 0.3, fs, !isNum, isNum ? [0.55, 0.46, 0.32] : [0.12, 0.16, 0.24]);
+            });
+          }
+        }
+
+        // Walk rendered report sheet children in exact visual order
+        const sheet = containerEl.querySelector(".rpt-doc-sheet") || containerEl;
+        const children = Array.from(sheet.children);
+
+        for (const el of children) {
+          if (el.classList.contains("rpt-cover")) {
+            const lines = [];
+            el.querySelectorAll("h1, div").forEach(d => {
+              if (d.children.length === 0) {
+                const t = cleanPdfText(d.textContent);
+                if (t) lines.push({ text: t, isH1: d.tagName === "H1" });
+              }
+            });
+            const boxH = Math.max(76, 18 + lines.reduce((a, l) => a + (l.isH1 ? 22 : 13), 0));
+            ensureSpace(boxH + 10);
+            drawRect(ML, y - boxH, CW, boxH, [1, 0.975, 0.91], [0.78, 0.61, 0.24], 1.4);
+            let cy = y - 16;
+            for (const l of lines) {
+              const wrapped = wrapText(l.text, CW - 24, l.isH1 ? 15 : 9);
+              for (const wl of wrapped) {
+                drawText(wl, ML + 12, cy, l.isH1 ? 15 : 9, l.isH1 || wl.includes(":"), l.isH1 ? [0.55, 0.15, 0.20] : [0.16, 0.20, 0.28]);
+                cy -= (l.isH1 ? 18 : 12);
+              }
+            }
+            y -= (boxH + 12);
+          } else if (el.classList.contains("rpt-sec-title")) {
+            ensureSpace(28);
+            y -= 6;
+            drawText(el.textContent, ML, y - 11, 12, true, [0.55, 0.15, 0.20]);
+            drawLine(ML, y - 15, ML + CW, y - 15, [0.85, 0.70, 0.30], 1.1);
+            y -= 22;
+          } else if (el.classList.contains("rpt-charts-row")) {
+            const boxes = Array.from(el.querySelectorAll(".rpt-chart-box"));
+            const perRow = Math.min(3, Math.max(1, boxes.length));
+            const gap = 12;
+            const cSize = Math.min(165, (CW - gap * (perRow - 1)) / perRow);
+            for (let i = 0; i < boxes.length; i += perRow) {
+              ensureSpace(cSize + 24);
+              y -= 12;
+              const slice = boxes.slice(i, i + perRow);
+              const rowW = slice.length * cSize + (slice.length - 1) * gap;
+              const startX = ML + (CW - rowW) / 2;
+              slice.forEach((b, j) => drawNorthChartBox(b, startX + j * (cSize + gap), y, cSize));
+              y -= (cSize + 12);
+            }
+          } else if (el.classList.contains("rpt-callout")) {
+            const wrapped = wrapText(el.textContent, CW - 20, 8.8);
+            const h = wrapped.length * 12 + 12;
+            ensureSpace(h + 8);
+            drawRect(ML, y - h, CW, h, [1, 0.97, 0.92], [0.85, 0.75, 0.60], 0.5);
+            drawRect(ML, y - h, 3.5, h, [0.85, 0.27, 0.07], null);
+            let cy = y - 13;
+            wrapped.forEach(wl => { drawText(wl, ML + 10, cy, 8.8, false, [0.15, 0.18, 0.24]); cy -= 12; });
+            y -= (h + 8);
+          } else if (el.tagName === "TABLE") {
+            const trs = Array.from(el.querySelectorAll("tr"));
+            if (!trs.length) continue;
+            const maxCols = Math.max(...trs.map(tr => tr.children.length));
+            const colW = CW / Math.max(1, maxCols);
+            const fs = maxCols >= 10 ? 6.8 : maxCols >= 7 ? 7.5 : 8.3;
+            const lineH = fs + 3.2;
+
+            for (let rIdx = 0; rIdx < trs.length; rIdx++) {
+              const tr = trs[rIdx];
+              const cells = Array.from(tr.children);
+              const isHdr = tr.parentElement && tr.parentElement.tagName === "THEAD";
+              const wrappedCells = cells.map(td => {
+                const span = parseInt(td.getAttribute("colspan") || "1", 10);
+                return { lines: wrapText(td.textContent, colW * span - 6, fs), span, isTh: td.tagName === "TH" || isHdr };
+              });
+              const maxLines = Math.max(1, ...wrappedCells.map(c => c.lines.length));
+              const rowH = maxLines * lineH + 6;
+              ensureSpace(rowH + 2);
+              const rowBg = isHdr ? [0.96, 0.91, 0.81] : (rIdx % 2 === 1 ? [1, 0.985, 0.95] : [1, 1, 1]);
+              drawRect(ML, y - rowH, CW, rowH, rowBg, [0.87, 0.82, 0.72], 0.45);
+              let cx = ML;
+              wrappedCells.forEach(c => {
+                const w = colW * c.span;
+                drawLine(cx, y, cx, y - rowH, [0.87, 0.82, 0.72], 0.45);
+                let cy = y - fs - 2.5;
+                c.lines.forEach(wl => {
+                  drawText(wl, cx + 3.5, cy, fs, c.isTh, c.isTh ? [0.36, 0.18, 0.05] : [0.11, 0.14, 0.19]);
+                  cy -= lineH;
+                });
+                cx += w;
+              });
+              y -= rowH;
+            }
+            y -= 8;
+          } else {
+            const t = cleanPdfText(el.textContent);
+            if (t) {
+              const wrapped = wrapText(t, CW, 8.5);
+              ensureSpace(wrapped.length * 11 + 6);
+              wrapped.forEach(wl => { drawText(wl, ML, y - 10, 8.5, false, [0.42, 0.45, 0.52]); y -= 11; });
+              y -= 4;
+            }
+          }
+        }
+        if (cur.length) pages.push(cur);
+        if (!pages.length) pages.push([]);
+
+        // Add subtle footer to every page
+        const totalP = pages.length;
+        pages.forEach((streamArr, idx) => {
+          streamArr.push(`0.78 0.73 0.63 RG 0.5 w ${ML} 28 m ${PAGE_W - MR} 28 l S`);
+          const ft = pdfEsc(`VedNetra Pro v5.8  |  ${titleStr} - ${nat.name}  |  Page ${idx + 1} of ${totalP}`);
+          streamArr.push(`0.45 0.48 0.54 rg BT /F1 7.5 Tf ${ML} 17 Td (${ft}) Tj ET`);
+        });
+
+        // Assemble valid PDF 1.4 binary string
+        const objs = [];
+        const addObj = (body) => { objs.push(body); return objs.length; };
+        const font1 = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+        const font2 = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+        const pageObjIds = [];
+        const pagesIdPlaceholder = objs.length + 1;
+        objs.push(""); // reserve Pages obj
+
+        for (const streamArr of pages) {
+          const streamStr = streamArr.join("\n");
+          const cId = addObj(`<< /Length ${streamStr.length} >>\nstream\n${streamStr}\nendstream`);
+          const pId = addObj(`<< /Type /Page /Parent ${pagesIdPlaceholder} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 ${font1} 0 R /F2 ${font2} 0 R >> >> /Contents ${cId} 0 R >>`);
+          pageObjIds.push(pId);
+        }
+        objs[pagesIdPlaceholder - 1] = `<< /Type /Pages /Kids [${pageObjIds.map(id => `${id} 0 R`).join(" ")}] /Count ${pageObjIds.length} >>`;
+        const catalogId = addObj(`<< /Type /Catalog /Pages ${pagesIdPlaceholder} 0 R >>`);
+
+        let pdf = "%PDF-1.4\n";
+        const offsets = [0];
+        objs.forEach((body, idx) => {
+          offsets.push(pdf.length);
+          pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`;
+        });
+        const xrefPos = pdf.length;
+        pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i <= objs.length; i++) {
+          pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+        }
+        pdf += `trailer\n<< /Size ${objs.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+        const bytes = new Uint8Array(pdf.length);
+        for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xFF;
+        return bytes;
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
         setTimeout(() => {
-          window.print();
-          setTimeout(cleanup, 1200);
-        }, 120);
+          try { document.body.removeChild(a); } catch (_) {}
+          try { URL.revokeObjectURL(url); } catch (_) {}
+        }, 4000);
+      }
+
+      function downloadReportPDF(reportId) {
+        try {
+          const nat = getSelectedNative();
+          const { meta, html: docHtml } = buildReportHtml(reportId, nat);
+          const tempHost = document.createElement("div");
+          tempHost.innerHTML = docHtml;
+          const pdfBytes = buildVectorPDFBytes(meta.title, nat, tempHost);
+          const safeName = `${nat.name.replace(/[^a-z0-9]+/gi, "_")}_${meta.id}.pdf`;
+          const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });
+
+          // Use native Web Share with PDF file on iOS/mobile if supported, else direct file download
+          const isTouchMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+          if (isTouchMobile && navigator.canShare && typeof File === "function") {
+            try {
+              const fileObj = new File([pdfBlob], safeName, { type: "application/pdf" });
+              if (navigator.canShare({ files: [fileObj] })) {
+                navigator.share({ files: [fileObj], title: `${meta.title} - ${nat.name}` }).catch(() => {
+                  triggerBlobDownload(pdfBlob, safeName);
+                });
+                if (typeof showToast === "function") showToast(`PDF ready: ${safeName}`);
+                return;
+              }
+            } catch (_) {}
+          }
+          triggerBlobDownload(pdfBlob, safeName);
+          if (typeof showToast === "function") showToast(`Downloaded ${safeName}`);
+        } catch (err) {
+          console.error("PDF generation error:", err);
+          if (typeof showToast === "function") showToast("Could not generate PDF — opening viewer instead.");
+          displayReport(reportId);
+        }
       }
 
       function downloadReportHTML() {
         if (!rptState.lastReportHtml) return;
         const full = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${escR(rptState.lastReportFilename)}</title><style>body{font-family:Inter,system-ui,sans-serif;background:#F5F0E6;margin:0;padding:16px;color:#1C2331;}.rpt-doc-sheet{max-width:840px;margin:0 auto;background:#FFFDF8;border:1px solid #DFD3BC;border-radius:10px;padding:24px;font-size:13px;line-height:1.55;}.rpt-cover{border:2px solid #C89B3C;border-radius:8px;padding:18px;text-align:center;background:#FFFBF0;margin-bottom:18px;}.rpt-sec-title{font-family:Georgia,serif;font-size:19px;font-weight:700;color:#8C2634;border-bottom:2px solid #E5C158;padding-bottom:4px;margin:18px 0 10px;}.rpt-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;}.rpt-tbl th{background:#F5E9CE;color:#5C2D0C;text-align:left;padding:6px 8px;border:1px solid #DEC99F;}.rpt-tbl td{padding:5px 8px;border:1px solid #E8DCC4;}.rpt-charts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0;}.rpt-chart-box{border:1px solid #DEC99F;border-radius:8px;padding:8px;text-align:center;}.rpt-chart-box svg{max-width:240px;width:100%;height:auto;}.rpt-callout{background:#FFF8EB;border-left:4px solid #D94613;padding:10px 12px;margin:8px 0;}</style></head><body>${rptState.lastReportHtml}</body></html>`;
         const blob = new Blob([full], { type: "text/html;charset=utf-8" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `${rptState.lastReportFilename}.html`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        triggerBlobDownload(blob, `${rptState.lastReportFilename}.html`);
+        if (typeof showToast === "function") showToast(`Downloaded ${rptState.lastReportFilename}.html`);
       }
 
       function renderCatalog() {
@@ -16692,7 +16976,7 @@
       });
       document.getElementById("btn-rpt-viewer-html").addEventListener("click", downloadReportHTML);
 
-      globalThis.__RPT_TEST__ = { REPORT_CATALOG, buildReportHtml, rptState };
+      globalThis.__RPT_TEST__ = { REPORT_CATALOG, buildReportHtml, buildVectorPDFBytes, rptState };
     })();
 
 
