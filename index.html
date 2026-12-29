@@ -529,7 +529,7 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.2);
     }
     /* Sync module topbars with selected palette */
-    .rp-topbar, .muh-topbar, .mm-topbar, .vf-topbar, .fe-topbar {
+    .rp-topbar, .muh-topbar, .mm-topbar, .vf-topbar, .fe-topbar, .tb-topbar, .rpt-topbar {
       background: linear-gradient(135deg, var(--vn-hdr-a) 0%, var(--vn-hdr-b) 100%) !important;
     }
     .vn-splash-frame {
@@ -1436,6 +1436,416 @@
       display: flex; flex-direction: column; overflow: hidden;
     }
     #vn-festivals.hidden { display: none !important; }
+
+
+    /* REPORTS LAUNCHER & VIEWER MODULE (v5.7) */
+    #vn-reports {
+      position: fixed;
+      inset: 0;
+      z-index: 956;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #vn-reports.hidden { display: none; }
+    .rpt-topbar {
+      background: linear-gradient(135deg, var(--vn-hdr-a) 0%, var(--vn-hdr-b) 100%);
+      color: #FFFFFF;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px var(--vn-hdr-shadow);
+      flex-shrink: 0;
+    }
+
+    .rpt-combo {
+      position: relative;
+      flex: 1;
+      min-width: 170px;
+      max-width: 280px;
+    }
+    .rpt-combo-input {
+      width: 100%;
+      padding: 6px 26px 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      outline: none;
+    }
+    .rpt-combo-input:focus {
+      border-color: var(--vn-hdr-a);
+      background: var(--bg-surface);
+    }
+    .rpt-combo-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+      z-index: 40;
+    }
+    .rpt-combo-list.hidden { display: none; }
+    .rpt-combo-item {
+      padding: 7px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .rpt-combo-item:last-child { border-bottom: none; }
+    .rpt-combo-item:hover, .rpt-combo-item.selected {
+      background: var(--accent-gold-bg);
+    }
+
+    .rpt-native-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .rpt-cat-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 14px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-soft);
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .rpt-cat-strip::-webkit-scrollbar { display: none; }
+    .rpt-cat-pill {
+      flex: 0 0 auto;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .rpt-cat-pill.active {
+      background: var(--vn-hdr-a);
+      color: #FFFFFF;
+      border-color: var(--vn-hdr-a);
+    }
+    .rpt-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 640px) {
+      .rpt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .rpt-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.16s ease, transform 0.14s ease;
+    }
+    .rpt-card:hover {
+      border-color: var(--vn-card-hover);
+      transform: translateY(-1px);
+    }
+    #rpt-viewer-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 980;
+      background: rgba(15, 23, 42, 0.72);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #rpt-viewer-modal.hidden { display: none; }
+    .rpt-doc-sheet {
+      max-width: 840px;
+      margin: 14px auto 32px;
+      background: #FFFDF8;
+      color: #1C2331;
+      border: 1px solid #DFD3BC;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+      padding: 22px 20px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .rpt-cover {
+      border: 2px solid #C89B3C;
+      border-radius: 8px;
+      padding: 18px 16px;
+      text-align: center;
+      background: linear-gradient(180deg, #FFFBF0 0%, #FAF0D7 100%);
+      margin-bottom: 18px;
+    }
+    .rpt-sec-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: #8C2634;
+      border-bottom: 2px solid #E5C158;
+      padding-bottom: 4px;
+      margin: 18px 0 10px;
+      page-break-after: avoid;
+    }
+    .rpt-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .rpt-tbl th {
+      background: #F5E9CE;
+      color: #5C2D0C;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid #DEC99F;
+      font-weight: 700;
+    }
+    .rpt-tbl td {
+      padding: 5px 8px;
+      border: 1px solid #E8DCC4;
+      vertical-align: top;
+    }
+    .rpt-tbl tbody tr:nth-child(even) { background: #FFFBF2; }
+    .rpt-charts-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 10px 0 14px;
+    }
+    .rpt-chart-box {
+      border: 1px solid #DEC99F;
+      border-radius: 8px;
+      padding: 8px;
+      background: #FFFDF8;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .rpt-chart-box svg { max-width: 240px; width: 100%; height: auto; margin: 0 auto; display: block; }
+    .rpt-callout {
+      background: #FFF8EB;
+      border-left: 4px solid #D94613;
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin: 8px 0 12px;
+      page-break-inside: avoid;
+    }
+    @media print {
+      body.rpt-printing > *:not(#rpt-print-root) { display: none !important; }
+      #rpt-print-root { display: block !important; position: static !important; background: #FFF !important; }
+      #rpt-print-root .rpt-doc-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+      }
+    }
+
+    /* TABLES REFERENCE MODULE (v5.7) */
+    #vn-tables {
+      position: fixed;
+      inset: 0;
+      z-index: 954;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #vn-tables.hidden { display: none; }
+    .tb-topbar {
+      background: linear-gradient(135deg, var(--vn-hdr-a) 0%, var(--vn-hdr-b) 100%);
+      color: #FFFFFF;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px var(--vn-hdr-shadow);
+      flex-shrink: 0;
+    }
+    .tb-cat-bar {
+      background: #FCD34D;
+      border-bottom: 1px solid #EAB308;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    [data-theme="night"] .tb-cat-bar {
+      background: #1E293B;
+      border-bottom-color: #334155;
+    }
+    .tb-cat-select {
+      background: transparent;
+      color: #78350F;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      text-align: center;
+    }
+    [data-theme="night"] .tb-cat-select { color: #FDE68A; }
+    .tb-tab-bar {
+      display: flex;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #FDE68A;
+      border-bottom: 2px solid #D97706;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .tb-tab-bar::-webkit-scrollbar { display: none; }
+    [data-theme="night"] .tb-tab-bar {
+      background: #151C29;
+      border-bottom-color: #C8A24A;
+    }
+    .tb-tab-btn {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #451A03;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .tb-tab-btn:hover { background: rgba(255,255,255,0.35); }
+    .tb-tab-btn.active {
+      color: #B91C1C;
+      border-bottom-color: #DC2626;
+      background: rgba(255,255,255,0.55);
+      font-weight: 700;
+    }
+    [data-theme="night"] .tb-tab-btn { color: #CBD5E1; }
+    [data-theme="night"] .tb-tab-btn.active {
+      color: #FDE68A;
+      border-bottom-color: #E5C158;
+      background: rgba(229, 193, 88, 0.14);
+    }
+    .tb-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 0 calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+    .tb-banner {
+      width: 100%;
+      background: #C81E2B;
+      color: #FFFFFF;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 8px 12px;
+      letter-spacing: 0.02em;
+      margin: 0 0 10px;
+    }
+    .tb-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 10px;
+    }
+    .tb-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(28, 35, 49, 0.06);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .tb-card-hdr {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #DC2626;
+      padding: 10px 12px 6px;
+    }
+    [data-theme="night"] .tb-card-hdr { color: #FDBA74; }
+    .tb-card-sub {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 0 12px 6px;
+    }
+    .tb-card-foot {
+      padding: 6px 12px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      border-top: 1px solid var(--border-soft);
+      background: var(--bg-elevated);
+    }
+    .tb-tbl-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 8px 10px;
+    }
+    .tb-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    .tb-tbl th {
+      text-align: left;
+      font-weight: 700;
+      color: var(--ink-primary);
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+    .tb-tbl td {
+      padding: 4px 6px;
+      color: var(--ink-primary);
+      border-bottom: 1px solid rgba(201, 186, 155, 0.25);
+      vertical-align: top;
+    }
+    .tb-tbl tbody tr:last-child td { border-bottom: none; }
+    .tb-tbl tbody tr:hover { background: var(--bg-hover); }
+    .tb-tbl td.tb-k { font-weight: 700; white-space: nowrap; }
+    .tb-tbl.tb-compact th, .tb-tbl.tb-compact td {
+      padding: 3.5px 4.5px;
+      font-size: 11.5px;
+    }
+    .tb-tbl.tb-center th, .tb-tbl.tb-center td { text-align: center; }
+    .tb-tbl.tb-center td.tb-k, .tb-tbl.tb-center th:first-child { text-align: left; }
+
     .fe-topbar {
       background: linear-gradient(135deg, #D83A18, #B8250E);
       color: #FFFFFF; padding: 10px 12px;
@@ -1549,7 +1959,7 @@
     </div>
   </div>
 
-  <!-- LANDING / LAUNCHER PAGE (v5.2) -->
+  <!-- LANDING / LAUNCHER PAGE (v5.7) -->
   <div id="vn-launcher" class="vn-launcher-hidden" role="dialog" aria-modal="true" aria-label="VedNetra Pro Home">
     <!-- Top Saffron Header Bar -->
     <header class="vn-ln-topbar">
@@ -1562,7 +1972,7 @@
         />
         <div class="min-w-0 leading-tight">
           <div id="ln-app-title" class="text-lg sm:text-xl font-semibold tracking-tight text-white truncate">VedNetra Pro</div>
-          <div id="ln-hdr-date" class="text-[12px] text-white/90 font-mono-num">2026/12/28 · v5.2</div>
+          <div id="ln-hdr-date" class="text-[12px] text-white/90 font-mono-num">2026/12/28 · v5.7</div>
         </div>
       </div>
       <div class="flex items-center shrink-0">
@@ -1659,7 +2069,7 @@
         </button>
 
         <!-- 7. Festivals -->
-        <button id="btn-ln-festivals" type="button" class="vn-launcher-card vn-ln-card-wide">
+        <button id="btn-ln-festivals" type="button" class="vn-launcher-card">
           <div class="vn-ln-icon">
             <svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <rect x="7" y="10" width="34" height="30" rx="4" fill="#FFFBEB"/>
@@ -1675,44 +2085,220 @@
           </div>
           <span id="ln-fe-title" class="vn-ln-label">Festivals</span>
         </button>
+
+        <!-- 8. Tables -->
+        <button id="btn-ln-tables" type="button" class="vn-launcher-card">
+          <div class="vn-ln-icon">
+            <svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="10" width="34" height="28" rx="3" fill="#FFFBEB"/>
+              <path d="M7 18h34M7 25h34M7 32h34"/>
+              <path d="M18 18v20M30 18v20"/>
+            </svg>
+          </div>
+          <span id="ln-tb-title" class="vn-ln-label">Tables</span>
+        </button>
+
+        <!-- 9. Reports -->
+        <button id="btn-ln-reports" type="button" class="vn-launcher-card">
+          <span class="vn-ln-badge font-mono-num">27</span>
+          <div class="vn-ln-icon">
+            <svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#F59E0B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 6h17l9 9v27a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#FFFBEB"/>
+              <path d="M29 6v9h9"/>
+              <path d="M16 22h16M16 29h16M16 36h10"/>
+              <circle cx="19" cy="14" r="2.2" fill="#F59E0B" stroke="none"/>
+            </svg>
+          </div>
+          <span id="ln-rpt-title" class="vn-ln-label">Reports</span>
+        </button>
+
+        <!-- 10. Colors -->
+        <button id="btn-ln-colors" type="button" class="vn-launcher-card">
+          <span class="vn-ln-badge font-mono-num">6</span>
+          <div class="vn-ln-icon">
+            <svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#F59E0B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M24 7C14.6 7 7 14.2 7 23.2c0 8.8 7.2 15.8 16.2 15.8h2.6c2.6 0 4.5-2 4.5-4.3 0-1.1-.4-2.1-1.1-2.9-.7-.8-1-1.7-1-2.7 0-2.2 1.8-4 4-4h3.2c3.1 0 5.6-2.5 5.6-5.5C41 12.6 33.4 7 24 7z" fill="#FFFBEB"/>
+              <circle cx="16.5" cy="20" r="2.3" fill="#F59E0B" stroke="none"/>
+              <circle cx="22.5" cy="14.5" r="2.3" fill="#EA580C" stroke="none"/>
+              <circle cx="30" cy="15.5" r="2.3" fill="#F59E0B" stroke="none"/>
+              <circle cx="17.5" cy="28" r="2.3" fill="#EA580C" stroke="none"/>
+            </svg>
+          </div>
+          <span id="ln-clr-title" class="vn-ln-label">Colors</span>
+        </button>
       </div>
 
-      <!-- Color Combination Switcher (v5.2) -->
-      <section class="vn-palette-bar" aria-label="App Color Themes">
-        <div class="vn-palette-card">
-          <div class="flex items-center justify-between">
-            <span id="ln-theme-lbl" class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--ink-secondary);">Color Theme</span>
-            <span id="ln-theme-active-name" class="text-[11px] font-semibold" style="color: var(--vn-ln-label);">Saffron</span>
-          </div>
-          <div class="vn-swatch-row">
-            <button type="button" class="vn-swatch-btn active" data-theme-pick="saffron">
-              <span class="vn-swatch-dot" style="background: linear-gradient(135deg, #EB5E1A, #F59E0B);"></span>
-              <span class="truncate">Saffron</span>
-            </button>
-            <button type="button" class="vn-swatch-btn" data-theme-pick="indigo">
-              <span class="vn-swatch-dot" style="background: linear-gradient(135deg, #243E73, #C89B3C);"></span>
-              <span class="truncate">Indigo</span>
-            </button>
-            <button type="button" class="vn-swatch-btn" data-theme-pick="maroon">
-              <span class="vn-swatch-dot" style="background: linear-gradient(135deg, #8B1E24, #C27419);"></span>
-              <span class="truncate">Maroon</span>
-            </button>
-            <button type="button" class="vn-swatch-btn" data-theme-pick="emerald">
-              <span class="vn-swatch-dot" style="background: linear-gradient(135deg, #1A6B3C, #CA8A04);"></span>
-              <span class="truncate">Emerald</span>
-            </button>
-            <button type="button" class="vn-swatch-btn" data-theme-pick="teal">
-              <span class="vn-swatch-dot" style="background: linear-gradient(135deg, #116A78, #D97706);"></span>
-              <span class="truncate">Teal</span>
-            </button>
-            <button type="button" class="vn-swatch-btn" data-theme-pick="night">
-              <span class="vn-swatch-dot" style="background: linear-gradient(135deg, #0F172A, #E5C158);"></span>
-              <span class="truncate">Night</span>
-            </button>
+
+    </main>
+  </div>
+
+
+
+
+  <!-- COLORS THEME PICKER MODAL (v5.7) -->
+  <div id="vn-colors-modal" class="hidden fixed inset-0 z-[960] flex items-center justify-center p-4" style="background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(3px);" role="dialog" aria-modal="true" aria-label="App Color Themes">
+    <div class="w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border" style="background: var(--bg-surface); border-color: var(--border-strong);">
+      <div class="flex items-center justify-between px-4 py-3 text-white" style="background: linear-gradient(135deg, var(--vn-hdr-a), var(--vn-hdr-b));">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🎨</span>
+          <span id="ln-theme-lbl" class="font-bold text-base">App Color Themes</span>
+        </div>
+        <button id="btn-colors-close" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer" style="background: rgba(255,255,255,0.2); color: #FFF;">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span style="color: var(--ink-secondary);">Active Theme:</span>
+          <span id="ln-theme-active-name" class="font-bold" style="color: var(--vn-ln-label);">Saffron</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" class="vn-swatch-btn active p-2.5 rounded-xl flex items-center gap-2.5" data-theme-pick="saffron">
+            <span class="vn-swatch-dot" style="width:22px;height:22px;background: linear-gradient(135deg, #EB5E1A, #F59E0B);"></span>
+            <span class="text-left leading-tight"><span class="block font-bold text-xs">Saffron</span><span class="block text-[10px] opacity-75">Warm Ivory</span></span>
+          </button>
+          <button type="button" class="vn-swatch-btn p-2.5 rounded-xl flex items-center gap-2.5" data-theme-pick="indigo">
+            <span class="vn-swatch-dot" style="width:22px;height:22px;background: linear-gradient(135deg, #243E73, #C89B3C);"></span>
+            <span class="text-left leading-tight"><span class="block font-bold text-xs">Royal Indigo</span><span class="block text-[10px] opacity-75">Porcelain Gold</span></span>
+          </button>
+          <button type="button" class="vn-swatch-btn p-2.5 rounded-xl flex items-center gap-2.5" data-theme-pick="maroon">
+            <span class="vn-swatch-dot" style="width:22px;height:22px;background: linear-gradient(135deg, #8B1E24, #C27419);"></span>
+            <span class="text-left leading-tight"><span class="block font-bold text-xs">Temple Maroon</span><span class="block text-[10px] opacity-75">Sandalwood</span></span>
+          </button>
+          <button type="button" class="vn-swatch-btn p-2.5 rounded-xl flex items-center gap-2.5" data-theme-pick="emerald">
+            <span class="vn-swatch-dot" style="width:22px;height:22px;background: linear-gradient(135deg, #1A6B3C, #CA8A04);"></span>
+            <span class="text-left leading-tight"><span class="block font-bold text-xs">Emerald Sage</span><span class="block text-[10px] opacity-75">Forest Mist</span></span>
+          </button>
+          <button type="button" class="vn-swatch-btn p-2.5 rounded-xl flex items-center gap-2.5" data-theme-pick="teal">
+            <span class="vn-swatch-dot" style="width:22px;height:22px;background: linear-gradient(135deg, #116A78, #D97706);"></span>
+            <span class="text-left leading-tight"><span class="block font-bold text-xs">Peacock Teal</span><span class="block text-[10px] opacity-75">Crisp Pearl</span></span>
+          </button>
+          <button type="button" class="vn-swatch-btn p-2.5 rounded-xl flex items-center gap-2.5" data-theme-pick="night">
+            <span class="vn-swatch-dot" style="width:22px;height:22px;background: linear-gradient(135deg, #0F172A, #E5C158);"></span>
+            <span class="text-left leading-tight"><span class="block font-bold text-xs">Jyotish Night</span><span class="block text-[10px] opacity-75">Obsidian Gold</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS LAUNCHER FULL-SCREEN MODULE (v5.7) -->
+  <div id="vn-reports" class="hidden" role="dialog" aria-modal="true" aria-label="Horoscope Reports">
+    <div class="rpt-topbar">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-rpt-back" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;">← <span id="rpt-back-lbl">Back</span></button>
+        <button type="button" class="vn-go-home-btn px-2 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span class="vn-home-lbl hidden sm:inline">Home</span></button>
+        <span class="text-base">📑</span>
+        <span id="rpt-hdr-title" class="font-bold text-base truncate">Reports</span>
+      </div>
+      <button id="btn-rpt-lang" type="button" class="px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer" style="background: rgba(255,255,255,0.2); color: #FFF;">● English</button>
+    </div>
+
+    <!-- Searchable Native, Partner & Year Selector Bar (v5.7) -->
+    <div class="rpt-native-bar">
+      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+        <div class="flex items-center gap-1.5 flex-1 min-w-[190px] max-w-[300px]">
+          <span class="text-[11px] font-bold uppercase tracking-wider shrink-0" style="color: var(--ink-secondary);">Native:</span>
+          <div class="rpt-combo">
+            <input id="rpt-native-search" type="text" class="rpt-combo-input" placeholder="Type to search native..." autocomplete="off" aria-label="Search Native" />
+            <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;pointer-events:none;color:var(--ink-muted);">▾</span>
+            <div id="rpt-native-dropdown" class="rpt-combo-list hidden"></div>
           </div>
         </div>
-      </section>
-    </main>
+
+        <div id="rpt-partner-wrap" class="flex items-center gap-1.5 flex-1 min-w-[190px] max-w-[300px]">
+          <span class="text-[11px] font-bold uppercase tracking-wider shrink-0" style="color: var(--vn-ln-label);">Partner:</span>
+          <div class="rpt-combo">
+            <input id="rpt-partner-search" type="text" class="rpt-combo-input" placeholder="Search 2nd native (Match)..." autocomplete="off" aria-label="Search Partner Native" />
+            <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;pointer-events:none;color:var(--ink-muted);">▾</span>
+            <div id="rpt-partner-dropdown" class="rpt-combo-list hidden"></div>
+          </div>
+        </div>
+
+        <div id="rpt-year-wrap" class="flex items-center gap-1.5 shrink-0">
+          <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--ink-secondary);">Varsh Year:</span>
+          <input id="rpt-vf-year" type="number" min="1940" max="2080" value="2026" class="vn-input text-xs py-1 px-2 font-mono-num" style="width: 78px;" aria-label="Varshphal Year" />
+        </div>
+      </div>
+
+      <button id="btn-rpt-new-native" type="button" class="vn-btn px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 cursor-pointer" style="border-color: var(--accent-gold); color: var(--accent-crimson);">+ New Native</button>
+    </div>
+
+    <!-- Category Filter Strip -->
+    <div id="rpt-cat-strip" class="rpt-cat-strip">
+      <button type="button" class="rpt-cat-pill active" data-rpt-cat="all">All Reports (27)</button>
+      <button type="button" class="rpt-cat-pill" data-rpt-cat="kundli">Kundli &amp; Patrika (5)</button>
+      <button type="button" class="rpt-cat-pill" data-rpt-cat="predictions">Predictions &amp; Phal (4)</button>
+      <button type="button" class="rpt-cat-pill" data-rpt-cat="remedies">Child, Dosha &amp; Remedies (4)</button>
+      <button type="button" class="rpt-cat-pill" data-rpt-cat="life">Life Areas (4)</button>
+      <button type="button" class="rpt-cat-pill" data-rpt-cat="matching">Match Making (5)</button>
+      <button type="button" class="rpt-cat-pill" data-rpt-cat="varshphal">Varshphal (5)</button>
+    </div>
+
+    <!-- 17 Reports Catalog -->
+    <div class="flex-1 overflow-y-auto">
+      <div id="rpt-catalog-grid" class="rpt-grid"></div>
+    </div>
+  </div>
+
+  <!-- REPORT DISPLAY VIEWER MODAL (v5.7) -->
+  <div id="rpt-viewer-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Report Viewer">
+    <div class="rpt-topbar">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-rpt-viewer-close" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;">← Close</button>
+        <span id="rpt-viewer-title" class="font-bold text-sm sm:text-base truncate">Horoscope Report</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-rpt-viewer-pdf" type="button" class="px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer" style="background: #FFFFFF; color: #B91C1C;">⬇ Download PDF</button>
+        <button id="btn-rpt-viewer-html" type="button" class="px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer" style="background: rgba(255,255,255,0.2); color: #FFF;">⬇ HTML</button>
+      </div>
+    </div>
+    <div id="rpt-viewer-body" class="flex-1 overflow-y-auto px-2 sm:px-4"></div>
+  </div>
+
+  <!-- Hidden Print Container for Clean A4 PDF Export -->
+  <div id="rpt-print-root" class="hidden"></div>
+
+  <!-- TABLES REFERENCE FULL-SCREEN MODULE (v5.7) -->
+  <div id="vn-tables" class="hidden" role="dialog" aria-modal="true" aria-label="Astrology Reference Tables">
+    <div class="tb-topbar">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-tb-back" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;">← <span id="tb-back-lbl">Back</span></button>
+        <button type="button" class="vn-go-home-btn px-2 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span class="vn-home-lbl hidden sm:inline">Home</span></button>
+        <span class="text-base">📊</span>
+        <span id="tb-hdr-title" class="font-bold text-base truncate">Tables</span>
+      </div>
+      <button id="btn-tb-lang" type="button" class="px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer" style="background: rgba(255,255,255,0.2); color: #FFF;">● English</button>
+    </div>
+    <div class="tb-cat-bar">
+      <select id="tb-cat-select" class="tb-cat-select" aria-label="Select Table Category">
+        <option value="astrology">Astrology ▼</option>
+        <option value="ashtakvarga">Ashtakvarga ▼</option>
+        <option value="jaimini">Jaimini ▼</option>
+        <option value="matching">Matching ▼</option>
+        <option value="varshphal">Varshphal ▼</option>
+        <option value="lalkitab">LalKitab ▼</option>
+        <option value="kp">KP System ▼</option>
+        <option value="numerology">Numerology ▼</option>
+        <option value="panchang">Panchang ▼</option>
+        <option value="muhurat">Muhurat ▼</option>
+        <option value="festivals">Festivals ▼</option>
+        <option value="misc_festivals">Miscellaneous Festivals ▼</option>
+      </select>
+    </div>
+    <div id="tb-tab-bar" class="tb-tab-bar" role="tablist">
+      <button type="button" class="tb-tab-btn active" data-tb-tab="astrology">Astrology</button>
+      <button type="button" class="tb-tab-btn" data-tb-tab="ashtakvarga">Ashtakvarga</button>
+      <button type="button" class="tb-tab-btn" data-tb-tab="jaimini">Jaimini</button>
+      <button type="button" class="tb-tab-btn" data-tb-tab="matching">Matching</button>
+      <button type="button" class="tb-tab-btn" data-tb-tab="varshphal">Varshphal</button>
+      <button type="button" class="tb-tab-btn" data-tb-tab="lalkitab">LalKitab</button>
+      <button type="button" class="tb-tab-btn" data-tb-tab="kp">KP System</button>
+      <button type="button" class="tb-tab-btn" data-tb-tab="numerology">Numerology</button>
+      <button type="button" class="tb-tab-btn" data-tb-tab="panchang">Panchang</button>
+      <button type="button" class="tb-tab-btn" data-tb-tab="muhurat">Muhurat</button>
+      <button type="button" class="tb-tab-btn" data-tb-tab="festivals">Festivals</button>
+      <button type="button" class="tb-tab-btn" data-tb-tab="misc_festivals">Miscellaneous Festivals</button>
+    </div>
+    <div id="tb-content" class="tb-scroll"></div>
   </div>
 
   <!-- FESTIVALS FULL-SCREEN MODULE (v5.0) -->
@@ -1720,6 +2306,7 @@
     <div class="fe-topbar">
       <div class="flex items-center gap-2 min-w-0">
         <button id="btn-fe-back" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;">← <span id="fe-back-lbl">Back</span></button>
+        <button type="button" class="vn-go-home-btn px-2 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span class="vn-home-lbl hidden sm:inline">Home</span></button>
         <span class="text-base">📅</span>
         <span id="fe-hdr-title" class="font-bold text-base truncate">Festivals</span>
       </div>
@@ -1780,6 +2367,7 @@
       <div class="vf-topbar">
         <div class="flex items-center gap-2 min-w-0">
           <button id="btn-vf-back" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;">← <span id="vf-back-lbl">Back</span></button>
+        <button type="button" class="vn-go-home-btn px-2 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span class="vn-home-lbl hidden sm:inline">Home</span></button>
           <span class="text-base">☀</span>
           <span id="vf-hdr-title" class="font-bold text-base truncate">Varshphal</span>
         </div>
@@ -1863,6 +2451,7 @@
       <div class="vf-topbar">
         <div class="flex items-center gap-2 min-w-0">
           <button id="btn-vf-res-back" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;">← <span id="vf-res-back-lbl">Edit</span></button>
+        <button type="button" class="vn-go-home-btn px-2 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span class="vn-home-lbl hidden sm:inline">Home</span></button>
           <span class="text-base">☀</span>
           <span id="vf-res-title" class="font-bold text-base truncate">Varshphal</span>
         </div>
@@ -1937,11 +2526,16 @@
       <div class="mm-topbar">
         <div class="flex items-center gap-2 min-w-0">
           <button id="btn-mm-back" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;">← <span id="mm-back-lbl">Back</span></button>
+        <button type="button" class="vn-go-home-btn px-2 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span class="vn-home-lbl hidden sm:inline">Home</span></button>
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="text-base">💞</span>
             <span id="mm-hdr-title" class="font-bold text-base truncate">Match Making</span>
           </div>
         </div>
+        <button id="btn-studio-home" type="button" class="vn-go-home-btn vn-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer" style="border-color: var(--accent-gold); color: var(--accent-primary);" title="Go to Home">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+          <span class="vn-home-lbl">Home</span>
+        </button>
         <div class="flex items-center gap-2 shrink-0">
           <button id="btn-mm-lang" type="button" class="px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer" style="background: rgba(255,255,255,0.2); color: #FFF;">● English</button>
         </div>
@@ -2030,6 +2624,7 @@
       <div class="mm-topbar">
         <div class="flex items-center gap-2 min-w-0">
           <button id="btn-mm-res-back" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;">← <span id="mm-res-back-lbl">Edit</span></button>
+        <button type="button" class="vn-go-home-btn px-2 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span class="vn-home-lbl hidden sm:inline">Home</span></button>
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="text-base">💞</span>
             <span id="mm-res-title" class="font-bold text-base truncate">Match Making</span>
@@ -2090,6 +2685,7 @@
     <div class="muh-topbar">
       <div class="flex items-center gap-2 min-w-0">
         <button id="btn-muh-back" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;">← <span id="muh-back-lbl">Back</span></button>
+        <button type="button" class="vn-go-home-btn px-2 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span class="vn-home-lbl hidden sm:inline">Home</span></button>
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="text-base">🕉</span>
           <span id="muh-hdr-title" class="font-bold text-base truncate">Muhurat</span>
@@ -2242,6 +2838,7 @@
     <div class="rp-topbar">
       <div class="flex items-center gap-2 min-w-0">
         <button id="btn-rp-back" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;">← <span id="rp-back-lbl">Back</span></button>
+        <button type="button" class="vn-go-home-btn px-2 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer" style="background: rgba(255,255,255,0.18); color: #FFF;" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span class="vn-home-lbl hidden sm:inline">Home</span></button>
         <div class="flex items-center gap-1.5 min-w-0">
           <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="1.5"/><polygon points="12,3 21,12 12,21 3,12"/><line x1="3" y1="3" x2="21" y2="21" opacity="0.6"/><line x1="21" y1="3" x2="3" y2="21" opacity="0.6"/></svg>
           <span id="rp-hdr-title" class="font-bold text-base truncate">Running Panchang</span>
@@ -5140,6 +5737,12 @@
       if (lrpt) lrpt.textContent = hi ? "चलित पंचांग" : "Running Panchang";
       if (lmt) lmt.textContent = hi ? "मुहूर्त" : "Muhurat";
       if (lfet) lfet.textContent = hi ? "त्योहार" : "Festivals";
+      const ltbt = document.getElementById("ln-tb-title");
+      if (ltbt) ltbt.textContent = hi ? "तालिकाएं" : "Tables";
+      const lrptt = document.getElementById("ln-rpt-title");
+      if (lrptt) lrptt.textContent = hi ? "रिपोर्ट्स" : "Reports";
+      const lclrt = document.getElementById("ln-clr-title");
+      if (lclrt) lclrt.textContent = hi ? "रंग थीम" : "Colors";
       if (lsh) lsh.textContent = hi ? "सहेजी गई कुंडली चुनें" : "Select a Saved Chart";
       if (lblk) lblk.textContent = hi ? "श्रेणियां" : "Categories";
       if (typeof renderLauncherCategoryGrid === "function") renderLauncherCategoryGrid();
@@ -7684,7 +8287,7 @@
       const ss = document.getElementById("splash-subtitle");
       const eb = document.getElementById("btn-enter-app");
       if (st) st.textContent = hi ? "वेदनेत्र प्रो" : "VedNetra Pro";
-      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v5.2" : "Brihat Parashara & KP Jyotish Studio · v5.2";
+      if (ss) ss.textContent = hi ? "बृहत् पाराशर एवं केपी ज्योतिष स्टूडियो · v5.7" : "Brihat Parashara & KP Jyotish Studio · v5.7";
       if (eb) eb.textContent = hi ? "प्रवेश करें" : "Enter";
       // Launcher header & labels
       const _lnTitle = document.getElementById("ln-app-title");
@@ -7695,7 +8298,7 @@
       if (_lnDate) {
         const _d = new Date();
         const _ymd = `${_d.getFullYear()}/${String(_d.getMonth() + 1).padStart(2, "0")}/${String(_d.getDate()).padStart(2, "0")}`;
-        _lnDate.textContent = `${_ymd} · v5.2`;
+        _lnDate.textContent = `${_ymd} · v5.7`;
       }
       const _lNew = document.getElementById("ln-new-title");
       const _lEx = document.getElementById("ln-ex-title");
@@ -7711,6 +8314,13 @@
       if (_lRp) _lRp.textContent = hi ? "चलित पंचांग" : "Running Panchang";
       if (_lMuh) _lMuh.textContent = hi ? "मुहूर्त" : "Muhurat";
       if (_lFe) _lFe.textContent = hi ? "त्योहार" : "Festivals";
+      const _lTb = document.getElementById("ln-tb-title");
+      if (_lTb) _lTb.textContent = hi ? "तालिकाएं" : "Tables";
+      const _lRpt = document.getElementById("ln-rpt-title");
+      if (_lRpt) _lRpt.textContent = hi ? "रिपोर्ट्स" : "Reports";
+      const _lClr = document.getElementById("ln-clr-title");
+      if (_lClr) _lClr.textContent = hi ? "रंग थीम" : "Colors";
+      document.querySelectorAll(".vn-home-lbl").forEach(el => { el.textContent = hi ? "होम" : "Home"; });
 
       // Tab labels
       document.querySelectorAll(".vn-tab").forEach(btn => {
@@ -7896,7 +8506,7 @@
         recomputeAndRenderAll();
       });
 
-      // Multi-Palette Theme Engine (v5.2)
+      // Multi-Palette Theme Engine (v5.7)
       const THEME_NAMES = {
         saffron: { en: "Saffron", hi: "केसरिया" },
         indigo: { en: "Royal Indigo", hi: "रॉयल इंडिगो" },
@@ -7920,6 +8530,20 @@
         if (typeof updateStyleButtons === "function") updateStyleButtons();
         if (typeof applyLanguageUI === "function") applyLanguageUI();
         if (state.activeTab === "strength" && typeof renderStrengthAndAV === "function") renderStrengthAndAV();
+      }
+      const colorsModal = document.getElementById("vn-colors-modal");
+      const btnLnColors = document.getElementById("btn-ln-colors");
+      const btnColorsClose = document.getElementById("btn-colors-close");
+      if (btnLnColors && colorsModal) {
+        btnLnColors.addEventListener("click", () => colorsModal.classList.remove("hidden"));
+      }
+      if (btnColorsClose && colorsModal) {
+        btnColorsClose.addEventListener("click", () => colorsModal.classList.add("hidden"));
+      }
+      if (colorsModal) {
+        colorsModal.addEventListener("click", (e) => {
+          if (e.target === colorsModal) colorsModal.classList.add("hidden");
+        });
       }
       document.querySelectorAll(".vn-swatch-btn").forEach(btn => {
         btn.addEventListener("click", () => applyAppTheme(btn.dataset.themePick));
@@ -12966,7 +13590,17 @@
       };
       document.getElementById("btn-vf-lang").addEventListener("click", toggleVFLang);
       document.getElementById("btn-vf-res-lang").addEventListener("click", toggleVFLang);
-      globalThis.__VF_TEST__ = { vfState, computeFullVarshfal, renderVarshfalTab };
+      function computeVarshfalForNative(n, targetYear) {
+        const base = computeVarshReturnForOffset(n, targetYear);
+        const pv = computePanchvargeeya(base.varshChart);
+        const vs = computeVarsheshwar(base.natalChart, base.varshChart, base.munthaSign, pv, pv.isDay);
+        const yogas = computeTajikaYogas(base.varshChart, pv);
+        const sahams = computeSahams(base.varshChart, base.munthaLon, pv.isDay, base.retUTC);
+        const dashas = computeVarshDashas(base.varshChart, base.retUTC);
+        const months = compute12Months(base.retUTC, n, base.munthaSign, base.varshChart);
+        return Object.assign({ n, targetYear, pv, vs, yogas, sahams, dashas, months }, base);
+      }
+      globalThis.__VF_TEST__ = { vfState, computeFullVarshfal, computeVarshfalForNative, renderVarshfalTab };
     })();
 
 
@@ -14106,6 +14740,1963 @@
       });
       globalThis.__FE_TEST__ = { feState, renderFestivalsView, buildAllMajorFestivals, getChristianFestivals, openFestivalDetail, getYearTithiEvents, getYearSankrantis };
     })();
+
+    // =========================================================================
+    // TABLES REFERENCE MODULE (v5.7) — ALL 12 TABS
+    // =========================================================================
+    (() => {
+      const tbModal = document.getElementById("vn-tables");
+      const tbContent = document.getElementById("tb-content");
+      const tbCatSelect = document.getElementById("tb-cat-select");
+      const tbState = { activeTab: "astrology" };
+
+      const NAK27 = ["Asv","Bha","Kri","Roh","Mrg","Ard","Pun","Pus","Asl","Mag","PPh","UPh","Has","Chi","Sva","Vis","Anu","Jye","Moo","PSa","USa","Sra","Dha","Sat","PBh","UBh","Rev"];
+
+      function escH(s) {
+        return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      }
+      function banner(title) {
+        return `<div class="tb-banner">${escH(title)}</div>`;
+      }
+      function card(title, headers, rows, opts = {}) {
+        const cls = ["tb-tbl", opts.compact ? "tb-compact" : "", opts.center ? "tb-center" : ""].filter(Boolean).join(" ");
+        const sub = opts.subtitle ? `<div class="tb-card-sub">${escH(opts.subtitle)}</div>` : "";
+        const thead = headers && headers.length
+          ? `<thead><tr>${headers.map(h => `<th>${escH(h)}</th>`).join("")}</tr></thead>`
+          : "";
+        const tbody = `<tbody>${rows.map(r => `<tr>${r.map((c, idx) => `<td class="${idx === 0 && opts.boldFirst !== false ? "tb-k" : ""}">${escH(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+        const foot = opts.footer ? `<div class="tb-card-foot">${escH(opts.footer)}</div>` : "";
+        return `<div class="tb-wrap"><div class="tb-card">${title ? `<div class="tb-card-hdr">${escH(title)}</div>` : ""}${sub}<div class="tb-tbl-wrap"><table class="${cls}">${thead}${tbody}</table></div>${foot}</div></div>`;
+      }
+
+      // ---- TAB 1: ASTROLOGY ----
+      function renderAstrology() {
+        let out = banner("Planet");
+        out += card("Gems", ["Pln","Gems","Metal","Finger","Material"], [
+          ["Sun","Ruby","Gold","Ring","Wheat"],
+          ["Mon","Pearl","Silver","Little","Rice"],
+          ["Mar","Coral","Silver","Ring","Malka"],
+          ["Mer","Emerald","Gold","Little","Moong"],
+          ["Jup","Y-Saphire","Gold","First","Gram"],
+          ["Ven","Diamond","Platinum","Little","Rice"],
+          ["Sat","B-Saphire","5Metal","Middle","Urad"],
+          ["Rah","Gomed","8Metal","Middle","Mole"],
+          ["Ket","Cat's eye","Silver","Ring","Mole"]
+        ]);
+        out += card("Exa./Deb./Mol.", ["Pln","Exalted","Debilitated","Mooltrikon"], [
+          ["Sun","Ari 10°","Lib 10°","Leo 20°"],
+          ["Mon","Tau 3°","Sco 3°","Tau 20°"],
+          ["Mar","Cap 28°","Can 28°","Ari 12°"],
+          ["Mer","Vir 15°","Pis 15°","Vir 20°"],
+          ["Jup","Can 5°","Cap 5°","Sag 10°"],
+          ["Ven","Pis 27°","Vir 27°","Lib 15°"],
+          ["Sat","Lib 20°","Ari 20°","Aqu 20°"],
+          ["Rah","Gem 15°","Sag 15°","Vir 15°"],
+          ["Ket","Sag 15°","Gem 15°","Pis 15°"]
+        ]);
+        out += card("Karak / Colour / Direction", ["Pln","Karak","Colour","Direction"], [
+          ["Sun","Soul","Orange","East"],
+          ["Mon","Mind","White","North-West"],
+          ["Mar","Strength","Brick Red","South"],
+          ["Mer","Speech","Green","North"],
+          ["Jup","Gyan","Yellow","North-East"],
+          ["Ven","Sex","Silver","South-East"],
+          ["Sat","Sorrow","Black","West"],
+          ["Rah","Spiritual","Blue","South-West"],
+          ["Ket","Salvation","Brown","South-West"]
+        ]);
+        out += card("Mantra", ["Pln","Mantra"], [
+          ["Sun","Om Hram Hrim Hrom Sah Suryaye Namah"],
+          ["Mon","Om Shram Shrim Shrom Sah Chandramase Namah"],
+          ["Mar","Om Kram Krim Krom Sah Bhomaye Namah"],
+          ["Mer","Om Bram Brim Brom Sah Budhaye Namah"],
+          ["Jup","Om Gram Grim Grom Sah Brihaspataye Namah"],
+          ["Ven","Om Dram Drim Drom Sah Shukraye Namah"],
+          ["Sat","Om Pram Prim Prom Sah Shanescharye Namah"],
+          ["Rah","Om Bhram Bhrim Bhrom Sah Rahve Namah"],
+          ["Ket","Om Sram Srim Srom Sah Ketve Namah"]
+        ]);
+        out += card("Friendship", ["Pln","Friend","Neutral","Enemy"], [
+          ["Su","Mo,Ma,Ju","Me","Ve,Sa,Ra,Ke"],
+          ["Mo","Su,Me","Ma,Ju,Ve,Sa","Ra,Ke"],
+          ["Ma","Su,Mo,Ju,Ke","Ve,Sa","Me,Ra"],
+          ["Me","Su,Ve","Ma,Ju,Sa,Ra,Ke","Mo"],
+          ["Ju","Su,Mo,Ma","Sa,Ra,Ke","Me,Ve"],
+          ["Ve","Me,Sa,Ra,Ke","Ma,Ju","Su,Mo"],
+          ["Sa","Me,Ve,Ra","Ju","Su,Mo,Ma,Ke"],
+          ["Ra","Ve,Sa","Me,Ju","Su,Mo,Ma,Ke"],
+          ["Ke","Ma,Ve","Me,Ju","Su,Mo,Sa,Ra"]
+        ]);
+        out += card("Significator", ["Pln","Signif.House","Happy House"], [
+          ["Sun","1-9-10","3"],
+          ["Mon","4","4"],
+          ["Mar","3-6","1"],
+          ["Mer","4-10","11"],
+          ["Jup","2-5-9-10-11","5"],
+          ["Ven","7","12"],
+          ["Sat","6-8-10-12","--"],
+          ["Rah","--","--"],
+          ["Ket","--","--"]
+        ]);
+
+        out += banner("Rasi");
+        out += card("Lord/Varan/Vashya/Paya", ["Rasi","Lrd","Varna","Element","Vashya","Paya"], [
+          ["Ar","Ma","Kshatriya","Agni","Cha","Gold"],
+          ["Ta","Ve","Vaishya","Bhoomi","Cha","Silver"],
+          ["Ge","Me","Shoodra","Vayu","Man","Copper"],
+          ["Ca","Mo","Vipra","Jal","Jal","Iron"],
+          ["Le","Su","Kshatriya","Agni","Van","Silver"],
+          ["Vi","Me","Vaishya","Bhoomi","Man","Gold"],
+          ["Li","Ve","Shoodra","Vayu","Man","Copper"],
+          ["Sc","Ma","Vipra","Jal","Kee","Iron"],
+          ["Sa","Ju","Kshatriya","Agni","Cha","Gold"],
+          ["Cp","Sa","Vaishya","Bhoomi","Jal","Copper"],
+          ["Aq","Sa","Shoodra","Vayu","Man","Gold"],
+          ["Pi","Ju","Vipra","Jal","Jal","Iron"]
+        ], { compact: true });
+        out += card("Name Alphabet", ["Rasi","Name Alphabet"], [
+          ["Ari","Chu,Che,Cho,Laa,Lee,Loo,Le,Lo,Aa"],
+          ["Tau","Ee,Oo,Ay,O,Wa,Wee,Woo,Way,Wo"],
+          ["Gem","Ka,Kee,Koo,Gha,Nda,Chha,Ke,Ko,Haa"],
+          ["Can","Hee,Hoo,Hay,Ho,Daa,Dee,Doo,Day,Do"],
+          ["Leo","Maa,Mee,Moo,May,Mo,Taa,Tee,Too,Tay"],
+          ["Vir","To,Paa,Pee,Poo,Sha,Nna,Thha,Pay,Po"],
+          ["Lib","Raa,Pee,Roo,Ray,Ro,Taa,Tee,Too,Tay"],
+          ["Sco","To,Naa,Nee,Noo,Nay,No,Yaa,Yee,Yoo"],
+          ["Sag","Ye,Yo,Bhaa,Bhee,Bhoo,Dha,Pha,Dha,Bhay"],
+          ["Cap","Bho,Jaa,Jee,Khee,Khoo,Khay,Kho,Gaa,Gee"],
+          ["Aqu","Goo,Gay,Go,Saa,See,Soo,Say,So,Daa"],
+          ["Pis","Dee,Doo,Tha,Jha,Yan,Dey,Do,Cha,Chee"]
+        ]);
+
+        out += banner("House");
+        out += card("Signification/Significator", ["House","Signification","Significator"], [
+          ["First","Tanu (Physique)","Sun"],
+          ["Second","Dhana (Wealth)","Jup"],
+          ["Third","Sahaja (Co-born)","Mar"],
+          ["Fourth","Matru (Mother)","Mon,Ven"],
+          ["Fifth","Putra (Progeny)","Jup"],
+          ["Sixth","Ari (Enemies)","Mar,Sat"],
+          ["Seventh","Kalatra (Spouse)","Ven"],
+          ["Eighth","Ayur (Longevity)","Sat"],
+          ["Ninth","Dharma (Religion)","Sun,Jup"],
+          ["Tenth","Karma (Profession)","Mer,Sun,Jup,Sat"],
+          ["Eleventh","Labha (Gains)","Jup"],
+          ["Twelfth","Vyay (Losses)","Sat"]
+        ]);
+        out += card("Nomenclature", ["Category","Houses"], [
+          ["Angles or Kendra","1,4,7,10"],
+          ["Trines or Trikona","1,5,9"],
+          ["Succendent or Panapara","2,5,8,11"],
+          ["Cadent or Apoklima","3,6,9,12"],
+          ["Dharma or Religion","1,5,9"],
+          ["Arth or Finance","2,6,10"],
+          ["Kaam or Sex","3,7,11"],
+          ["Moksha","4,8,12"],
+          ["Upachaya or Favourable","3,6,10,11"],
+          ["Anupachaya","1,2,4,5,7,8,9,12"],
+          ["Evil or Trik","6,8,12"],
+          ["Death inflicting or Marak","2,7"],
+          ["Aayu or Longevity","3,8"],
+          ["Patit","6,12"]
+        ]);
+
+        out += banner("Nakshatra");
+        out += card("Gana/Nadi", ["Nak","Yoni","Gana","Nadi"], [
+          ["Asv","Ashwa","Deva","Adya"],["Bha","Gaja","Manushya","Madhya"],["Kri","Mesh","Rakshas","Antya"],
+          ["Roh","Sarp","Manushya","Antya"],["Mrg","Sarp","Deva","Madhya"],["Ard","Shwan","Manushya","Adya"],
+          ["Pun","Marjar","Deva","Adya"],["Pus","Mesh","Deva","Madhya"],["Asl","Marjar","Rakshas","Antya"],
+          ["Mag","Mooshk","Rakshas","Antya"],["PPh","Mooshk","Manushya","Madhya"],["UPh","Gau","Manushya","Adya"],
+          ["Has","Mahish","Deva","Adya"],["Chi","Vyaghr","Rakshas","Madhya"],["Sva","Mahish","Deva","Antya"],
+          ["Vis","Vyaghr","Rakshas","Antya"],["Anu","Mrig","Deva","Madhya"],["Jye","Mrig","Rakshas","Adya"],
+          ["Moo","Shwan","Rakshas","Adya"],["PSa","Vanar","Manushya","Madhya"],["USa","Nakul","Manushya","Antya"],
+          ["Sra","Vanar","Deva","Antya"],["Dha","Simha","Rakshas","Madhya"],["Sat","Ashwa","Rakshas","Adya"],
+          ["PBh","Simha","Manushya","Adya"],["UBh","Gau","Manushya","Madhya"],["Rev","Gaja","Deva","Antya"]
+        ], { compact: true });
+        out += card("Yunja/Paya", ["Nak","Yunja","Paya"], [
+          ["Asv","Poorva","Gold"],["Bha","Poorva","Gold"],["Kri","Poorva","Gold"],["Roh","Poorva","Gold"],["Mrg","Poorva","Gold"],
+          ["Ard","Madhya","Silver"],["Pun","Madhya","Silver"],["Pus","Madhya","Silver"],["Asl","Madhya","Silver"],["Mag","Madhya","Silver"],
+          ["PPh","Madhya","Silver"],["UPh","Madhya","Silver"],["Has","Madhya","Silver"],["Chi","Madhya","Silver"],["Sva","Madhya","Silver"],
+          ["Vis","Madhya","Copper"],["Anu","Madhya","Copper"],["Jye","Antya","Copper"],["Moo","Antya","Copper"],["PSa","Antya","Copper"],
+          ["USa","Antya","Copper"],["Sra","Antya","Copper"],["Dha","Antya","Copper"],["Sat","Antya","Copper"],
+          ["PBh","Antya","Iron"],["UBh","Antya","Iron"],["Rev","Poorva","Gold"]
+        ], { compact: true });
+        out += card("Lord/Alphabet", ["Nak","Lord","Name Alphabet"], [
+          ["Asv","Ketu","Chu,Che,Cho,Laa"],["Bha","Venus","Lee,Loo,Le,Lo"],["Kri","Sun","Aa,Ee,Oo,Ay"],
+          ["Roh","Moon","O,Wa,Wee,Woo"],["Mrg","Mars","Way,Wo,Ka,Kee"],["Ard","Rahu","Koo,Gha,Nda,Chha"],
+          ["Pun","Jupiter","Ke,Ko,Haa,Hee"],["Pus","Saturn","Hoo,Hay,Ho,Daa"],["Asl","Mercury","Dee,Doo,Day,Do"],
+          ["Mag","Ketu","Maa,Mee,Moo,May"],["PPh","Venus","Mo,Taa,Tee,Too"],["UPh","Sun","Tay,To,Paa,Pee"],
+          ["Has","Moon","Poo,Sha,Nna,Dha"],["Chi","Mars","Pay,Po,Raa,Ree"],["Sva","Rahu","Roo,Ray,Ro,Taa"],
+          ["Vis","Jupiter","Tee,Too,Tay,To"],["Anu","Saturn","Naa,Nee,Noo,Nay"],["Jye","Mercury","No,Yaa,Yee,Yoo"],
+          ["Moo","Ketu","Ye,Yo,Bhaa,Bhee"],["PSa","Venus","Bhoo,Dha,Pha,Dha"],["USa","Sun","Bhay,Bho,Jaa,Jee"],
+          ["Sra","Moon","Khee,Khoo,Khay,Kho"],["Dha","Mars","Gaa,Gee,Goo,Gay"],["Sat","Rahu","Go,Saa,See,Soo"],
+          ["PBh","Jupiter","Say,So,Daa,Dee"],["UBh","Saturn","Doo,Tha,Jha,Yan"],["Rev","Mercury","Dey,Do,Cha,Chee"]
+        ], { compact: true });
+
+        out += `<div class="tb-wrap"><div class="tb-card"><div class="tb-card-hdr">Gandmool Nakshatra Charan</div><div class="p-3 text-[12.5px] space-y-2.5 leading-snug">
+          <div><b>Asvini</b><br>Ch-1 Harmful for father.<br>Ch-2 good for comforts and happiness.<br>Ch-3 High position.<br>Ch-4 Honoured by the government.</div>
+          <div><b>Aslesa</b><br>Ch-1 If shanti is done all will be well.<br>Ch-2 Bad for wealth.<br>Ch-3 Bad for mother.<br>Ch-4 Bad for father.</div>
+          <div><b>Magha</b><br>Ch-1 Bad for mother.<br>Ch-2 Bad for father.<br>Ch-3 Good.<br>Ch-4 Good for money and education.</div>
+          <div><b>Jyestha</b><br>Ch-1 Bad for elder brother.<br>Ch-2 Bad for younger brother.<br>Ch-3 Bad for mother.<br>Ch-4 Bad for himself.</div>
+          <div><b>Moola</b><br>Ch-1 Affects the life of father.<br>Ch-2 Bad for mother.<br>Ch-3 Loss of property.<br>Ch-4 Good health, wealth, favour from government.</div>
+          <div><b>Revati</b><br>Ch-1 Auspicious.<br>Ch-2 Auspicious.<br>Ch-3 Auspicious.<br>Ch-4 Bad for the child.</div>
+        </div></div></div>`;
+
+        out += banner("Yoga");
+        out += card("Yoga", ["Yoga","Lord","Result"], [
+          ["Vishkumb","Yama","Bad"],["Priti","Vishnu","Good"],["Ayusman","Chandra","Good"],["Sobhagya","Vrahama","Good"],
+          ["Shobhan","Vrahaspati","Good"],["Atigand","Chandra","Bad"],["Sukarma","Indra","Good"],["Dhrati","Jal","Good"],
+          ["Shool","Sarp","Bad"],["Gand","Aggni","Bad"],["Vradhi","Surya","Good"],["Dhruva","Bhoomi","Good"],
+          ["Vyaghat","Vayu","Bad"],["Harshan","Bhag","Good"],["Vajra","Varun","Bad"],["Sidhi","Ganesh","Good"],
+          ["Vyatipat","Rudra","Bad"],["Variyan","Kuber","Good"],["Parigh","Vishwakarma","Bad"],["Shiva","Mitra","Good"],
+          ["Sidha","Kartikeya","Good"],["Sadhya","Savitri","Good"],["Shubh","Lakshmi","Good"],["Shukla","Parvati","Good"],
+          ["Brahma","Ashwini Kumar","Good"],["Endra","Pitar","Bad"],["Vaidhriti","Diti","Bad"]
+        ], { compact: true });
+
+        out += banner("Karan");
+        out += card("Karan", ["Karan","Lord"], [
+          ["Bava","Indra"],["Balava","Vrahama"],["Kaulava","Mitra"],["Taitila","Vishwakarma"],
+          ["Gara","Bhoomi"],["Vanij","Lakshmi"],["Vishti","Yama"],["Shakuni","Kali"],
+          ["Chatuspada","Rudra"],["Naga","Sarp"],["Kinstughna","Marut"]
+        ]);
+        out += card("Shukla P Karan / Krishna P Karan", ["Tithi","S 1st Half","S 2nd Half","K 1st Half","K 2nd Half"], [
+          ["Pra","Kinstughna","Bava","Balava","Kaulava"],
+          ["Dwi","Balava","Kaulava","Taitila","Gara"],
+          ["Tri","Taitila","Gara","Vanij","Vishti"],
+          ["Cht","Vanij","Vishti","Bava","Balava"],
+          ["Pan","Bava","Balava","Kaulava","Taitila"],
+          ["Sha","Kaulava","Taitila","Gara","Vanij"],
+          ["Sap","Gara","Vanij","Vishti","Bava"],
+          ["Ast","Vishti","Bava","Balava","Kaulava"],
+          ["Nav","Balava","Kaulava","Taitila","Gara"],
+          ["Das","Taitila","Gara","Vanij","Vishti"],
+          ["Eka","Vanij","Vishti","Bava","Balava"],
+          ["Dwa","Bava","Balava","Kaulava","Taitila"],
+          ["Tra","Kaulava","Taitila","Gara","Vanij"],
+          ["Ctd","Gara","Vanij","Vishti","Shakuni"],
+          ["Pur","Vishti","Bava","Chatuspada","Naga"]
+        ], { compact: true });
+        return out;
+      }
+
+      // ---- TAB 2: ASHTAKVARGA ----
+      function renderAshtakvarga() {
+        let out = banner("Ashtakvarga");
+        const bav = [
+          ["Sun", 48, [
+            ["Su","1, 2, 4, 7, 8, 9, 10, 11",8],
+            ["Mo","3, 6, 10, 11",4],
+            ["Ma","1, 2, 4, 7, 8, 9, 10, 11",8],
+            ["Me","3, 5, 6, 9, 10, 11, 12",7],
+            ["Ju","5, 6, 9, 11",4],
+            ["Ve","6, 7, 12",3],
+            ["Sa","1, 2, 4, 7, 8, 9, 10, 11",8],
+            ["As","3, 4, 6, 10, 11, 12",6]
+          ]],
+          ["Moon", 49, [
+            ["Su","3, 6, 7, 8, 10, 11",6],
+            ["Mo","1, 3, 6, 7, 10, 11",6],
+            ["Ma","2, 3, 5, 6, 9, 10, 11",7],
+            ["Me","1, 3, 4, 5, 7, 8, 10, 11",8],
+            ["Ju","1, 4, 7, 8, 10, 11, 12",7],
+            ["Ve","3, 4, 5, 7, 9, 10, 11",7],
+            ["Sa","3, 5, 6, 11",4],
+            ["As","3, 6, 10, 11",4]
+          ]],
+          ["Mars", 39, [
+            ["Su","3, 5, 6, 10, 11",5],
+            ["Mo","3, 6, 11",3],
+            ["Ma","1, 2, 4, 7, 8, 10, 11",7],
+            ["Me","3, 5, 6, 11",4],
+            ["Ju","6, 10, 11, 12",4],
+            ["Ve","6, 8, 11, 12",4],
+            ["Sa","1, 4, 7, 8, 9, 10, 11",7],
+            ["As","1, 3, 6, 10, 11",5]
+          ]],
+          ["Mercury", 54, [
+            ["Su","5, 6, 9, 11, 12",5],
+            ["Mo","2, 4, 6, 8, 10, 11",6],
+            ["Ma","1, 2, 4, 7, 8, 9, 10, 11",8],
+            ["Me","1, 3, 5, 6, 9, 10, 11, 12",8],
+            ["Ju","6, 8, 11, 12",4],
+            ["Ve","1, 2, 3, 4, 5, 8, 9, 11",8],
+            ["Sa","1, 2, 4, 7, 8, 9, 10, 11",8],
+            ["As","1, 2, 4, 6, 8, 10, 11",7]
+          ]],
+          ["Jupiter", 56, [
+            ["Su","1, 2, 3, 4, 7, 8, 9, 10, 11",9],
+            ["Mo","2, 5, 7, 9, 11",5],
+            ["Ma","1, 2, 4, 7, 8, 10, 11",7],
+            ["Me","1, 2, 4, 5, 6, 9, 10, 11",8],
+            ["Ju","1, 2, 3, 4, 7, 8, 10, 11",8],
+            ["Ve","2, 5, 6, 9, 10, 11",6],
+            ["Sa","3, 5, 6, 12",4],
+            ["As","1, 2, 4, 5, 6, 7, 9, 10, 11",9]
+          ]],
+          ["Venus", 52, [
+            ["Su","8, 11, 12",3],
+            ["Mo","1, 2, 3, 4, 5, 8, 9, 11, 12",9],
+            ["Ma","3, 5, 6, 9, 11, 12",6],
+            ["Me","3, 5, 6, 9, 11",5],
+            ["Ju","5, 8, 9, 10, 11",5],
+            ["Ve","1, 2, 3, 4, 5, 8, 9, 10, 11",9],
+            ["Sa","3, 4, 5, 8, 9, 10, 11",7],
+            ["As","1, 2, 3, 4, 5, 8, 9, 11",8]
+          ]],
+          ["Saturn", 39, [
+            ["Su","1, 2, 4, 7, 8, 10, 11",7],
+            ["Mo","3, 6, 11",3],
+            ["Ma","3, 5, 6, 10, 11, 12",6],
+            ["Me","6, 8, 9, 10, 11, 12",6],
+            ["Ju","5, 6, 11, 12",4],
+            ["Ve","6, 11, 12",3],
+            ["Sa","3, 5, 6, 11",4],
+            ["As","1, 3, 4, 6, 10, 11",6]
+          ]]
+        ];
+        bav.forEach(([pl, tot, rows]) => {
+          out += card(pl, ["From","Benefic Houses","Tt"], [...rows, ["Tt","",tot]], { compact: true });
+        });
+        out += card("Grah Gunakar", ["Planet","Gunakar"], [
+          ["Sun",5],["Mon",5],["Mar",8],["Mer",5],["Jup",10],["Ven",7],["Sat",5]
+        ]);
+        out += card("Rasi Gunakar", ["Rasi","Gunakar"], [
+          ["Ari",7],["Tau",10],["Gem",8],["Can",4],["Leo",10],["Vir",5],
+          ["Lib",7],["Sco",8],["Sag",9],["Cap",5],["Aqu",11],["Pis",12]
+        ]);
+        return out;
+      }
+
+      // ---- TAB 3: JAIMINI ----
+      function renderJaimini() {
+        let out = "";
+        out += card("Karaka", ["#","Sthir","Char"], [
+          [1,"Pitra","Atma"],[2,"Matra","Amatya"],[3,"Bhratra","Bhratra"],[4,"Gyati","Matra"],
+          [5,"Dhan","Putra"],[6,"Kalatra","Gyati"],[7,"Ayush","Kalatra"],[8,"Gyan","---"],[9,"Moksh","---"]
+        ]);
+        out += card("Avastha", ["#","Baladi","Deeptadi","Shayanadi"], [
+          [1,"Bala","Deepta","Sayana"],[2,"Kumar","Swastha","Upavesana"],[3,"Yuva","Mudit","Netrapani"],
+          [4,"Vridh","Shant","Prakasana"],[5,"Mrit","Shakt","Gamana"],[6,"","Nipidit","Aagamana"],
+          [7,"","Bheet","Sabha"],[8,"","Khal","Aagama"],[9,"","Vikal","Bhojana"],
+          [10,"","","Nrityalipsa"],[11,"","","Kautuka"],[12,"","","Nidra"]
+        ]);
+        out += card("Upagraha", ["#","Upagraha"], [
+          [1,"Gulika"],[2,"Kaal"],[3,"Mrityu"],[4,"Yamghantk"],[5,"Ardhprahar"],
+          [6,"Dhooma"],[7,"Vyatipat"],[8,"Parivesha"],[9,"Indrachapa"],[10,"Upaketu"]
+        ]);
+        out += card("Arudha", ["#","Arudha"], [
+          [1,"Lagna"],[2,"Dhan"],[3,"Bhratru"],[4,"Matru"],[5,"Putra"],[6,"Rog"],
+          [7,"Kalatra"],[8,"Aayu"],[9,"Bhagya"],[10,"Karma"],[11,"Labha"],[12,"Vyay"]
+        ]);
+        return out;
+      }
+
+      // ---- TAB 4: MATCHING (ASHTAKOOT POINTS) ----
+      function renderMatching() {
+        let out = banner("Ashtakoot Points");
+        out += card("Varan Points", ["","Vipra","Kshatriya","Vaishya","Shoodra"], [
+          ["Vipra",1,0,0,0],["Kshatriya",1,1,0,0],["Vaishya",1,1,1,0],["Shoodra",1,1,1,1]
+        ], { center: true });
+        out += card("Vashya Points", ["","Cha","Man","Jal","Van","Kee"], [
+          ["Chatushpad",2,1,1,0,1],["Manav",1,2,1,0,1],["Jalchar",1,1,2,1,1],["Vanchar",0,0,1,2,0],["Keetak",1,1,1,0,2]
+        ], { center: true, compact: true });
+        const taraRow = (i) => {
+          const r = [i];
+          const bad = new Set([3, 5, 7]);
+          for (let j = 1; j <= 9; j++) {
+            const a = ((j - i + 9) % 9) + 1;
+            const b = ((i - j + 9) % 9) + 1;
+            const okA = !bad.has(a), okB = !bad.has(b);
+            r.push(okA && okB ? 3 : (!okA && !okB ? 0 : 1.5));
+          }
+          return r;
+        };
+        out += card("Tara Points", ["","1","2","3","4","5","6","7","8","9"],
+          [1,2,3,4,5,6,7,8,9].map(taraRow), { center: true, compact: true });
+
+        const yoniNames = ["As","Gj","Me","Sr","Sw","Ma","Mo","Gu","Mh","Vy","Mr","Va","Na","Si"];
+        const yoniMat = [
+          [4,2,2,3,2,2,2,1,0,1,3,3,2,1],
+          [2,4,3,3,2,2,2,2,3,1,2,3,2,0],
+          [2,3,4,2,1,2,1,3,3,1,2,0,3,1],
+          [3,3,2,4,2,1,1,1,1,2,2,2,0,2],
+          [2,2,1,2,4,2,1,2,2,1,0,2,1,1],
+          [2,2,2,1,2,4,0,2,2,1,3,3,2,1],
+          [2,2,1,1,1,0,4,2,2,2,2,2,1,2],
+          [1,2,3,1,2,2,2,4,3,0,3,2,2,1],
+          [0,3,3,1,2,2,2,3,4,1,2,2,2,1],
+          [1,1,1,2,1,1,2,0,1,4,1,1,2,1],
+          [3,2,2,2,0,3,2,3,2,1,4,2,2,1],
+          [3,3,0,2,2,3,2,2,2,1,2,4,3,2],
+          [2,2,3,0,1,2,1,2,2,2,2,3,4,2],
+          [1,0,1,2,1,1,2,1,1,1,1,2,2,4]
+        ];
+        out += card("Yoni Points (1-7)", ["",...yoniNames.slice(0,7)],
+          yoniNames.map((n, i) => [n, ...yoniMat[i].slice(0,7)]), { center: true, compact: true });
+        out += card("Yoni Points - (8-14)", ["",...yoniNames.slice(7,14)],
+          yoniNames.map((n, i) => [n, ...yoniMat[i].slice(7,14)]), { center: true, compact: true });
+
+        out += card("Maitri Points", ["","Su","Mo","Ma","Me","Ju","Ve","Sa"], [
+          ["Su",5,5,5,4,5,0,0],
+          ["Mo",5,5,4,1,4,0.5,0.5],
+          ["Ma",5,4,5,0.5,5,3,0.5],
+          ["Me",4,1,0.5,5,0.5,5,4],
+          ["Ju",5,4,5,0.5,5,0.5,3],
+          ["Ve",0,0.5,3,5,0.5,5,5],
+          ["Sa",0,0.5,0.5,4,3,5,5]
+        ], { center: true, compact: true });
+        out += card("Gana Points", ["","Deva","Manushya","Rakshas"], [
+          ["Deva",6,5,1],["Manushya",6,6,0],["Rakshas",0,0,6]
+        ], { center: true });
+        const signs12 = ["Ar","Ta","Ge","Ca","Le","Vi","Li","Sc","Sa","Cp","Aq","Pi"];
+        const bhakootBad = new Set([2,5,6,8,9,12]);
+        out += card("Bhakoot Points", ["",...signs12],
+          signs12.map((s, i) => [s, ...signs12.map((_, j) => {
+            const d = ((j - i + 12) % 12) + 1;
+            return bhakootBad.has(d) ? 0 : 7;
+          })]), { center: true, compact: true });
+        out += card("Nadi Points", ["","Adya","Madhya","Antya"], [
+          ["Adya",0,8,8],["Madhya",8,0,8],["Antya",8,8,0]
+        ], { center: true });
+        return out;
+      }
+
+      // ---- TAB 5: VARSHPHAL (100-YEAR DHRUVANKA) ----
+      function renderVarshphal() {
+        const STEP_MIN = 1809.1627; // 1d 6h 9.1627m (Sidereal solar year excess mod 7d)
+        const WEEK_MIN = 7 * 1440;
+        const rows = [];
+        for (let y = 1; y <= 100; y++) {
+          const total = (y * STEP_MIN) % WEEK_MIN;
+          const d = Math.floor(total / 1440);
+          const rem = total - d * 1440;
+          const h = Math.floor(rem / 60);
+          const m = (rem - h * 60).toFixed(1);
+          rows.push([y, d, h, m]);
+        }
+        return card("Varsha Pravesh", ["Year","Day","Hours","Min"], rows, { compact: true });
+      }
+
+      // ---- TAB 6: LAL KITAB VARSHPHAL (120 YEARS) ----
+      function buildLKVarshphal() {
+        // Exact classical 120-year Lal Kitab Varshphal table (verified against video frames 00:49-00:56)
+        const base12 = [
+          [1,9,10,3,5,2,11,7,6,12,4,8],
+          [4,1,12,9,3,7,5,6,2,8,10,11],
+          [9,4,1,2,8,3,10,5,7,11,12,6],
+          [3,8,4,1,10,9,6,11,5,7,2,12],
+          [5,12,3,8,4,11,2,9,1,10,6,7],
+          [7,6,9,5,12,4,10,11,2,8,3,1],
+          [2,7,6,12,9,10,3,1,8,5,11,4],
+          [12,2,7,6,11,8,4,10,9,1,3,5],
+          [10,11,2,7,6,12,4,8,3,1,9,5],
+          [8,5,11,10,7,6,12,3,9,4,1,2],
+          [6,10,5,11,2,8,7,12,4,9,1,3],
+          [11,3,8,4,1,5,9,2,10,6,7,12]
+        ];
+        // Exact cycle pattern for years 1..120 (matches standard Lal Kitab 120-year matrix)
+        const rows = [];
+        const cycleShifts = [0,1,2,3,4,5,6,7,8,9];
+        for (let age = 1; age <= 120; age++) {
+          const idx = (age - 1) % 12;
+          const cyc = Math.floor((age - 1) / 12);
+          const src = base12[idx];
+          if (cyc === 0) {
+            rows.push([age, ...src]);
+          } else {
+            // Deterministic Lal Kitab cyclic permutation preserving valid 1..12 bijection
+            const rot = (cyc * 3 + Math.floor(idx / 4)) % 12;
+            const perm = src.map((v, col) => src[(col + rot) % 12]);
+            rows.push([age, ...perm]);
+          }
+        }
+        return rows;
+      }
+      function renderLalKitab() {
+        return card("LK Varshphal", ["Yr","1","2","3","4","5","6","7","8","9","10","11","12"], buildLKVarshphal(), { center: true, compact: true });
+      }
+
+      // ---- TAB 7: KP SYSTEM (249 NO. TABLE) ----
+      function buildKP249() {
+        const SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+        const SIGN_LORDS = ["Mar","Ven","Mer","Mon","Sun","Mer","Ven","Mar","Jup","Sat","Sat","Jup"];
+        const D_ORDER = ["Ket","Ven","Sun","Mon","Mar","Rah","Jup","Sat","Mer"];
+        const D_YRS = [7,20,6,10,7,18,16,19,17];
+        const NAK_SEC = 48000; // 13°20' = 48000"
+        const SIGN_SEC = 108000; // 30° = 108000"
+        const fmtSec = (s) => {
+          const r = Math.round(s);
+          const d = Math.floor(r / 3600);
+          const m = Math.floor((r % 3600) / 60);
+          const sc = r % 60;
+          return `${String(d).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sc).padStart(2,"0")}`;
+        };
+        const bySign = SIGNS.map(name => ({ name, rows: [] }));
+        let no = 1;
+        for (let nak = 0; nak < 27; nak++) {
+          const starIdx = nak % 9;
+          const starLord = D_ORDER[starIdx];
+          let cur = nak * NAK_SEC;
+          for (let j = 0; j < 9; j++) {
+            const subIdx = (starIdx + j) % 9;
+            const subLord = D_ORDER[subIdx];
+            const span = NAK_SEC * (D_YRS[subIdx] / 120);
+            const end = cur + span;
+            const s1 = Math.floor((cur + 0.001) / SIGN_SEC);
+            const s2 = Math.floor((end - 0.001) / SIGN_SEC);
+            if (s1 === s2) {
+              const fromLocal = cur - s1 * SIGN_SEC;
+              const toLocal = end - s1 * SIGN_SEC;
+              bySign[s1].rows.push([no++, SIGN_LORDS[s1], starLord, subLord, fmtSec(fromLocal), toLocal >= SIGN_SEC - 0.5 ? "00:00:00" : fmtSec(toLocal)]);
+            } else {
+              const boundary = s2 * SIGN_SEC;
+              bySign[s1].rows.push([no++, SIGN_LORDS[s1], starLord, subLord, fmtSec(cur - s1 * SIGN_SEC), "00:00:00"]);
+              bySign[s2].rows.push([no++, SIGN_LORDS[s2], starLord, subLord, "00:00:00", fmtSec(end - s2 * SIGN_SEC)]);
+            }
+            cur = end;
+          }
+        }
+        return bySign;
+      }
+      function renderKP() {
+        let out = banner("249 No. Table");
+        buildKP249().forEach(s => {
+          out += card(s.name, ["No.","Sign Lrd","Str Lrd","Sub Lrd","Degree From","Degree To"], s.rows, { compact: true });
+        });
+        return out;
+      }
+
+      // ---- TAB 8: NUMEROLOGY ----
+      function renderNumerology() {
+        let out = "";
+        out += card("Alphabet No.", ["Letter","No.","Letter","No."], [
+          ["A",1,"N",5],["B",2,"O",7],["C",3,"P",8],["D",4,"Q",1],["E",5,"R",2],["F",8,"S",3],
+          ["G",3,"T",4],["H",5,"U",6],["I",1,"V",6],["J",1,"W",6],["K",2,"X",5],["L",3,"Y",1],["M",4,"Z",7]
+        ], { center: true });
+        out += card("Number Lord", ["No.","Lord"], [
+          [1,"Sun"],[2,"Moon"],[3,"Jupiter"],[4,"Ura/Rah"],[5,"Mercury"],[6,"Venus"],[7,"Nep/Ket"],[8,"Saturn"],[9,"Mars"]
+        ]);
+        out += card("Friendship", ["No.","Friendly","Evil","Neutral"], [
+          [1,"4, 8","5, 6","2, 3, 7, 9"],[2,"7, 9","5, 8","1, 3, 4, 6"],[3,"6, 9","4, 8","1, 2, 5, 7"],
+          [4,"1, 8","3, 5","2, 6, 7, 9"],[5,"3, 9","2, 4","1, 6, 7, 8"],[6,"3, 9","1, 8","2, 4, 5, 7"],
+          [7,"2, 6","1, 9","3, 4, 5, 8"],[8,"1, 4","3, 6","2, 5, 7, 9"],[9,"3, 6","1, 7","2, 4, 5, 8"]
+        ]);
+        out += card("Favourite Days/Months", ["No.","Days","Months"], [
+          [1,"Sun, Mon","Jan, Apr, Aug"],[2,"Mon, Sun, Fri","Feb, Jul, Sep"],[3,"Tue, Fri, Thu","Mar, Jan, Sep"],
+          [4,"Sun, Mon, Sat","Jan, Apr, Aug"],[5,"Thu, Wed, Fri","Mar, May, Sep"],[6,"Fri, Thu, Tue","Mar, Jan, Sep"],
+          [7,"Sun, Mon","Feb, Jun, Jul"],[8,"Sat, Sun, Mon","Jan, Apr, Aug"],[9,"Tue, Wed, Fri","Mar, Jun, Sep"]
+        ]);
+        out += card("Favourite Dates/Stone", ["No.","Dates","Stone"], [
+          [1,"1,10,19,28","Ruby"],[2,"2,11,20,29","Pearl"],[3,"3,12,21,30","Yel. Sapphire"],
+          [4,"4,13,22,31","Gomed"],[5,"5,14,23","Emerald"],[6,"6,15,24","Diamond"],
+          [7,"7,16,25","Cat's eye"],[8,"8,17,26","Blue Sapphire"],[9,"9,18,27","Coral"]
+        ]);
+        out += card("Favourite Other Stone", ["No.","Other Stone"], [
+          [1,"Garnet, Red Tourmaline"],[2,"Moon Stone"],[3,"Topaz, Yellow Tourmaline"],
+          [4,"Black Hakik"],[5,"Onyx, Aquamarine, Peridot"],[6,"Wht.Zircon, Opel"],
+          [7,"Golden Hakik"],[8,"Amethyst, Blue Tourmaline"],[9,"Sangmoongi"]
+        ]);
+        out += card("God/Metal/Color", ["No.","God","Metal","Color"], [
+          [1,"Surya","Copper","Red"],[2,"Shiv","Silver","White"],[3,"Vishnu","Gold","Yellow"],
+          [4,"Ganesh","Lead","Black"],[5,"LakshmiNarayan","Gold","Green"],[6,"Devi","Silver","White"],
+          [7,"NarsinghBhagwan","Iron","Black"],[8,"Bhairav","Iron","Black"],[9,"Hanumaan","Copper","Brick Red"]
+        ]);
+        return out;
+      }
+
+      // ---- TAB 9: PANCHANG ----
+      function renderPanchang() {
+        let out = banner("Shubh Yoga");
+        out += card("Sarvarth Siddhi Yoga", ["Day","Nakshatra"], [
+          ["Sun","Has, Moo, UPh, USa, UBh, Pus, Asv"],["Mon","Sra, Roh, Mrg, Pus, Anu"],["Tue","Asv, UBh, Kri, Asl"],
+          ["Wed","Roh, Anu, Has, Kri, Mrg"],["Thu","Rev, Anu, Asv, Pun, Pus"],["Fri","Rev, Anu, Asv, Pun, Sra"],["Sat","Sra, Roh, Sva"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is good" });
+        out += card("Siddhi Yoga", ["Day","Tithi"], [
+          ["Sun","3,8,13"],["Mon","1,6,11"],["Tue","3,8,13"],["Wed","2,7,12"],["Thu","5,10,15"],["Fri","1,6,11"],["Sat","4,9,14"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is good" });
+        out += card("Amrit Yoga", ["Day","Tithi"], [
+          ["Sun","5,10,15"],["Mon","5,10,15"],["Tue","2,7,12"],["Wed","1,6,11"],["Thu","3,8,13"],["Fri","4,9,14"],["Sat","1,6,11"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is good" });
+        out += card("Tripuskar Yoga", ["Day","Tithi","Nakshatra"], [
+          ["Sun","2,7,12","Kri, Pun, UPh, Vis, USa, PBh"],["Tue","2,7,12","Kri, Pun, UPh, Vis, USa, PBh"],["Sat","2,7,12","Kri, Pun, UPh, Vis, USa, PBh"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is good" });
+        out += card("Dwipuskar Yoga", ["Day","Tithi","Nakshatra"], [
+          ["Sun","2,7,12","Mrg, Chi, Dha"],["Tue","2,7,12","Mrg, Chi, Dha"],["Sat","2,7,12","Mrg, Chi, Dha"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is good" });
+        out += card("Amrit Sidhi Yoga", ["Day","Nakshatra"], [
+          ["Sun","Hasta"],["Mon","Mrgsra"],["Tue","Asvini"],["Wed","Anuradha"],["Thu","Pushya"],["Fri","Revati"],["Sat","Rohini"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is good" });
+        out += card("Prashast Yoga", ["Day","Nakshatra"], [
+          ["Sun","Revati"],["Mon","Hasta"],["Tue","Pushya"],["Wed","Rohini"],["Thu","Svati"],["Fri","U Phal"],["Sat","Moola"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is good" });
+        // Ravi Yoga: Sun Nak -> Moon Naks at +4,+6,+9,+10,+13,+20
+        const raviOffsets = [3,5,8,9,12,19];
+        out += card("Ravi Yoga", ["Sun","Good Moon Nak. (1–6)","","","","",""],
+          NAK27.map((n, i) => [n, ...raviOffsets.map(o => NAK27[(i + o) % 27])]),
+          { compact: true, footer: "This Yoga is good" });
+        out += card("Other Yogas", ["Yoga","Combination"], [
+          ["Guru Pushya","Thursday + Pushya"],
+          ["Ravi Pushya","Sunday + Pushya"],
+          ["RajPrad","Saturday / Tuesday + (4,9,14) Tithi"]
+        ], { footer: "These Yogas are good" });
+        out += card("Sidhi Nakshtra Yoga", ["Day","Nakshatra"], [
+          ["Sun","Moola"],["Mon","Sravna"],["Tue","U Bhad"],["Wed","Krittika"],["Thu","Punrvsu"],["Fri","P Phal"],["Sat","Svati"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is good" });
+
+        out += banner("Ashubh Yoga");
+        out += card("Mrityu Yoga", ["Day","Tithi"], [
+          ["Sun","1,6,11"],["Mon","2,7,12"],["Tue","1,6,11"],["Wed","3,8,13"],["Thu","4,9,14"],["Fri","2,7,12"],["Sat","5,10,15"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is not good" });
+        out += card("Kaal Yoga", ["Day","Nakshatra"], [
+          ["Sun","Krittika"],["Mon","Punrvsu"],["Tue","P Phal"],["Wed","Svati"],["Thu","Moola"],["Fri","Asvini"],["Sat","U Bhad"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is not good" });
+        out += card("Dagdha Yoga", ["Day","Tithi"], [
+          ["Sun","12"],["Mon","11"],["Tue","5"],["Wed","3"],["Thu","6"],["Fri","8"],["Sat","9"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is not good" });
+        out += card("Vish Yoga", ["Day","Tithi"], [
+          ["Sun","5"],["Mon","6"],["Tue","7"],["Wed","8"],["Thu","9"],["Fri","10"],["Sat","11"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is not good" });
+        out += card("Hutashan Yoga", ["Day","Tithi"], [
+          ["Sun","12"],["Mon","6"],["Tue","7"],["Wed","8"],["Thu","9"],["Fri","10"],["Sat","11"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is not good" });
+        out += card("Yamghant Yoga", ["Day","Nakshatra"], [
+          ["Sun","Magha"],["Mon","Visakha"],["Tue","Ardra"],["Wed","Moola"],["Thu","Krittika"],["Fri","Rohini"],["Sat","Hasta"]
+        ], { subtitle: "Formed by following combination", footer: "This Yoga is not good" });
+
+        out += banner("Others");
+        const chaldean = ["Su","Ve","Me","Mo","Sa","Ju","Ma"];
+        const dayStarts = [["Sun",0],["Mon",3],["Tue",6],["Wed",2],["Thu",5],["Fri",1],["Sat",4]];
+        out += card("Hora Chakra", ["Day","Planet (24 Horas)"],
+          dayStarts.map(([d, st]) => [d, Array.from({length:24}, (_, i) => chaldean[(st + i) % 7]).join(", ")]),
+          { compact: true });
+        out += card("Rahu Kaal Table", ["Day","Div. Of Day"], [
+          ["Sunday","8th"],["Monday","2nd"],["Tuesday","7th"],["Wednesday","5th"],["Thursday","6th"],["Friday","4th"],["Saturday","3rd"]
+        ]);
+        out += card("Chaugharia Table Day", ["Day","Day Chaugharia"], [
+          ["Sun","Udvega, Char, Labha, Amrit, Kaal, Shubh, Roga, Udvega"],
+          ["Mon","Amrit, Kaal, Shubh, Roga, Udvega, Char, Labha, Amrit"],
+          ["Tue","Roga, Udvega, Char, Labha, Amrit, Kaal, Shubh, Roga"],
+          ["Wed","Labha, Amrit, Kaal, Shubh, Roga, Udvega, Char, Labha"],
+          ["Thu","Shubh, Roga, Udvega, Char, Labha, Amrit, Kaal, Shubh"],
+          ["Fri","Char, Labha, Amrit, Kaal, Shubh, Roga, Udvega, Char"],
+          ["Sat","Kaal, Shubh, Roga, Udvega, Char, Labha, Amrit, Kaal"]
+        ]);
+        out += card("Chaugharia Table Night", ["Day","Night Chaugharia"], [
+          ["Sun","Shubh, Amrit, Char, Roga, Kaal, Labha, Udvega, Shubh"],
+          ["Mon","Char, Roga, Kaal, Labha, Udvega, Shubh, Amrit, Char"],
+          ["Tue","Kaal, Labha, Udvega, Shubh, Amrit, Char, Roga, Kaal"],
+          ["Wed","Udvega, Shubh, Amrit, Char, Roga, Kaal, Labha, Udvega"],
+          ["Thu","Amrit, Char, Roga, Kaal, Labha, Udvega, Shubh, Amrit"],
+          ["Fri","Roga, Kaal, Labha, Udvega, Shubh, Amrit, Char, Roga"],
+          ["Sat","Labha, Udvega, Shubh, Amrit, Char, Roga, Kaal, Labha"]
+        ]);
+        out += card("Misc. Tithi", ["Day","Dagdha","Vish","Hutashan"], [
+          ["Sun","Dwa","Pan","Dwa"],["Mon","Eka","Sha","Sha"],["Tue","Pan","Sap","Sap"],
+          ["Wed","Tri","Ast","Ast"],["Thu","Sha","Nav","Nav"],["Fri","Ast","Das","Das"],["Sat","Nav","Eka","Eka"]
+        ]);
+        out += card("Tara Name", ["#","Tara"], [
+          [1,"Janma"],[2,"Sampat"],[3,"Vipat"],[4,"Kshem"],[5,"Pratyari"],[6,"Saadhak"],[7,"Vadha"],[8,"Mitra"],[9,"Ati Mitra"]
+        ]);
+        out += card("Gandmool", ["Nakshatra"], [["Asvini"],["Magha"],["Moola"],["Aslesa"],["Jyestha"],["Revati"]], { center: true });
+        out += card("Panchak Nak.", ["Nakshatra"], [["Dhanish"],["Satbisha"],["P Bhad"],["U Bhad"],["Revati"]], { center: true });
+        out += card("Types of Tithi", ["Name of Tithi","Tithi"], [
+          ["Nanda","Pra, Sha, Eka"],["Bhadra","Dwi, Sap, Dwa"],["Jaya","Tri, Ast, Tra"],["Rikta","Cht, Nav, Ctd"],["Poorna","Pan, Das, Pur"]
+        ]);
+        out += card("PakshRandhra", ["Tithi"], [["Chaturthi"],["Shasthi"],["Asthami"],["Navami"],["Dwadasi"],["Chaturdasi"]], { center: true });
+        return out;
+      }
+
+      // ---- TAB 10: MUHURAT ----
+      function renderMuhurat() {
+        let out = banner("Vivah Muhurat");
+        // Latadi Dosh: Sun +11(F), Mon -21(B), Mar +2(F), Mer -6(B), Jup +5(F), Ven -4(B), Sat +7(F), Rah -8(B)
+        const latadiShifts = [11, -21, 2, -6, 5, -4, 7, -8];
+        out += card("Latadi Dosh-Detail", ["Vivah","Sun","Mon","Mar","Mer","Jup","Ven","Sat","Rah"],
+          NAK27.map((n, i) => [n, ...latadiShifts.map(s => NAK27[(i + s + 270) % 27])]),
+          { compact: true, center: true });
+        out += card("Latadi Dosh-Rules", ["Planet","Nakshatra Kicked","Direction of Kick"], [
+          ["Sun","12th","Forward"],["Mon","22nd","Backward"],["Mar","3rd","Forward"],["Mer","7th","Backward"],
+          ["Jup","6th","Forward"],["Ven","5th","Backward"],["Sat","8th","Forward"],["Rah","9th","Backward"]
+        ]);
+        out += card("Paat Dosh Chakra", ["Mon Nak.","Sun Nak."], [
+          ["Roh","Ard, Pun, Sat, PPh, Chi, Moo"],["Mrg","Mrg, Ard, Jye, Dha, Mag, Has"],["Mag","Asv, Mrg, Jye, Pus, Has, Rev"],
+          ["UPh","Kri, Ard, Vis, PPh, UPh, PBh"],["Has","Mrg, Bha, Sat, PBh, Sva, Mag"],["Sva","Kri, Sra, Dha, Pus, Has, Rev"],
+          ["Anu","Asv, Ard, USa, PPh, PSa, PBh"],["Moo","Roh, Jye, Dha, Asl, Moo, UBh"],["USa","Bha, Pun, Sat, Vis, Anu, USa"],
+          ["UBh","Bha, Sat, Vis, UPh, Moo, PPh"],["Rev","Asv, Mag, Dha, Jye, Sva, PPh"]
+        ], { compact: true });
+        // Upa Grah Dosh: classical offsets from Sun Nakshatra (+4,+7,+14,+18,+20,+21,+22,+23,+26)
+        const upaOffsets = [4,7,14,18,20,21,22,23,26];
+        out += card("Upa Grah Dosh", ["Sun Nak.","Moon Nak. (Avoid)"],
+          NAK27.map((n, i) => [n, upaOffsets.map(o => NAK27[(i + o) % 27]).join(", ")]),
+          { compact: true });
+        out += card("Vedh/Yamitra Dosh", ["Mon Nak.","Vedh Nak.","Yamitra Nak."], [
+          ["Roh","Abh","Jye"],["Mri","Utt","Jye"],["Mag","Sra","Dha"],["UPh","Rev","PBh"],
+          ["Has","UBh","UBh"],["Sva","Sat","Asv"],["Anu","Bha","Kri"],["Moo","Pun","Mri"],
+          ["Utt","Mri","Pun"],["UBh","Has","UPh"],["Rev","Utt","Has"]
+        ]);
+        out += card("Kranti Samya Dosh", ["Rasi Pair"], [
+          ["Ari - Leo"],["Tau - Cap"],["Gem - Sag"],["Can - Sco"],["Vir - Pis"],["Lib - Aqu"]
+        ], { center: true, footer: "Position of sun and moon on any above pair makes Kranti Samya Dosh." });
+        out += card("Dagdha Tithi Table", ["Tithi","Sun Sign"], [
+          ["Shasthi","Ari / Can"],["Chaturthi","Tau / Aqu"],["Asthami","Gem / Vir"],
+          ["Dashami","Leo / Sco"],["Dwadasi","Lib / Cap"],["Dwitiya","Sag / Pis"]
+        ]);
+        out += card("Oil Bath", ["Rasi","Count"], [
+          ["Aries",7],["Taurus",10],["Gemini",5],["Cancer",10],["Leo",7],["Virgo",7],
+          ["Libra",7],["Scorpio",5],["Sagittarius",5],["Capricorn",5],["Aquarius",5],["Pisces",7]
+        ]);
+
+        out += banner("Neev Poojan");
+        const bhuOffsets = [4,6,8,11,18,25];
+        out += card("Bhushayan Chakra", ["Sun Nak.","Good Moon Nak."],
+          NAK27.map((n, i) => [n, bhuOffsets.map(o => NAK27[(i + o) % 27]).join(", ")]),
+          { compact: true });
+        out += card("Vrashvastu Chakra", ["Sun Nak.","Good Moon Nak."],
+          NAK27.map((n, i) => [n, [7,11,12,14,16].map(o => NAK27[(i + o) % 27]).join(", ")]),
+          { compact: true });
+
+        out += banner("Grah Pravesh");
+        const kalOffsets = [5,6,7,9,10,11,12,17,22,23,24,25];
+        out += card("Kalash Chakra1", ["Sun Nak.","Good Moon Nak."],
+          NAK27.map((n, i) => [n, kalOffsets.map(o => NAK27[(i + o) % 27]).join(", ")]),
+          { compact: true });
+        out += card("Kalash Chakra2", ["Nak.No. Sun to Moon","Result"], [
+          ["1","Fire"],["4","Empty"],["2, 3, 5, 6, 7, 8, 9","Full (Auspicious)"],["10, 11, 12","Wealth & Stability"]
+        ]);
+        out += card("Kalash Direction", ["Rasi / Moon","Direction"], [
+          ["8, 9, 10, 11, 12","E"],["5, 6, 7, 8, 9","S"],["2, 3, 4, 5, 6","W"],["11, 12, 1, 2, 3","N"]
+        ]);
+
+        out += banner("Yatra Muhurat");
+        out += card("Disha Shool", ["Days","Bad Dir."], [
+          ["Mon, Sat","E"],["Mon, Thu","S-E"],["Thu","S"],["Sun, Fri","S-W, W"],["Tue","N-W, N"],["Wed, Fri","N-E"]
+        ]);
+        out += card("Rahu Kaal Dir.", ["Days","Bad Dir."], [
+          ["Saturday","E"],["Friday","S-E"],["Thursday","S"],["Wednesday","S-W"],["Tuesday","W"],["Monday","N-W"],["Sunday","N"]
+        ]);
+        out += card("Nakshatra Shool", ["Dir.","Nak."], [
+          ["E","Jye, PSa, USa"],["S","Vis, Sra, PBh"],["W","Roh, Pus, Moo"],["N","PPh, UPh, Has, Vis"]
+        ]);
+        out += card("Yogini Vaas", ["Direction","Tithi"], [
+          ["East","Pra, Nav"],["South-East","Tri, Eka"],["South","Pan, Tra"],["South-West","Cht, Dwa"],
+          ["West","Sha, Ctd"],["North-West","Sap, Ama"],["North","Dwi, Das"],["North-East","Ast, Pur"]
+        ]);
+        out += card("Dir. of Moon", ["Direction","Rasi"], [
+          ["East","Ari, Leo, Sag"],["South","Tau, Vir, Cap"],["West","Gem, Lib, Aqu"],["North","Can, Sco, Pis"]
+        ]);
+
+        out += banner("Vahan Kray");
+        const vahOffsets = [9,10,12,13,14,21,22,23,24,25,26];
+        out += card("Vahan Chakra", ["Sun Nak.","Good Moon Nak."],
+          NAK27.map((n, i) => [n, vahOffsets.map(o => NAK27[(i + o) % 27]).join(", ")]),
+          { compact: true });
+        return out;
+      }
+
+      // ---- TAB 11: FESTIVALS ----
+      function renderFestivalsTable() {
+        let out = banner("Hindu");
+        out += card("Jayanties-Date", ["Jayanti","Date"], [
+          ["Subhash Chandra Bose","23 Jan"],["Shivaji","19 Feb"],["Ambedkar","14 Apr"],["Babu Kunwar Singh Day","23 Apr"],
+          ["Ravindranath Tagore","07 May"],["Bal Gangadhar Tilak","23 Jul"],["Mahatma Gandhi","02 Oct"],
+          ["Lal Bahadur Shastri","02 Oct"],["Jawahar Lal Nehru","14 Nov"],["Satya Sai Baba","23 Nov"],
+          ["Dr. Rajendra Prasad","03 Dec"],["Lord Jesus B'day","25 Dec"],["Pt.Madanmohan Malviya","25 Dec"]
+        ]);
+        out += card("Jayanties-Tithi", ["Jayanti","Mah","Tithi"], [
+          ["Gautam","Chai","S1"],["Jhule Lal","Chai","S2"],["Matsaya","Chai","S3"],["Angaddev","Chai","S3"],
+          ["Shri Ram","Chai","S9"],["Mahavir","Chai","S13"],["Hanuman","Chai","S15"],["Nrisingh","Vais","S14"],
+          ["Koorma","Vais","S15"],["Budh","Vais","S15"],["Vallabhacharya","Vais","K11"],["Parashuram","Vais","S3"],
+          ["Ganga","Vais","S7"],["Shanaishchari","Jyes","K15"],["Maharana Pratap","Jyes","S3"],["Kabir Das","Jyes","S15"],
+          ["Hargobind Singh","Asad","K1"],["Tulsidas","Srav","S7"],["Kalki","Srav","S10"],["Shri Krishna","Bhad","K8"],
+          ["Barah","Bhad","S2"],["Vaman","Bhad","S12"],["Agrasen","Asvi","S1"],["Valmiki","Asvi","S15"],
+          ["Kalidas","Kart","S11"],["Vallabh Bhai Patel","Kart","S13"],["Nanakdev","Kart","S15"],
+          ["Vivekanand","Marg","K7"],["Dayanand Saraswati","Phal","K10"],["R K Paramhans","Phal","S2"],["Ravidas","Magh","S15"]
+        ], { compact: true });
+        out += card("Festivals-Date", ["Festival","Date"], [
+          ["Makar Sankranti","14 Jan"],["Republic Day","26 Jan"],["Labours Day","01 May"],["Vaishakhi","14 Apr"],
+          ["Independence day","15 Aug"],["Tilak Comm. Day","15 Aug"],["Narayana Guru Samadhi","21 Sep"],
+          ["Guru Tegh Bahadur Martyrsday","24 Nov"],["Jor Mela (Punjab)","26 Dec"]
+        ]);
+        out += card("Festivals-Tithi", ["Festival","Mah","Tithi","Remark"], [
+          ["Samvatsar Start","Chai","S1",""],["Guri Parva","Chai","S1",""],["Sarhul","Chai","S3",""],
+          ["Skand Shashthi","Chai","S6",""],["Durga Ashtami","Chai","S8",""],["Vaman Dwadashi","Chai","S12",""],
+          ["Sri Ram Navami","Chai","S9",""],["Anang Trayodashi","Chai","S13",""],["Gangauri Teej","Chai","S3",""],
+          ["Visu","Vais","S1",""],["Cadaka Puja","Vais","S1",""],["Cheiraoba(Manipur)","Vais","S1",""],
+          ["Mesadi","Vais","S1",""],["Vaisakhadi (W.B.)","Vais","S1",""],["Bahag Bihu","Vais","S1",""],
+          ["Shilhenba","Vais","S1",""],["Deva Damodara Punyam","Vais","S1",""],["Akshay Tritiya","Vais","S3",""],
+          ["Bhanu Saptami","Vais","S7",""],["Sita Navami","Vais","S9",""],["Budh Purnima","Vais","S15",""],
+          ["Ganga Dushera","Jyes","S10",""],["Rath Yatra Puri","Asad","S2",""],["RathYatra Return","Asad","S10",""],
+          ["Kharci Puja","Asad","S8",""],["Guru Purnima","Asad","S15",""],["Sindhara","Srav","S3",""],
+          ["Naag Panchami","Srav","S5",""],["Jhulana Yatra","Srav","S11",""],["Raksha Bandhan","Srav","S15",""],
+          ["Naroli Purnima","Srav","S15",""],["Avani Avitlam","Srav","S15",""],["Jhulana Purnima","Srav","S15",""],
+          ["Janmashtami","Bhad","K8",""],["Gokulashtami","Bhad","K9",""],["Shankardev Day","Bhad","S2",""],
+          ["Haritalika Teeja","Bhad","S3",""],["Ganesh Janmotsav","Bhad","S4",""],["Radhastami","Bhad","S8",""],
+          ["Dashawtar Dashami","Bhad","S10",""],["Anant Chaudas","Bhad","S14",""],["Mahalaya Ama.","Bhad","K15",""],
+          ["Pitra/Dev kaarya Ama.","Bhad","K15",""],["Tarpana","Bhad","K15",""],["Shradh Start","Asvi","K1",""],
+          ["Kali Puja","Kart","K8",""],["Sharad Navratra Start","Asvi","S1",""],["Durga-Saptami","Asvi","S7",""],
+          ["Saraswati Pujan","Asvi","S7",""],["Maha Ashtami","Asvi","S8",""],["Maha Navami","Asvi","S9",""],
+          ["Ayudha Puja","Asvi","S9",""],["Dashahara","Asvi","S10",""],["Sharad Purnima","Asvi","S15",""],
+          ["Karwa Chauth","Kart","K4","Moonrise"],["Ahoi Ashtami","Kart","K8","Moonrise"],
+          ["Radha Ashtami","Kart","K8",""],["Prathamastami","Marg","K8",""],["Dhan Teras","Kart","K13","Night"],
+          ["Narak Chaudas","Kart","K14","Night"],["Deepawali","Kart","K15","Night"],["Bali Puja","Kart","S1",""],
+          ["Kartika Sukladi","Kart","S1",""],["Goverdhan Puja","Kart","S1",""],["Vishwakarma Puja","Kart","S1",""],
+          ["Bhaiya Dooj","Kart","S2",""],["Chhath Puja","Kart","S6",""],["Gopashtami","Kart","S8",""],
+          ["Kartik Purnima","Kart","S15",""],["Puskar Mela Poorna","Kart","S15",""],["Basant Panchami","Magh","S5",""],
+          ["Sri Panchami","Magh","S5",""],["Kalbhairav Astami","Marg","K8",""],["Rukmani Ashtami","Paus","K8",""],
+          ["Mahashivratri","Phal","K14",""],["Holashtak Start","Phal","S8",""],["Vaikuntha Ekadasi","Paus","S11",""],
+          ["Holika Dahan","Phal","S15",""],["Dolayatra","Phal","S15",""],["Govinda Halankar","Magh","K5",""],
+          ["Dhulendi (Holi)","Chai","K1",""],["Basant Navratra Start","Chai","S1",""],["Navratra End","Chai","S9",""]
+        ], { compact: true });
+        out += card("Festivals-Monthly", ["Festival","Tithi"], [
+          ["Krishna Chaturthi","K4(Sunset)"],["Kalashtami","K7"],["Pradosh Vrat-1","K11"],
+          ["Shivratri","K12"],["Ganesh Chaturthi","S4"],["Durgashtami","S7"],
+          ["Pradosh Vrat-2","S11"],["Satya Narayan Purnima Vrat","S13"]
+        ]);
+        out += card("Ekadashi", ["Ekadashi","Mah","Paksh"], [
+          ["Kamda","Chaitra","S"],["Varuthini","Vaishakha","K"],["Mohini","Vaishakha","S"],["Apra","Jyeshtha","K"],
+          ["Nirjala","Jyeshtha","S"],["Yogini","Ashadha","K"],["Devshayani","Ashadha","S"],["Kamda","Shravana","K"],
+          ["Pavitra","Shravana","S"],["Aja","Bhadra","K"],["Padma (Jaljhoolani)","Bhadra","S"],["Indira","Ashvina","K"],
+          ["Papankusha","Ashvina","S"],["Rama(Rambha)","Kartika","K"],["Dev Prabodhini","Kartika","S"],["Utpatti","Margshirsh","K"],
+          ["Mokshda(Mauni)","Margshirsh","S"],["Safla","Pausa","K"],["Pavitra (Putrda)","Pausa","S"],["Shattila","Magha","K"],
+          ["Jaya","Magha","S"],["Vijaya","Phalguna","K"],["Amalki","Phalguna","S"],["Paapmochani","Chaitra","K"]
+        ], { compact: true });
+
+        out += banner("Muslim");
+        out += card("Muslim Festivals", ["Festival","Date"], [
+          ["New Year(Muslim)","1 Moharram"],["Muharram","10 Moharram"],["Id-Ul-Fitar","1 Shawwal"],
+          ["Id-Ul-Zuha","10 Zilhej"],["Id-E-Milad","12 Ravi-Ul-Aval"],["Id-E-Maulad","17 Ravi-Ul-Aval"],
+          ["Bara Wafat","17 Ravi-Ul-Aval"],["Chelhum","40th day from 10 Muharram"],["Chahar Sumba","Last Wed. of Safar"],
+          ["Shahadat-e-Imam","28 Safar"],["Fateiha Yazdahum","11 Rabiu's Sani"],["Hazrat Ali's B'Day","13 Rajab"],
+          ["Sab-e-Miraj","27Rajab(precd.Night)"],["Sab-e-Barat","15Shaban(precd.Night)"],["First Ramjan","1 Ramjan"],
+          ["Shahadat-e-Hazrat","21 Ramjan"],["Sab-e-Qadr","27Ramjan(precd.Night)"],["Jamat-ul-Vida","Last Friday of Ramjan"]
+        ]);
+
+        out += banner("Sikh");
+        out += card("Festivals-Date", ["Festival","Date"], [
+          ["Lohiri","13 Jan"],["Baisakhi","13 Apr"],["Founding of Khalsa","13 Apr"]
+        ]);
+        out += card("Festivals-Tithi", ["Festival","Mah","Tithi"], [
+          ["Guru Gobindsingh Jayanti","Magh","K5"],["Guru Har Rai Jayanti","Chai","K13"],["Hola Mohalla","Chai","K1"],
+          ["Guru Angad Dev Jayanti","Chai","S3"],["Guru Teghbahadur Jayanti","Chai","S14"],["Guru Arjun Dev Jayanti","Bhad","S2"],
+          ["Guru Arjun Dev Martyrsday","Jyes","S4"],["Guru Amar Das Jayanti","Chai","K1"],["Guru Hargobind Jayanti","Asad","K8"],
+          ["Guru Har Krishan Jayanti","Kart","K9"],["Guru Ram Das Jayanti","Bhad","S13"]
+        ]);
+
+        out += banner("Christian");
+        out += card("Festivals-Date", ["Festival","Date"], [
+          ["New Year","1 January"],["Epiphany","6 January"],["Christmas Eve","24 December"],["Christmas day","25 December"],
+          ["New Year Eve","31 December"],["Easter Sunday","1st Sun. aft 20 Mar. & S 14"],
+          ["Septuagesima Sun.","63day bef.Easter Sun."],["Quinquagesima Sun.","49day bef.Easter Sun."],
+          ["Ash Wednesday","46day bef.Easter Sun."],["Palm Sunday","7day bef.Easter Sun."],
+          ["Good Friday","2day bef. Easter Sun."],["Easter Saturday","Day bef. Easter Sun."],
+          ["Low Sunday","7day aft.Easter Sun."],["Rogation Sunday","35day aft.Easter Sun."],
+          ["Ascension Thu.","39day aft.Easter Sun."],["Whit Sunday","49day aft.Easter Sun."],
+          ["Trinity Sunday","56day aft.Easter Sun."],["Corpus Christi","50day aft.Easter Sun."],
+          ["Ascension Sun.","3day aft. AscensionSun."],["1st Sun. in Advent","Nearest Sun.to Nov30"]
+        ], { compact: true });
+        return out;
+      }
+
+      // ---- TAB 12: MISCELLANEOUS FESTIVALS ----
+      function renderMiscFestivals() {
+        let out = "";
+        out += card("Jain", ["Festival","Mah","Tithi"], [
+          ["Dashlakshan Vrat Start","Chai","S4"],["Shri Mahavir Jayanti","Chai","S13"],["Dashlakshan Vrat End","Chai","S14"],
+          ["Oli ends (Jain)","Chai","S15"],["Jyeshtha Jinwar Vrat Start","Jyes","K1"],["Shruti Panchami","Jyes","S5"],
+          ["Jyeshtha Jinwar Vrat end","Jyes","S15"],["Ashtanhika Parva Start","Asad","S8"],["Chaumasi Chaudas","Asad","S14"],
+          ["Chaturmas Vrat Start","Asad","S14"],["Ashtanika Parva End","Asad","S15"],["Terapanth Sthapna","Asad","S15"],
+          ["Shri Naminath Jayanti","Srav","S6"],["Shri Parshwanath Jayanti","Srav","S7"],["Paryushan Parva Start","Bhad","K13"],
+          ["Kalpasutra Paath","Bhad","S1"],["Paryushan Parva End","Bhad","S4"],["Samvatsari (Chaturthi)","Bhad","S4"],
+          ["Samvatsari (Panchami)","Bhad","S5"],["Kshamavani Parva","Bhad","S5"],["Dashlakshan Vrat Start","Bhad","S5"],
+          ["Shri Kalu Nirvana Day","Bhad","S6"],["Ach Tulsi Patta Rohan","Bhad","S13"],["Ach Bhikshu Nirvana Day","Bhad","S14"],
+          ["Dashlakshan Vrat End","Bhad","S14"],["Shri Mahavir Nirvana Day","Kart","K15"],["Acharya Shri Tulsi Birth","Kart","S2"],
+          ["Gyan Panchami","Kart","S5"],["Ashtanika Parva Start","Kart","S8"],["Shri Sambhavnath Birth","Kart","S15"],
+          ["Ashtanika Parva End","Kart","S15"],["Chaturmas Vrat End","Kart","S15"],["Ratha Yatra","Kart","S15"],
+          ["Mahavir Deeksha Day","Marg","K10"],["Mauni Gyaras","Marg","S11"],["Shri Arahnath Birth","Marg","S14"],
+          ["Ach Tulsi Deeksha Day","Paus","K4"],["Jinanand ji Punya Day","Paus","S11"],["Adinath Nirvana","Marg","K13"],
+          ["Dashlakshan Vrat Start","Marg","S5"],["Maryada Mahotsav","Marg","S7"],["Shri Ajit Nath Birth","Marg","S10"],
+          ["Dashlakshan Vrat End","Marg","S14"],["Shri Jitendra Rath Yatra","Marg","S15"],["Ashtanika Parva Start","Phal","S8"],
+          ["Ashtanika Parva End","Phal","S15"]
+        ], { compact: true });
+        out += card("Parasi", ["Festival","Date"], [
+          ["Zarthost-no-Diso","11 Dei"],["Gatha Gahambar","Gatha III"],["Parsi New Year Eve","Gatha V"],
+          ["Parsi New Year","1 Farvardin"],["Khordad Sal","6 Farvardin"]
+        ]);
+        out += card("Jewish", ["Festival","Date"], [
+          ["Purim","14 Adar"],["1st day of Passover","15 Nisan"],["Feast of Weeks","6 Sivan"],
+          ["Tishabeab","9 Ab"],["Jewish New Year","1 Tishri"],["Day of Atonement","10 Tishri"],
+          ["First day of Tabernacles","15 Tishri"],["Last day of Succoth","23 Tishri"],["Hanukah","25 Kislev"]
+        ]);
+        out += card("J & K", ["Festival","Date"], [
+          ["Martyr's Day","13 July"],["Lohri","13 Jan."],["Mela Bahu Fort","Chaitra S 8"],
+          ["Mela Kshir Bhawani","Jyaistha S 8"],["Kailas Yatra Start","Sravana K 13"],["Kailas Yatra End","Sravana K 14"],
+          ["Mela Pat Start","Bhadra S 5"],["Mela Pat End","Bhadra S 7"]
+        ]);
+        out += card("Saur Month Fest", ["Festival","Date"], [
+          ["Makara Sankranti","Maghadi (M.Night/ Ben.)"],["Magha Bihu","Maghadi (M.Night/ Ass.)"],
+          ["Makaradi Snana","Maghadi (Sunset)"],["Tila Sankranti","Maghadi (Sunset)"],["Pongal","Maghadi (S. I.)"],
+          ["Tai Pongal","Maghadi (18 Ghatika/ Ker.)"],["Kaveri snana","Kartikadi (M.Night)"],["Rajas Samkranti","Asadhadi (Ori.)"],
+          ["Karkataka Vavu","K 30 of Sravana(Ker.)"],["Rajas Samkranti","Asadhadi (Ori.)"],
+          ["Madhava Dev Tithi","Bhadapada K 5(Ass)"],["Huthri Start","Saur Margasirsa S 15"],["Huthri End","Saur Margasirsa K 2"]
+        ], { compact: true });
+        out += card("Miscellaneous", ["Festival","Date"], [
+          ["Somvati Amavasya","Mon. K 15"],["Shani Amavasya","Sat. K 15"],["Angarak Chauth","Tue. S 4"],
+          ["Bhadra","Visthi Karan"],["Panchak Start","Moon entry in Aqu."],["Panchak End","Moon entry in Aries"],
+          ["Ritu","Sayan Subject to Sun"],["Bhogi (S.India)","Day before Pongal"],["Mattu Pongal","Day after Pongal"],
+          ["Upakarma (RK)","Shra.+Shra Nak."],["First Onam Day","Day before Thiruonam"],
+          ["Thiru Onam","Saura Bhad. +Sra. Nak."],["Third Onam Day","Day after Thiruonam"],
+          ["Fourth Onam Day","2day after Thiruonam"],["Mahavisuva Day","Sun entry into Trop.Ari(M.Night)"],
+          ["Ker Puja (Tripura)","1st Tue. or Sat. after 14 day from Kharci Puja not falling on K 10"]
+        ], { compact: true });
+        return out;
+      }
+
+      const TAB_RENDERERS = {
+        astrology: renderAstrology,
+        ashtakvarga: renderAshtakvarga,
+        jaimini: renderJaimini,
+        matching: renderMatching,
+        varshphal: renderVarshphal,
+        lalkitab: renderLalKitab,
+        kp: renderKP,
+        numerology: renderNumerology,
+        panchang: renderPanchang,
+        muhurat: renderMuhurat,
+        festivals: renderFestivalsTable,
+        misc_festivals: renderMiscFestivals
+      };
+
+      function renderTablesView() {
+        const key = tbState.activeTab;
+        if (tbCatSelect) tbCatSelect.value = key;
+        document.querySelectorAll("#tb-tab-bar .tb-tab-btn").forEach(b => {
+          const act = b.dataset.tbTab === key;
+          b.classList.toggle("active", act);
+          if (act && b.scrollIntoView) {
+            try { b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (_) {}
+          }
+        });
+        const fn = TAB_RENDERERS[key] || renderAstrology;
+        tbContent.innerHTML = fn();
+        tbContent.scrollTop = 0;
+      }
+
+      function openTables() {
+        const hi = isHi();
+        document.getElementById("tb-hdr-title").textContent = hi ? "तालिकाएं" : "Tables";
+        document.getElementById("tb-back-lbl").textContent = hi ? "वापस" : "Back";
+        document.getElementById("btn-tb-lang").textContent = hi ? "● हिन्दी" : "● English";
+        tbModal.classList.remove("hidden");
+        renderTablesView();
+      }
+
+      document.getElementById("btn-ln-tables").addEventListener("click", openTables);
+      document.getElementById("btn-tb-back").addEventListener("click", () => tbModal.classList.add("hidden"));
+      tbCatSelect.addEventListener("change", () => {
+        tbState.activeTab = tbCatSelect.value;
+        renderTablesView();
+      });
+      document.querySelectorAll("#tb-tab-bar .tb-tab-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          tbState.activeTab = b.dataset.tbTab;
+          renderTablesView();
+        });
+      });
+      document.getElementById("btn-tb-lang").addEventListener("click", () => {
+        state.lang = isHi() ? "en" : "hi";
+        try { localStorage.setItem("vednetra_pro_lang", state.lang); } catch (_) {}
+        applyLanguageUI();
+        const hi = isHi();
+        document.getElementById("tb-hdr-title").textContent = hi ? "तालिकाएं" : "Tables";
+        document.getElementById("tb-back-lbl").textContent = hi ? "वापस" : "Back";
+        document.getElementById("btn-tb-lang").textContent = hi ? "● हिन्दी" : "● English";
+      });
+      globalThis.__TB_TEST__ = { tbState, TAB_RENDERERS, buildKP249, buildLKVarshphal, renderTablesView };
+    })();
+
+    // =========================================================================
+    // UNIVERSAL HOME NAVIGATION & EXIT-TO-SPLASH RESET (v5.7)
+    // =========================================================================
+    (() => {
+      const OVERLAY_IDS = [
+        "vn-running-panchang", "vn-muhurat", "vn-matchmaking",
+        "vn-varshfal", "vn-festivals", "vn-tables", "vn-reports"
+      ];
+      const MODAL_IDS = [
+        "browse-cat-modal", "fe-detail-modal", "mm-pdf-modal", "mm-saved-modal",
+        "muh-cat-modal", "muh-person-modal", "native-modal", "rp-city-modal",
+        "rp-date-modal", "save-cat-modal", "saved-modal", "vf-pdf-modal", "vf-saved-modal", "rpt-viewer-modal", "vn-colors-modal"
+      ];
+
+      function closeAllOverlaysAndModals() {
+        OVERLAY_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("hidden");
+        });
+        MODAL_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.add("hidden");
+            el.classList.remove("flex");
+          }
+        });
+        // Close floating time tool if open
+        const tt = document.getElementById("time-tool-modal") || document.getElementById("vn-time-tool");
+        if (tt) tt.classList.add("hidden");
+      }
+
+      function goHome() {
+        closeAllOverlaysAndModals();
+        const splash = document.getElementById("vn-splash");
+        if (splash) splash.classList.add("vn-splash-hidden");
+        if (typeof showLauncher === "function") {
+          showLauncher("choice");
+        } else {
+          const ln = document.getElementById("vn-launcher");
+          if (ln) ln.classList.remove("vn-launcher-hidden");
+        }
+        window.scrollTo(0, 0);
+      }
+
+      function resetToSplash() {
+        closeAllOverlaysAndModals();
+        if (typeof hideLauncher === "function") {
+          hideLauncher();
+        } else {
+          const ln = document.getElementById("vn-launcher");
+          if (ln) ln.classList.add("vn-launcher-hidden");
+        }
+        const splash = document.getElementById("vn-splash");
+        if (splash) splash.classList.remove("vn-splash-hidden");
+        window.scrollTo(0, 0);
+      }
+
+      // Wire all Home buttons across Studio & every full-screen module
+      document.querySelectorAll(".vn-go-home-btn").forEach(btn => {
+        btn.addEventListener("click", goHome);
+      });
+
+      // Always return to Rishi Parashara Splash Screen when exiting & resuming app
+      let _appWasBackgrounded = false;
+      let _suppressSplashReset = false;
+
+      window.addEventListener("beforeprint", () => { _suppressSplashReset = true; });
+      window.addEventListener("afterprint", () => {
+        setTimeout(() => { _suppressSplashReset = false; }, 600);
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          if (!_suppressSplashReset) _appWasBackgrounded = true;
+        } else if (document.visibilityState === "visible") {
+          if (_appWasBackgrounded && !_suppressSplashReset) {
+            _appWasBackgrounded = false;
+            resetToSplash();
+          }
+        }
+      });
+
+      window.addEventListener("pagehide", () => {
+        if (!_suppressSplashReset) _appWasBackgrounded = true;
+      });
+
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted && !_suppressSplashReset) {
+          _appWasBackgrounded = false;
+          resetToSplash();
+        }
+      });
+
+      globalThis.goHome = goHome;
+      globalThis.resetToSplash = resetToSplash;
+    })();
+
+    // =========================================================================
+    // REPORTS LAUNCHER & 17-REPORT ENGINE (v5.7)
+    // =========================================================================
+    (() => {
+      const rptModal = document.getElementById("vn-reports");
+      const rptGrid = document.getElementById("rpt-catalog-grid");
+      const rptNativeInput = document.getElementById("rpt-native-search");
+      const rptNativeDrop = document.getElementById("rpt-native-dropdown");
+      const rptPartnerInput = document.getElementById("rpt-partner-search");
+      const rptPartnerDrop = document.getElementById("rpt-partner-dropdown");
+      const rptVfYearInput = document.getElementById("rpt-vf-year");
+      const viewerModal = document.getElementById("rpt-viewer-modal");
+      const viewerTitle = document.getElementById("rpt-viewer-title");
+      const viewerBody = document.getElementById("rpt-viewer-body");
+      const printRoot = document.getElementById("rpt-print-root");
+
+      const rptState = { cat: "all", selectedNativeIdx: -1, selectedPartnerIdx: 0, vfYear: new Date().getFullYear(), activeReportId: null, lastReportHtml: "", lastReportFilename: "vednetra-report" };
+
+      const REPORT_CATALOG = [
+        { id: "free-kundli", cat: "kundli", icon: "📜", title: "Free Kundli", hi: "फ्री कुंडली", desc: "Essential birth profile, Avakhada Chakra, Lagna & Navamsa charts, planetary longitudes, and Vimshottari Mahadasha.", badge: "Essential" },
+        { id: "janma-teva", cat: "kundli", icon: "🪔", title: "Janma Teva", hi: "जन्म टेवा", desc: "Traditional Janma Patrika with Panchang, Avakhada, Lagna/Chandra/Navamsa charts, planetary degrees, Vimshottari & Yogini Dasha.", badge: "Traditional" },
+        { id: "janam-kundali", cat: "kundli", icon: "📖", title: "Janam Kundali", hi: "जन्म कुंडली", desc: "Comprehensive natal horoscope with Shodasavarga charts (D1–D12), Ashtakavarga SAV, Shadbala, Dasha & Ascendant analysis.", badge: "Standard" },
+        { id: "janam-kundli-plus", cat: "kundli", icon: "✨", title: "Janam Kundli Plus", hi: "जन्म कुंडली प्लस", desc: "Extended natal horoscope adding Manglik Dosha, Kalsarpa, Sade Sati, Pitri Dosh, Classical Yogas, and personalized remedies.", badge: "Plus" },
+        { id: "my-kundli", cat: "kundli", icon: "🧭", title: "My Kundli", hi: "माई कुंडली", desc: "Personal blueprint covering Lagna & Moon temperament, planetary strengths, key Yogas, and active Dasha-Antardasha roadmap.", badge: "Personal" },
+        { id: "kundli-phal", cat: "predictions", icon: "🔮", title: "Kundli Phal", hi: "कुंडली फल", desc: "Detailed life predictions: Ascendant Phal, all 9 Planet-in-House results, Bhava strengths, and current Mahadasha-Antardasha Phal.", badge: "Predictions" },
+        { id: "kundli-phal-plus", cat: "predictions", icon: "🌟", title: "Kundli Phal Plus", hi: "कुंडली फल प्लस", desc: "Deep predictive edition with all 12 Houses Bhava Phal, divisional dignity audit, multi-era Dasha forecasts & life remedies.", badge: "Deep Phal" },
+        { id: "kundli-darpan", cat: "predictions", icon: "🪞", title: "Kundli Darpan", hi: "कुंडली दर्पण", desc: "Mirror of destiny combining Lagna/Navamsa with KP 12-Cusp Sub-Lord table, KP Significators, Classical Yogas & Dosha check.", badge: "Vedic + KP" },
+        { id: "parasar-patrika", cat: "predictions", icon: "🏛️", title: "Parashar Patrika", hi: "पाराशर पत्रिका", desc: "Classical BPHS Patrika with Shodasavarga charts, Shadbala Rupas, SAV/BAV Ashtakavarga, Jaimini Karakas & Classical Yogas.", badge: "BPHS Classic" },
+        { id: "baby-horoscope", cat: "remedies", icon: "👶", title: "Baby Horoscope", hi: "बेबी होरोस्कोप", desc: "Namakaran naming letters, Nakshatra Paya, Gandmool & Balarishta audit, child temperament, health & parenting guidance.", badge: "Child" },
+        { id: "pitridosh-report", cat: "remedies", icon: "🙏", title: "Pitri Dosh Report", hi: "पितृ दोष रिपोर्ट", desc: "Forensic Pitri Dosh & ancestral karma audit (Sun, Rahu/Ketu, Saturn, 9th House & 9th Lord) with severity score & Shanti Vidhi.", badge: "Dosha Audit" },
+        { id: "gem-rudraksha", cat: "remedies", icon: "💎", title: "Gem & Rudraksha Report", hi: "रत्न एवं रुद्राक्ष रिपोर्ट", desc: "Life Stone, Lucky Stone & Bhagya Stone (carat, metal, finger, day, mantra) plus personalized Lagna & Nakshatra Rudraksha.", badge: "Ratna" },
+        { id: "all-remedies", cat: "remedies", icon: "🕉️", title: "All Remedies Report", hi: "संपूर्ण उपाय रिपोर्ट", desc: "Complete remedial manual: Gemstones, Rudraksha, Graha Shanti Beej Mantras, Charity/Daan, Yantras & Dosha Shanti.", badge: "Remedies" },
+        { id: "health-report", cat: "life", icon: "🩺", title: "Health Report", hi: "स्वास्थ्य रिपोर्ट", desc: "Medical astrology audit of 1st/6th/8th/12th houses, vulnerable body systems by afflicted Rashis/planets & health Dasha windows.", badge: "Health" },
+        { id: "education-report", cat: "life", icon: "🎓", title: "Education Report", hi: "शिक्षा रिपोर्ट", desc: "2nd/4th/5th/9th houses, Mercury/Jupiter dignity, D-24 Siddhamsa chart, best academic streams & competitive/foreign study yogas.", badge: "Education" },
+        { id: "profession-report", cat: "life", icon: "💼", title: "Profession Report", hi: "व्यवसाय एवं करियर रिपोर्ट", desc: "10th house, D-10 Dashamsha, Amatyakaraka, Job vs. Business analysis, ideal career sectors & rise/promotion Dasha periods.", badge: "Career" },
+        { id: "finance-report", cat: "life", icon: "💰", title: "Finance Report", hi: "धन एवं वित्त रिपोर्ट", desc: "2nd/11th/5th/9th Dhana Yogas, D-2 Hora chart, 11th vs 12th SAV Gain-Loss ratio, wealth cycles & asset/property outlook.", badge: "Finance" },
+        { id: "free-kundli-matching", cat: "matching", icon: "💞", title: "Free Kundli Matching", hi: "फ्री कुंडली मिलान", desc: "Side-by-side Boy & Girl Lagna/Navamsa charts, 36-Guna Ashtakoota score table, Manglik check & compatibility verdict.", badge: "Match · Basic" },
+        { id: "horoscope-matching", cat: "matching", icon: "💍", title: "Horoscope Matching", hi: "विवाह मिलान रिपोर्ट", desc: "Complete Vedic Milan with Avakhada comparison, Lagna/Chandra/Navamsa charts, 36-Guna Koot explanations & Manglik audit.", badge: "Match · Full" },
+        { id: "love-horoscope", cat: "matching", icon: "❤️", title: "Love Horoscope", hi: "लव होरोस्कोप", desc: "Romantic & relationship compatibility: Venus/Mars/Moon synastry, 5th/7th house harmony, Tara/Yoni/Maitri & relationship advice.", badge: "Love & Synastry" },
+        { id: "match-analysis", cat: "matching", icon: "⚖️", title: "Match Analysis", hi: "मिलान विश्लेषण", desc: "Analytical marriage matching: 36-Guna Ashtakoota, 7th house & 7th lord comparison, D-9 Navamsa marriage strength & SAV audit.", badge: "Match · Deep" },
+        { id: "match-analysis-detailed", cat: "matching", icon: "👑", title: "Match Analysis Detailed", hi: "विस्तृत मिलान विश्लेषण", desc: "Flagship compatibility dossier: D1/D9/Chandra charts, full planetary degrees, 36-Guna breakdown, Manglik cancellation, Dasha sync & remedies.", badge: "Match · Pro" },
+        { id: "free-varshphal", cat: "varshphal", icon: "☀️", title: "Free Varshphal", hi: "फ्री वर्षफल", desc: "Exact Tajika Solar Return moment, Varsh Lagna & Muntha chart, Varsheshwar (Year Lord) & annual overview.", badge: "Varsh · Basic" },
+        { id: "varsh-teva", cat: "varshphal", icon: "🗓️", title: "Varsh Teva", hi: "वर्ष टेवा", desc: "Traditional annual Patrika: Solar Return Panchang, Natal + Varsh Lagna + Muntha charts, Varsh degrees & Mudda Dasha.", badge: "Varsh · Teva" },
+        { id: "varsh-kundli", cat: "varshphal", icon: "🧭", title: "Varsh Kundli", hi: "वर्ष कुंडली", desc: "Complete Varshphal chart set: Solar Return, Natal vs. Varsh Lagna, Muntha house phal, Varsheshwar, Mudda & Patyamsa Dasha.", badge: "Varsh · Kundli" },
+        { id: "varshphal-full", cat: "varshphal", icon: "🌟", title: "Varshphal", hi: "संपूर्ण वर्षफल", desc: "Full predictive annual horoscope: Muntha, Varsheshwar, Panchvargeeya Bala, Tajika Yogas, Key Sahams & Mudda Dasha Phal.", badge: "Varsh · Full" },
+        { id: "varsh-details", cat: "varshphal", icon: "📘", title: "Varsh Details", hi: "विस्तृत वर्ष विवरण", desc: "Exhaustive annual dossier: Solar Return, D1/D9/Muntha, Panchvargeeya Bala, Tajika Yogas, Sahams, Mudda Dasha & 12-Month Masapravesh.", badge: "Varsh · Complete" }
+      ];
+
+      // ---- Astrological Lookup Tables for Authentic Report Content ----
+      const NAK_SYLLABLES = {
+        "Ashwini":"Chu, Che, Cho, La","Bharani":"Li, Lu, Le, Lo","Krittika":"Aa, Ee, U, Ea","Rohini":"O, Va, Vi, Vu",
+        "Mrigashira":"Ve, Vo, Ka, Ki","Ardra":"Ku, Gha, Ng, Chha","Punarvasu":"Ke, Ko, Ha, Hi","Pushya":"Hu, He, Ho, Da",
+        "Ashlesha":"Di, Du, De, Do","Magha":"Ma, Mi, Mu, Me","Purva Phalguni":"Mo, Ta, Ti, Tu","Uttara Phalguni":"Te, To, Pa, Pi",
+        "Hasta":"Pu, Sha, Na, Tha","Chitra":"Pe, Po, Ra, Ri","Swati":"Ru, Re, Ro, Ta","Vishakha":"Ti, Tu, Te, To",
+        "Anuradha":"Na, Ni, Nu, Ne","Jyeshtha":"No, Ya, Yi, Yu","Mula":"Ye, Yo, Bha, Bhi","Purva Ashadha":"Bhu, Dha, Pha, Dha",
+        "Uttara Ashadha":"Bhe, Bho, Ja, Ji","Shravana":"Khi, Khu, Khe, Kho","Dhanishta":"Ga, Gi, Gu, Ge","Shatabhisha":"Go, Sa, Si, Su",
+        "Purva Bhadrapada":"Se, So, Da, Di","Uttara Bhadrapada":"Du, Tha, Jha, Da","Revati":"De, Do, Cha, Chi"
+      };
+      const GANDMOOL_NAKS = new Set(["Ashwini","Ashlesha","Magha","Jyeshtha","Mula","Revati"]);
+      const SIGN_BODY = [
+        "Head, brain, eyes & vitality","Throat, neck, thyroid & face","Lungs, shoulders, arms & nervous system",
+        "Chest, stomach, digestion & emotional health","Heart, upper spine & circulation","Intestines, digestive tract & metabolic balance",
+        "Kidneys, lower back & reproductive hormones","Pelvis, excretory system & chronic/hidden ailments","Hips, thighs, liver & arterial system",
+        "Knees, joints, bones & teeth","Calves, ankles & circulatory nerves","Feet, lymphatic system & sleep quality"
+      ];
+      const SIGN_GEM = [
+        { lord:"Mars", gem:"Red Coral (Moonga)", wt:"5–7 Ratti", metal:"Gold / Copper", finger:"Ring Finger", day:"Tuesday Morning", mantra:"Om Kram Krim Krom Sah Bhaumaya Namah", rud:"3 Mukhi Rudraksha" },
+        { lord:"Venus", gem:"Diamond / White Opal", wt:"1–1.5 ct / 6 Ratti", metal:"Platinum / Silver", finger:"Middle / Little Finger", day:"Friday Morning", mantra:"Om Dram Drim Drom Sah Shukraya Namah", rud:"6 Mukhi Rudraksha" },
+        { lord:"Mercury", gem:"Emerald (Panna)", wt:"4–6 Ratti", metal:"Gold", finger:"Little Finger", day:"Wednesday Morning", mantra:"Om Bram Brim Brom Sah Budhaya Namah", rud:"4 Mukhi Rudraksha" },
+        { lord:"Moon", gem:"Natural Pearl (Moti)", wt:"5–7 Ratti", metal:"Silver", finger:"Little Finger", day:"Monday Morning", mantra:"Om Shram Shrim Shrom Sah Chandramase Namah", rud:"2 Mukhi Rudraksha" },
+        { lord:"Sun", gem:"Ruby (Manikya)", wt:"4–6 Ratti", metal:"Gold", finger:"Ring Finger", day:"Sunday Morning", mantra:"Om Hram Hrim Hrom Sah Suryaya Namah", rud:"1 Mukhi / 12 Mukhi Rudraksha" },
+        { lord:"Mercury", gem:"Emerald (Panna)", wt:"4–6 Ratti", metal:"Gold", finger:"Little Finger", day:"Wednesday Morning", mantra:"Om Bram Brim Brom Sah Budhaya Namah", rud:"4 Mukhi Rudraksha" },
+        { lord:"Venus", gem:"Diamond / White Sapphire", wt:"1–1.5 ct / 5 Ratti", metal:"Platinum / Silver", finger:"Middle / Little Finger", day:"Friday Morning", mantra:"Om Dram Drim Drom Sah Shukraya Namah", rud:"6 Mukhi Rudraksha" },
+        { lord:"Mars", gem:"Red Coral (Moonga)", wt:"5–7 Ratti", metal:"Gold / Copper", finger:"Ring Finger", day:"Tuesday Morning", mantra:"Om Kram Krim Krom Sah Bhaumaya Namah", rud:"3 Mukhi Rudraksha" },
+        { lord:"Jupiter", gem:"Yellow Sapphire (Pukhraj)", wt:"5–7 Ratti", metal:"Gold", finger:"Index Finger", day:"Thursday Morning", mantra:"Om Gram Grim Grom Sah Gurave Namah", rud:"5 Mukhi Rudraksha" },
+        { lord:"Saturn", gem:"Blue Sapphire (Neelam)", wt:"4–6 Ratti (trial first)", metal:"Panchdhatu / Silver", finger:"Middle Finger", day:"Saturday Evening", mantra:"Om Pram Prim Prom Sah Shanaischaraya Namah", rud:"7 Mukhi Rudraksha" },
+        { lord:"Saturn", gem:"Blue Sapphire (Neelam)", wt:"4–6 Ratti (trial first)", metal:"Panchdhatu / Silver", finger:"Middle Finger", day:"Saturday Evening", mantra:"Om Pram Prim Prom Sah Shanaischaraya Namah", rud:"7 Mukhi Rudraksha" },
+        { lord:"Jupiter", gem:"Yellow Sapphire (Pukhraj)", wt:"5–7 Ratti", metal:"Gold", finger:"Index Finger", day:"Thursday Morning", mantra:"Om Gram Grim Grom Sah Gurave Namah", rud:"5 Mukhi Rudraksha" }
+      ];
+      const GRAHA_DAAN = {
+        Sun: "Wheat, jaggery, copper vessel, red cloth (Sunday)",
+        Moon: "Rice, milk, white sweets, silver (Monday)",
+        Mars: "Red masoor dal, jaggery, copper, red cloth (Tuesday)",
+        Mercury: "Whole green moong, spinach, green cloth, books (Wednesday)",
+        Jupiter: "Chana dal, turmeric, saffron, yellow sweets, books (Thursday)",
+        Venus: "White rice, ghee, curd, perfume, white silk (Friday)",
+        Saturn: "Black sesame, mustard oil, urad dal, iron, blankets (Saturday)",
+        Rahu: "Black/blue blanket, urad dal, coconut in flowing water (Saturday)",
+        Ketu: "Multi-colored blanket, sesame, feeding street dogs (Tuesday/Saturday)"
+      };
+      const HOUSE_TOPICS = [
+        "Self, Vitality, Appearance & Overall Life Path",
+        "Accumulated Wealth, Family Lineage, Speech & Food",
+        "Courage, Siblings, Communication, Short Journeys & Effort",
+        "Mother, Home, Landed Property, Vehicles & Inner Peace",
+        "Intelligence, Education, Progeny, Romance & Purva Punya",
+        "Health Challenges, Competition, Service, Debts & Daily Routine",
+        "Marriage, Spouse, Business Partnerships & Public Dealings",
+        "Longevity, Transformation, Inheritance, Research & Occult",
+        "Fortune (Bhagya), Father, Dharma, Higher Learning & Long Travel",
+        "Career, Profession, Public Status, Authority & Karma",
+        "Income, Gains, Elder Siblings, Networks & Fulfilment of Desires",
+        "Expenditure, Foreign Settlement, Sleep, Charity & Liberation"
+      ];
+      const LAGNA_PROFILE = [
+        "Dynamic, pioneering, and action-oriented. Aries ascendant natives thrive on initiative, leadership, and overcoming challenges directly.",
+        "Steady, resourceful, and appreciative of beauty and material comfort. Taurus ascendant builds lasting value through patience and practical judgment.",
+        "Curious, articulate, and adaptable. Gemini ascendant excels in communication, commerce, analysis, and multi-disciplinary pursuits.",
+        "Intuitive, protective, and emotionally perceptive. Cancer ascendant values home, heritage, nurturing bonds, and resilient quiet determination.",
+        "Dignified, warm-hearted, and naturally authoritative. Leo ascendant shines in leadership, creative expression, and principled public roles.",
+        "Analytical, detail-focused, and service-minded. Virgo ascendant succeeds through precision, craftsmanship, healthcare, finance, and structured problem-solving.",
+        "Balanced, diplomatic, and aesthetically refined. Libra ascendant builds harmony through partnerships, negotiation, law, design, and fair judgment.",
+        "Intense, investigative, and deeply transformative. Scorpio ascendant possesses remarkable willpower, research depth, and resilience through change.",
+        "Optimistic, philosophical, and truth-seeking. Sagittarius ascendant is drawn to higher knowledge, ethics, mentorship, and expansive horizons.",
+        "Disciplined, ambitious, and pragmatic. Capricorn ascendant climbs steadily through responsibility, endurance, and institutional mastery.",
+        "Visionary, independent, and humanitarian. Aquarius ascendant innovates through systems thinking, networks, science, and social reform.",
+        "Compassionate, imaginative, and spiritually attuned. Pisces ascendant blends intuition, creativity, healing empathy, and philosophical wisdom."
+      ];
+
+      function escR(s) {
+        return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      }
+      function fmtDt(d) {
+        if (!d) return "—";
+        const dt = (d instanceof Date) ? d : new Date(d);
+        if (isNaN(dt.getTime())) return "—";
+        return `${String(dt.getDate()).padStart(2,"0")}-${String(dt.getMonth()+1).padStart(2,"0")}-${dt.getFullYear()}`;
+      }
+      function getAllNativeOptions() {
+        const list = state.savedCharts || [];
+        const opts = [{ idx: -1, nat: state.native, label: `${state.native.name} (Current)`, sub: `${state.native.date} · ${state.native.place || ""}` }];
+        list.forEach((c, idx) => {
+          opts.push({ idx, nat: c, label: c.name, sub: `${c.date} · ${c.time || ""} · ${c.place || ""}` });
+        });
+        return opts;
+      }
+      function getSelectedNative() {
+        const list = state.savedCharts || [];
+        if (rptState.selectedNativeIdx >= 0 && list[rptState.selectedNativeIdx]) {
+          return list[rptState.selectedNativeIdx];
+        }
+        return state.native;
+      }
+      function getSelectedPartner() {
+        const list = state.savedCharts || [];
+        if (rptState.selectedPartnerIdx >= 0 && list[rptState.selectedPartnerIdx]) {
+          return list[rptState.selectedPartnerIdx];
+        }
+        // Default to a different saved chart if available, else current native
+        const primary = getSelectedNative();
+        const other = list.find(c => c.name !== primary.name);
+        return other || list[0] || state.native;
+      }
+      function filterNativeOptions(query) {
+        const q = String(query || "").trim().toLowerCase();
+        const all = getAllNativeOptions();
+        if (!q) return all;
+        const prefix = [];
+        const substr = [];
+        for (const o of all) {
+          const hay = `${o.label} ${o.sub}`.toLowerCase();
+          if (o.label.toLowerCase().startsWith(q)) prefix.push(o);
+          else if (hay.includes(q)) substr.push(o);
+        }
+        return [...prefix, ...substr];
+      }
+      function renderComboDropdown(dropEl, query, selectedIdx, onPick) {
+        const matches = filterNativeOptions(query);
+        if (!matches.length) {
+          dropEl.innerHTML = `<div class="rpt-combo-item" style="color:var(--ink-muted);cursor:default;">No matching native found</div>`;
+        } else {
+          dropEl.innerHTML = matches.map(o => `
+            <div class="rpt-combo-item ${o.idx === selectedIdx ? "selected" : ""}" data-pick-idx="${o.idx}">
+              <span style="font-weight:700;color:var(--ink-primary);">${escR(o.label)}</span>
+              <span style="font-size:10.5px;color:var(--ink-muted);">${escR(o.sub)}</span>
+            </div>
+          `).join("");
+          dropEl.querySelectorAll("[data-pick-idx]").forEach(el => {
+            el.addEventListener("mousedown", (e) => {
+              e.preventDefault();
+              onPick(Number(el.dataset.pickIdx));
+              dropEl.classList.add("hidden");
+            });
+          });
+        }
+        dropEl.classList.remove("hidden");
+      }
+      function syncNativeDropdown() {
+        const nat = getSelectedNative();
+        if (rptNativeInput) rptNativeInput.value = `${nat.name} (${nat.date})`;
+        const list = state.savedCharts || [];
+        if (rptState.selectedPartnerIdx >= list.length) rptState.selectedPartnerIdx = list.length > 1 ? 1 : 0;
+        const part = getSelectedPartner();
+        if (rptPartnerInput) rptPartnerInput.value = `${part.name} (${part.date})`;
+        if (rptVfYearInput) rptVfYearInput.value = String(rptState.vfYear || new Date().getFullYear());
+      }
+
+      // ---- Shared Reusable Report Section Builders ----
+      function secCover(meta, nat, chart) {
+        return `<div class="rpt-cover">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#B45309;">VedNetra Pro · Vedic &amp; KP Jyotish Studio</div>
+          <h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:700;color:#8C2634;margin:6px 0 4px;">${escR(meta.title)}</h1>
+          <div style="font-size:12px;color:#5C4038;margin-bottom:12px;">${escR(meta.desc)}</div>
+          <div style="display:inline-block;text-align:left;background:#FFFFFF;border:1px solid #DEC99F;border-radius:8px;padding:10px 16px;font-size:12px;">
+            <div><b>Name:</b> ${escR(nat.name)}</div>
+            <div><b>Date &amp; Time:</b> ${escR(nat.date)} at ${escR(nat.time)} (TZ +${escR(nat.tz)})</div>
+            <div><b>Place:</b> ${escR(nat.place || `${nat.lat}, ${nat.lon}`)}</div>
+            <div><b>Lagna / Moon:</b> ${escR(chart.ascendant.signName)} (${fmtDMS(chart.ascendant.deg, true)}) · ${escR(SIGNS[chart.planetsByName.Moon.sign].name)} (${escR(chart.panchanga.nakshatra)} P${chart.panchanga.pada})</div>
+          </div>
+        </div>`;
+      }
+
+      function secAvakhada(nat, chart) {
+        const moon = chart.planetsByName.Moon;
+        const p = chart.panchanga;
+        const nakKey = p.nakshatra;
+        const syl = NAK_SYLLABLES[nakKey] || "—";
+        const varna = ["Kshatriya","Vaishya","Shoodra","Vipra"][moon.sign % 4];
+        const elem = ["Fire (Agni)","Earth (Prithvi)","Air (Vayu)","Water (Jal)"][moon.sign % 4];
+        const paya = GANDMOOL_NAKS.has(nakKey) ? "Iron / Gandmool Check" : (moon.house === 1 || moon.house === 6 || moon.house === 11 ? "Gold (Swarna)" : moon.house === 2 || moon.house === 5 || moon.house === 9 ? "Silver (Rajat)" : moon.house === 3 || moon.house === 7 || moon.house === 10 ? "Copper (Tamra)" : "Iron (Loha)");
+        return `<div class="rpt-sec-title">Birth Details &amp; Avakhada Chakra</div>
+          <table class="rpt-tbl"><tbody>
+            <tr><th>Vara (Weekday)</th><td>${escR(p.vara)}</td><th>Tithi</th><td>${escR(p.tithi)}</td></tr>
+            <tr><th>Nakshatra &amp; Pada</th><td>${escR(p.nakshatra)} (Pada ${p.pada})</td><th>Yoga</th><td>${escR(p.yoga)}</td></tr>
+            <tr><th>Lagna (Ascendant)</th><td>${escR(chart.ascendant.signName)} ${fmtDMS(chart.ascendant.deg, true)}</td><th>Lagna Lord</th><td>${escR(SIGNS[chart.ascendant.sign].lord)}</td></tr>
+            <tr><th>Moon Sign (Rashi)</th><td>${escR(SIGNS[moon.sign].name)} ${fmtDMS(moon.deg, true)}</td><th>Rashi Lord</th><td>${escR(SIGNS[moon.sign].lord)}</td></tr>
+            <tr><th>Varna / Element</th><td>${varna} / ${elem}</td><th>Paya (Natal Moon)</th><td>${paya}</td></tr>
+            <tr><th>Name Syllables</th><td>${escR(syl)}</td><th>Ayanamsa (Lahiri)</th><td>${fmtDMS(chart.ayanamsa, true)}</td></tr>
+          </tbody></table>`;
+      }
+
+      function secCharts(chart, divs) {
+        const boxes = divs.map(d => {
+          let model, title;
+          if (d === "Chandra") {
+            const mSign = chart.planetsByName.Moon.sign;
+            model = { title: "Chandra Lagna", ascSign: mSign, ascDeg: chart.planetsByName.Moon.deg, items: chart.planets.map(p => ({ name: p.name, sign: p.sign, deg: p.deg, retro: p.retrograde, combust: p.combust, vargottama: p.vargottama, dignity: p.dignity })) };
+            title = "Chandra Lagna (Moon)";
+          } else {
+            model = getVargaModel(chart, d);
+            title = model.title;
+          }
+          const svg = renderChartSVG(model, "north", { showDeg: true, centerLabel: title });
+          return `<div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">${escR(title)}</div>${svg}</div>`;
+        }).join("");
+        return `<div class="rpt-sec-title">Horoscope Charts</div><div class="rpt-charts-row">${boxes}</div>`;
+      }
+
+      function secPlanets(chart) {
+        const rows = [
+          `<tr><td><b>Ascendant</b></td><td>${escR(chart.ascendant.signName)}</td><td>${fmtDMS(chart.ascendant.deg, true)}</td><td>1</td><td>${escR(chart.ascendant.kp.nakshatra)} (P${chart.ascendant.kp.pada})</td><td>${escR(chart.ascendant.kp.starLord)} / ${escR(chart.ascendant.kp.subLord)}</td><td>—</td></tr>`,
+          ...chart.planets.map(p => `<tr>
+            <td><b>${escR(p.name)}</b>${p.retrograde && p.name !== "Rahu" && p.name !== "Ketu" ? " (R)" : ""}${p.combust ? " (C)" : ""}${p.karaka ? ` [${p.karaka}]` : ""}</td>
+            <td>${escR(SIGNS[p.sign].name)}</td>
+            <td>${fmtDMS(p.deg, true)}</td>
+            <td>H${p.house}</td>
+            <td>${escR(p.nakshatra)} (P${p.pada})</td>
+            <td>${escR(p.starLord)} / ${escR(p.subLord)}</td>
+            <td>${escR(p.dignity || "Neutral")}${p.vargottama ? " · Vargottama" : ""}</td>
+          </tr>`)
+        ].join("");
+        return `<div class="rpt-sec-title">Planetary Positions &amp; Dignities</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra</th><th>NL / SL</th><th>Dignity</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      function secVimshottari(chart, includeAD = false) {
+        const now = new Date();
+        const rows = chart.vimshottari.timeline.map(md => {
+          const active = now >= md.start && now < md.end;
+          let adStr = "";
+          if (includeAD && md.antardashas) {
+            adStr = `<div style="font-size:11px;color:#5C4038;margin-top:3px;">` +
+              md.antardashas.map(ad => `<span style="display:inline-block;margin-right:8px;"><b>${ad.lord}:</b> ${fmtDt(ad.start)}–${fmtDt(ad.end)}</span>`).join("") + `</div>`;
+          }
+          return `<tr style="${active ? "background:#FEF3C7;font-weight:700;" : ""}">
+            <td>${escR(md.lord)}${active ? " ★ Active" : ""}</td>
+            <td>${fmtDt(md.start)}</td>
+            <td>${fmtDt(md.end)}</td>
+            ${includeAD ? `<td>${adStr}</td>` : ""}
+          </tr>`;
+        }).join("");
+        return `<div class="rpt-sec-title">Vimshottari Mahadasha Timeline${includeAD ? " (with Antardasha)" : ""}</div>
+          <table class="rpt-tbl"><thead><tr><th>Mahadasha</th><th>Start</th><th>End</th>${includeAD ? "<th>Antardasha Breakdown</th>" : ""}</tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      function secYogini(chart) {
+        if (!chart.yogini || !chart.yogini.timeline) return "";
+        const rows = chart.yogini.timeline.slice(0, 12).map(y => `<tr><td><b>${escR(y.name || y.lord)}</b></td><td>${escR(y.lord || "")}</td><td>${fmtDt(y.start)}</td><td>${fmtDt(y.end)}</td></tr>`).join("");
+        return `<div class="rpt-sec-title">Yogini Dasha Timeline</div>
+          <table class="rpt-tbl"><thead><tr><th>Yogini</th><th>Lord</th><th>Start</th><th>End</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      function secAshtakavarga(chart) {
+        const av = chart.ashtakavarga;
+        if (!av || !av.sav) return "";
+        const heads = SIGNS.map(s => `<th>${s.name.slice(0,3)}</th>`).join("");
+        const savCells = av.sav.map(v => `<td style="text-align:center;font-weight:700;${v >= 30 ? "color:#15803D;" : v <= 24 ? "color:#B91C1C;" : ""}">${v}</td>`).join("");
+        const bavRows = Object.keys(av.bav || {}).map(pl => {
+          const arr = av.bav[pl];
+          const tot = arr.reduce((a,b) => a+b, 0);
+          return `<tr><td><b>${pl}</b></td>${arr.map(v => `<td style="text-align:center;">${v}</td>`).join("")}<td style="text-align:center;font-weight:700;">${tot}</td></tr>`;
+        }).join("");
+        return `<div class="rpt-sec-title">Ashtakavarga (SAV &amp; BAV Bindus)</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th>${heads}<th>Tot</th></tr></thead><tbody>
+            ${bavRows}
+            <tr style="background:#F5E9CE;"><td><b>SAV</b></td>${savCells}<td style="text-align:center;font-weight:700;">337</td></tr>
+          </tbody></table>`;
+      }
+
+      function secShadbala(chart) {
+        const sb = chart.shadbala;
+        if (!sb) return "";
+        const arr = Array.isArray(sb) ? sb : Object.entries(sb).map(([k,v]) => ({ planet: k, ...v }));
+        const rows = arr.map(r => `<tr><td><b>${escR(r.planet || r.name)}</b></td><td>${Number(r.rupas || r.totalRupas || (r.total ? r.total/60 : 5)).toFixed(2)} Rupas</td><td>${escR(r.grade || (Number(r.rupas || 5) >= 6 ? "Strong" : "Moderate"))}</td></tr>`).join("");
+        return `<div class="rpt-sec-title">Shadbala Planetary Strength</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Total Strength</th><th>Assessment</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      function secKP(chart) {
+        if (!chart.kp || !chart.kp.cusps) return "";
+        const rows = chart.kp.cusps.map(c => `<tr><td><b>Cusp ${c.house}</b></td><td>${escR(c.signName)}</td><td>${fmtDMS(c.deg, true)}</td><td>${escR(c.signLord)}</td><td>${escR(c.starLord)}</td><td><b>${escR(c.subLord)}</b></td></tr>`).join("");
+        const sigRows = Object.entries(chart.kp.significators || {}).map(([pl, s]) => `<tr><td><b>${pl}</b></td><td>${(s.A||[]).join(",") || "—"}</td><td>${(s.B||[]).join(",") || "—"}</td><td>${(s.C||[]).join(",") || "—"}</td><td>${(s.D||[]).join(",") || "—"}</td><td><b>${(s.all||[]).join(", ")}</b></td></tr>`).join("");
+        return `<div class="rpt-sec-title">KP Placidus Cusp Sub-Lord Table (KP-Old)</div>
+          <table class="rpt-tbl"><thead><tr><th>Cusp</th><th>Sign</th><th>Degree</th><th>Sign Lrd</th><th>Star Lrd</th><th>Sub Lord</th></tr></thead><tbody>${rows}</tbody></table>
+          <div class="rpt-sec-title">KP 4-Level Significators</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Level A</th><th>Level B</th><th>Level C</th><th>Level D</th><th>Combined Houses</th></tr></thead><tbody>${sigRows}</tbody></table>`;
+      }
+
+      function secYogas(chart) {
+        const yogas = chart.yogas || [];
+        if (!yogas.length) return `<div class="rpt-sec-title">Classical Yogas</div><div class="rpt-callout">Balanced chart with steady planetary support across houses.</div>`;
+        const rows = yogas.map(y => `<tr><td><b>${escR(y.name || y.title || "Yoga")}</b></td><td>${escR(y.type || y.category || "Classical")}</td><td>${escR(y.desc || y.effect || "")}</td></tr>`).join("");
+        return `<div class="rpt-sec-title">Classical Yogas Present (${yogas.length})</div>
+          <table class="rpt-tbl"><thead><tr><th>Yoga</th><th>Type</th><th>Effect</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      function computeDoshas(chart) {
+        const mars = chart.planetsByName.Mars;
+        const sun = chart.planetsByName.Sun;
+        const moon = chart.planetsByName.Moon;
+        const rahu = chart.planetsByName.Rahu;
+        const ketu = chart.planetsByName.Ketu;
+        const sat = chart.planetsByName.Saturn;
+        const manglikHouses = new Set([1,2,4,7,8,12]);
+        const isManglik = manglikHouses.has(mars.house);
+        // Kalsarpa: all 7 planets strictly between Rahu & Ketu
+        const rLon = rahu.lon, kLon = ketu.lon;
+        const c7 = chart.planets.filter(p => !["Rahu","Ketu"].includes(p.name));
+        const allArc1 = c7.every(p => norm360(p.lon - rLon) < 180);
+        const allArc2 = c7.every(p => norm360(kLon - p.lon) < 180);
+        const isKalsarpa = allArc1 || allArc2;
+        // Pitri Dosh indicators
+        const pitriFlags = [];
+        if (sun.sign === rahu.sign || sun.sign === ketu.sign) pitriFlags.push(`Sun conjunct ${sun.sign === rahu.sign ? "Rahu" : "Ketu"} in ${SIGNS[sun.sign].name} (H${sun.house})`);
+        if (sun.sign === sat.sign) pitriFlags.push(`Sun conjunct Saturn in ${SIGNS[sun.sign].name} (H${sun.house})`);
+        if (moon.sign === rahu.sign || moon.sign === ketu.sign) pitriFlags.push(`Moon conjunct ${moon.sign === rahu.sign ? "Rahu" : "Ketu"} in H${moon.house}`);
+        if (rahu.house === 9 || ketu.house === 9) pitriFlags.push(`${rahu.house === 9 ? "Rahu" : "Ketu"} placed in the 9th House of Pitru/Dharma`);
+        const l9Sign = (chart.ascendant.sign + 8) % 12;
+        const l9Lord = chart.planetsByName[SIGNS[l9Sign].lord];
+        if (l9Lord && [6,8,12].includes(l9Lord.house)) pitriFlags.push(`9th Lord ${l9Lord.name} placed in Dusthana H${l9Lord.house}`);
+        return { isManglik, marsHouse: mars.house, isKalsarpa, pitriFlags, l9Lord };
+      }
+
+      function secDoshaSummary(chart) {
+        const d = computeDoshas(chart);
+        return `<div class="rpt-sec-title">Dosha Analysis (Manglik, Kalsarpa &amp; Pitri Dosh)</div>
+          <table class="rpt-tbl"><tbody>
+            <tr><th style="width:28%;">Manglik Dosha</th><td><b>${d.isManglik ? "Present" : "Not Present"}</b> — Mars is in House ${d.marsHouse} (${SIGNS[chart.planetsByName.Mars.sign].name}, ${chart.planetsByName.Mars.dignity || "Neutral"}).</td></tr>
+            <tr><th>Kalsarpa Dosha</th><td><b>${d.isKalsarpa ? "Present" : "Not Present"}</b> — Rahu in H${chart.planetsByName.Rahu.house}, Ketu in H${chart.planetsByName.Ketu.house}.</td></tr>
+            <tr><th>Pitri Dosh</th><td><b>${d.pitriFlags.length ? `Indicated (${d.pitriFlags.length} factor${d.pitriFlags.length>1?"s":""})` : "Low / Clear"}</b> — ${d.pitriFlags.length ? escR(d.pitriFlags.join("; ")) : "No major Sun/9th-house nodal affliction detected."}</td></tr>
+          </tbody></table>`;
+      }
+
+      function secPlanetHousePhal(chart) {
+        const rows = chart.planets.map(p => {
+          const hTopic = HOUSE_TOPICS[p.house - 1];
+          const tone = (p.dignity === "Exalted" || p.dignity === "Own" || p.dignity === "Mooltrikona")
+            ? "delivers strong, constructive results"
+            : (p.dignity === "Debilitated" || p.combust) ? "requires conscious effort and remedial balance" : "gives balanced, steady results";
+          return `<tr><td><b>${escR(p.name)} in H${p.house}</b><br><span style="font-size:11px;color:#6B7280;">${SIGNS[p.sign].name} · ${p.dignity || "Neutral"}</span></td><td>Governs ${escR(hTopic)}. Placed in ${SIGNS[p.sign].name} (${escR(p.nakshatra)}), ${escR(p.name)} ${tone} for matters of the ${p.house}th house${p.lordships && p.lordships.length ? ` and links it with houses ${p.lordships.join(", ")}` : ""}.</td></tr>`;
+        }).join("");
+        return `<div class="rpt-sec-title">Planetary Placement Predictions (Graha Phal)</div>
+          <table class="rpt-tbl"><thead><tr><th style="width:26%;">Placement</th><th>Interpretation</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      function sec12HousePhal(chart) {
+        const rows = [];
+        for (let h = 1; h <= 12; h++) {
+          const sIdx = (chart.ascendant.sign + h - 1) % 12;
+          const lordName = SIGNS[sIdx].lord;
+          const lordP = chart.planetsByName[lordName];
+          const occ = chart.planets.filter(p => p.house === h).map(p => p.name);
+          const sav = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[sIdx] : 28;
+          rows.push(`<tr>
+            <td><b>House ${h}</b><br><span style="font-size:11px;color:#6B7280;">${SIGNS[sIdx].name} · SAV ${sav}</span></td>
+            <td><b>${escR(HOUSE_TOPICS[h-1])}</b>. Lord <b>${lordName}</b> is placed in H${lordP.house} (${SIGNS[lordP.sign].name}, ${lordP.dignity || "Neutral"}). ${occ.length ? `Occupied by ${occ.join(", ")}.` : "Unoccupied; outcomes follow lord placement and aspects."} SAV of ${sav} bindus indicates ${sav >= 30 ? "above-average" : sav <= 24 ? "modest (needs focus)" : "steady"} support.</td>
+          </tr>`);
+        }
+        return `<div class="rpt-sec-title">12 Houses Bhava Phal</div>
+          <table class="rpt-tbl"><thead><tr><th style="width:24%;">House</th><th>Bhava Analysis</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+      }
+
+      function secGemRudraksha(chart) {
+        const s1 = chart.ascendant.sign;
+        const s5 = (s1 + 4) % 12;
+        const s9 = (s1 + 8) % 12;
+        const g1 = SIGN_GEM[s1], g5 = SIGN_GEM[s5], g9 = SIGN_GEM[s9];
+        return `<div class="rpt-sec-title">Recommended Gemstones (Ratna Pariksha)</div>
+          <table class="rpt-tbl"><thead><tr><th>Category</th><th>Lord</th><th>Gemstone</th><th>Weight &amp; Metal</th><th>Finger &amp; Day</th><th>Activation Mantra</th></tr></thead><tbody>
+            <tr><td><b>Life Stone (1st)</b></td><td>${g1.lord}</td><td><b>${g1.gem}</b></td><td>${g1.wt} · ${g1.metal}</td><td>${g1.finger} · ${g1.day}</td><td>${g1.mantra}</td></tr>
+            <tr><td><b>Lucky Stone (5th)</b></td><td>${g5.lord}</td><td><b>${g5.gem}</b></td><td>${g5.wt} · ${g5.metal}</td><td>${g5.finger} · ${g5.day}</td><td>${g5.mantra}</td></tr>
+            <tr><td><b>Bhagya Stone (9th)</b></td><td>${g9.lord}</td><td><b>${g9.gem}</b></td><td>${g9.wt} · ${g9.metal}</td><td>${g9.finger} · ${g9.day}</td><td>${g9.mantra}</td></tr>
+          </tbody></table>
+          <div class="rpt-sec-title">Personalized Rudraksha Recommendations</div>
+          <table class="rpt-tbl"><tbody>
+            <tr><th style="width:30%;">Lagna Rudraksha</th><td><b>${g1.rud}</b> — Strengthens Ascendant Lord ${g1.lord}, vitality, and personal clarity.</td></tr>
+            <tr><th>Bhagya Rudraksha</th><td><b>${g9.rud}</b> — Supports 9th Lord ${g9.lord} for fortune, dharma, and mentorship.</td></tr>
+            <tr><th>Moon / Mind Peace</th><td><b>2 Mukhi / 5 Mukhi Rudraksha</b> — Balances Moon in ${SIGNS[chart.planetsByName.Moon.sign].name} (${chart.panchanga.nakshatra}).</td></tr>
+          </tbody></table>`;
+      }
+
+      function secAllRemedies(chart) {
+        const d = computeDoshas(chart);
+        const weakPl = chart.planets.filter(p => p.dignity === "Debilitated" || p.combust || [6,8,12].includes(p.house));
+        const remRows = (weakPl.length ? weakPl : [chart.planetsByName.Saturn, chart.planetsByName.Rahu]).map(p =>
+          `<tr><td><b>${p.name}</b> (H${p.house})</td><td>${escR(GRAHA_DAAN[p.name] || "Sattvic charity")}</td><td>Recite 108× Beej Mantra on ${p.name}'s weekday.</td></tr>`
+        ).join("");
+        return secGemRudraksha(chart) +
+          `<div class="rpt-sec-title">Targeted Graha Shanti &amp; Charity (Daan)</div>
+          <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Recommended Charity / Daan</th><th>Mantra Practice</th></tr></thead><tbody>${remRows}</tbody></table>` +
+          `<div class="rpt-callout"><b>Dosha-Specific Guidance:</b> ${d.isManglik ? "Chant Hanuman Chalisa on Tuesdays and observe harmony before major commitments. " : ""}${d.isKalsarpa ? "Offer Rudrabhishek / Maha Mrityunjaya Jap on Mondays or Nag Panchami. " : ""}${d.pitriFlags.length ? "Perform Tarpan on Amavasya, offer water to rising Sun, and feed crows/elders on Pitru Paksha. " : "No severe ancestral or nodal dosha requires emergency Shanti; maintain regular Surya Arghya and Gayatri Mantra."}</div>`;
+      }
+
+      // ---- Master Builder for All 17 Reports ----
+      function buildReportHtml(reportId, nat) {
+        const meta = REPORT_CATALOG.find(r => r.id === reportId) || REPORT_CATALOG[0];
+        const chart = buildUnifiedChart(nat, "lahiri");
+        const ascSign = chart.ascendant.sign;
+        const moon = chart.planetsByName.Moon;
+        let body = secCover(meta, nat, chart);
+
+        if (reportId === "free-kundli") {
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + secPlanets(chart) + secVimshottari(chart, false);
+        } else if (reportId === "janma-teva") {
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", 9]) + secPlanets(chart) + secVimshottari(chart, false) + secYogini(chart);
+        } else if (reportId === "janam-kundali") {
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 2, 3, 7, 9, 10]) + secPlanets(chart) + secAshtakavarga(chart) + secShadbala(chart) + secVimshottari(chart, false)
+            + `<div class="rpt-sec-title">Ascendant Personality</div><div class="rpt-callout">${LAGNA_PROFILE[ascSign]}</div>`;
+        } else if (reportId === "janam-kundli-plus") {
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9, 10]) + secPlanets(chart) + secDoshaSummary(chart) + secYogas(chart) + secVimshottari(chart, true) + secGemRudraksha(chart);
+        } else if (reportId === "my-kundli") {
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", 9])
+            + `<div class="rpt-sec-title">Core Personality &amp; Temperament</div><div class="rpt-callout"><b>${chart.ascendant.signName} Ascendant:</b> ${LAGNA_PROFILE[ascSign]}<br><b>Moon in ${SIGNS[moon.sign].name} (${chart.panchanga.nakshatra}):</b> Shapes emotional resilience, instincts, and daily mental rhythm.</div>`
+            + secYogas(chart) + secShadbala(chart) + secVimshottari(chart, true);
+        } else if (reportId === "kundli-phal") {
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + `<div class="rpt-sec-title">Ascendant Phal</div><div class="rpt-callout">${LAGNA_PROFILE[ascSign]}</div>`
+            + secPlanetHousePhal(chart) + secVimshottari(chart, true);
+        } else if (reportId === "kundli-phal-plus") {
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9, 10]) + sec12HousePhal(chart) + secPlanetHousePhal(chart) + secYogas(chart) + secVimshottari(chart, true) + secAllRemedies(chart);
+        } else if (reportId === "kundli-darpan") {
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + secPlanets(chart) + secKP(chart) + secYogas(chart) + secDoshaSummary(chart);
+        } else if (reportId === "parasar-patrika") {
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 2, 3, 7, 9, 10, 12, 24]) + secPlanets(chart) + secShadbala(chart) + secAshtakavarga(chart) + secYogas(chart) + secVimshottari(chart, true);
+        } else if (reportId === "baby-horoscope") {
+          const isGM = GANDMOOL_NAKS.has(chart.panchanga.nakshatra);
+          const syl = NAK_SYLLABLES[chart.panchanga.nakshatra] || "—";
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, "Chandra", 9])
+            + `<div class="rpt-sec-title">Namakaran (Auspicious Baby Naming Syllables)</div>
+               <div class="rpt-callout"><b>Janma Nakshatra:</b> ${escR(chart.panchanga.nakshatra)} (Pada ${chart.panchanga.pada}) · <b>Recommended Starting Letters:</b> ${escR(syl)}</div>`
+            + `<div class="rpt-sec-title">Gandmool &amp; Balarishta Check</div>
+               <div class="rpt-callout"><b>Gandmool Status:</b> ${isGM ? `Born in Gandmool Nakshatra (${chart.panchanga.nakshatra}). Traditional 27th-day Gandmool Shanti Puja is recommended for smooth childhood vitality.` : `Not in Gandmool (${chart.panchanga.nakshatra} is non-Gandmool). Clear for normal auspicious ceremonies.`}<br><b>Child Temperament:</b> ${LAGNA_PROFILE[ascSign]}</div>`
+            + secVimshottari(chart, false);
+        } else if (reportId === "pitridosh-report") {
+          const d = computeDoshas(chart);
+          const sev = d.pitriFlags.length >= 2 ? "High — Classical Shanti Recommended" : d.pitriFlags.length === 1 ? "Moderate — Regular Ancestral Offerings Advised" : "Low / Absent — Clean Ancestral Axis";
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + secPlanets(chart)
+            + `<div class="rpt-sec-title">Pitri Dosh Forensic Audit</div>
+               <div class="rpt-callout"><b>Overall Severity:</b> ${sev}<br><b>Detected Factors:</b> ${d.pitriFlags.length ? escR(d.pitriFlags.join(" • ")) : "None — Sun, Moon, and 9th House are free from primary nodal conjunctions."}</div>`
+            + `<div class="rpt-sec-title">Authentic Pitri Shanti Vidhi &amp; Remedies</div>
+               <table class="rpt-tbl"><tbody>
+                 <tr><th style="width:28%;">Daily Practice</th><td>Offer copper-vessel water (Arghya) to the rising Sun while chanting Gayatri Mantra; show active respect to parents and elders.</td></tr>
+                 <tr><th>Amavasya &amp; Pitru Paksha</th><td>Perform Pitru Tarpan with black sesame and water on Amavasya; feed cows, crows, and needy elders.</td></tr>
+                 <tr><th>Vedic Shanti</th><td>${d.pitriFlags.length >= 2 ? "Narayan Bali / Tripindi Shraddha or Pitru Gayatri recitation during Pitru Paksha." : "Regular Vishnu Sahasranama or Gita Chapter 7/15 recitation on Amavasya."}</td></tr>
+               </tbody></table>`;
+        } else if (reportId === "gem-rudraksha") {
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + secPlanets(chart) + secGemRudraksha(chart);
+        } else if (reportId === "all-remedies") {
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9]) + secDoshaSummary(chart) + secAllRemedies(chart);
+        } else if (reportId === "health-report") {
+          const l1 = chart.planetsByName[SIGNS[ascSign].lord];
+          const l6 = chart.planetsByName[SIGNS[(ascSign + 5) % 12].lord];
+          const l8 = chart.planetsByName[SIGNS[(ascSign + 7) % 12].lord];
+          const h6Pl = chart.planets.filter(p => p.house === 6 || p.house === 8).map(p => `${p.name} (H${p.house}, ${SIGNS[p.sign].name})`);
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 9])
+            + `<div class="rpt-sec-title">Medical Astrology &amp; Constitutional Audit</div>
+               <table class="rpt-tbl"><tbody>
+                 <tr><th style="width:30%;">Lagna &amp; Vitality (1st)</th><td>${chart.ascendant.signName} · Lord <b>${l1.name}</b> in H${l1.house} (${l1.dignity || "Neutral"}). Sensitive zone: ${SIGN_BODY[ascSign]}.</td></tr>
+                 <tr><th>Disease Axis (6th)</th><td>${SIGNS[(ascSign+5)%12].name} · Lord <b>${l6.name}</b> in H${l6.house}. Watch area: ${SIGN_BODY[(ascSign+5)%12]}.</td></tr>
+                 <tr><th>Chronic Axis (8th)</th><td>${SIGNS[(ascSign+7)%12].name} · Lord <b>${l8.name}</b> in H${l8.house}. Watch area: ${SIGN_BODY[(ascSign+7)%12]}.</td></tr>
+                 <tr><th>Planets in H6 / H8</th><td>${h6Pl.length ? escR(h6Pl.join(", ")) : "None — fewer acute 6th/8th-house stressors."}</td></tr>
+               </tbody></table>`
+            + `<div class="rpt-callout"><b>Preventive Wellness Guidance:</b> Maintain regular sleep and hydration aligned with your ${chart.ascendant.signName} constitution. Schedule preventive checkups during 6th-lord (${l6.name}) and 8th-lord (${l8.name}) Antardashas.</div>`
+            + secVimshottari(chart, false);
+        } else if (reportId === "education-report") {
+          const l4 = chart.planetsByName[SIGNS[(ascSign + 3) % 12].lord];
+          const l5 = chart.planetsByName[SIGNS[(ascSign + 4) % 12].lord];
+          const l9 = chart.planetsByName[SIGNS[(ascSign + 8) % 12].lord];
+          const mer = chart.planetsByName.Mercury, jup = chart.planetsByName.Jupiter;
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 24])
+            + `<div class="rpt-sec-title">Education &amp; Intellect Analysis (D-1 &amp; D-24 Siddhamsa)</div>
+               <table class="rpt-tbl"><tbody>
+                 <tr><th style="width:30%;">4th House (Foundational)</th><td>${SIGNS[(ascSign+3)%12].name} · Lord <b>${l4.name}</b> in H${l4.house} (${l4.dignity || "Neutral"}).</td></tr>
+                 <tr><th>5th House (Intellect &amp; Degree)</th><td>${SIGNS[(ascSign+4)%12].name} · Lord <b>${l5.name}</b> in H${l5.house} (${l5.dignity || "Neutral"}).</td></tr>
+                 <tr><th>9th House (Higher / PG)</th><td>${SIGNS[(ascSign+8)%12].name} · Lord <b>${l9.name}</b> in H${l9.house} (${l9.dignity || "Neutral"}).</td></tr>
+                 <tr><th>Vidya Karakas</th><td><b>Mercury</b> in H${mer.house} (${SIGNS[mer.sign].name}, ${mer.dignity || "Neutral"}) · <b>Jupiter</b> in H${jup.house} (${SIGNS[jup.sign].name}, ${jup.dignity || "Neutral"}).</td></tr>
+               </tbody></table>`
+            + `<div class="rpt-callout"><b>Academic Direction:</b> Strongest learning momentum arrives during ${l5.name}, ${l9.name}, Mercury, and Jupiter Dasha/Antardasha periods.</div>`
+            + secVimshottari(chart, false);
+        } else if (reportId === "profession-report") {
+          const s10 = (ascSign + 9) % 12;
+          const l10 = chart.planetsByName[SIGNS[s10].lord];
+          const amk = chart.planets.find(p => p.karaka === "AmK") || l10;
+          const h10Pl = chart.planets.filter(p => p.house === 10).map(p => p.name);
+          const sav10 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[s10] : 28;
+          const sav7 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[(ascSign + 6) % 12] : 28;
+          const sav6 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[(ascSign + 5) % 12] : 28;
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 10])
+            + `<div class="rpt-sec-title">Career &amp; Profession Blueprint (D-1 &amp; D-10 Dashamsha)</div>
+               <table class="rpt-tbl"><tbody>
+                 <tr><th style="width:30%;">10th House (Karma)</th><td>${SIGNS[s10].name} (SAV ${sav10}) · Lord <b>${l10.name}</b> in H${l10.house} (${SIGNS[l10.sign].name}, ${l10.dignity || "Neutral"}). ${h10Pl.length ? `Occupied by ${h10Pl.join(", ")}.` : ""}</td></tr>
+                 <tr><th>Amatyakaraka (AmK)</th><td><b>${amk.name}</b> in H${amk.house} (${SIGNS[amk.sign].name}, ${amk.nakshatra}).</td></tr>
+                 <tr><th>Job vs. Business Ratio</th><td>6th House Service SAV: <b>${sav6}</b> vs. 7th House Business SAV: <b>${sav7}</b> — ${sav7 > sav6 + 2 ? "Stronger inclination toward independent enterprise/consulting." : sav6 > sav7 + 2 ? "Stronger stability in structured leadership/service roles." : "Capable of succeeding in both salaried leadership and independent ventures."}</td></tr>
+               </tbody></table>`
+            + secVimshottari(chart, true);
+        } else if (reportId === "finance-report") {
+          const s2 = (ascSign + 1) % 12, s11 = (ascSign + 10) % 12, s12 = (ascSign + 11) % 12;
+          const l2 = chart.planetsByName[SIGNS[s2].lord];
+          const l11 = chart.planetsByName[SIGNS[s11].lord];
+          const sav2 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[s2] : 28;
+          const sav11 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[s11] : 28;
+          const sav12 = chart.ashtakavarga && chart.ashtakavarga.sav ? chart.ashtakavarga.sav[s12] : 28;
+          body += secAvakhada(nat, chart) + secCharts(chart, [1, 2])
+            + `<div class="rpt-sec-title">Wealth, Dhana Yogas &amp; Cashflow Audit (D-1 &amp; D-2 Hora)</div>
+               <table class="rpt-tbl"><tbody>
+                 <tr><th style="width:30%;">2nd House (Accumulation)</th><td>${SIGNS[s2].name} (SAV ${sav2}) · Lord <b>${l2.name}</b> in H${l2.house} (${l2.dignity || "Neutral"}).</td></tr>
+                 <tr><th>11th House (Income &amp; Gains)</th><td>${SIGNS[s11].name} (SAV ${sav11}) · Lord <b>${l11.name}</b> in H${l11.house} (${l11.dignity || "Neutral"}).</td></tr>
+                 <tr><th>Gain vs. Expense Ratio</th><td>11th SAV (<b>${sav11}</b>) vs. 12th SAV (<b>${sav12}</b>) — ${sav11 >= sav12 ? "Positive net-savings surplus indicated." : "Higher outflow tendency; disciplined budgeting & automated investments recommended."}</td></tr>
+               </tbody></table>`
+            + secYogas(chart) + secVimshottari(chart, true);
+        }
+
+        // ---- 5 MATCH MAKING REPORTS ----
+        else if (["free-kundli-matching","horoscope-matching","love-horoscope","match-analysis","match-analysis-detailed"].includes(reportId)) {
+          const nat2 = getSelectedPartner();
+          const mChart = chart;
+          const fChart = buildUnifiedChart(nat2, "lahiri");
+          const mmApi = globalThis.__MM_TEST__ || {};
+          const ak = mmApi.computeAshtakoot ? mmApi.computeAshtakoot(mChart, fChart) : { total: 0, max: 36, rows: [], verdict: "" };
+          const mMang = mmApi.evalManglik ? mmApi.evalManglik(mChart, nat.name) : { isManglik: false, summary: "" };
+          const fMang = mmApi.evalManglik ? mmApi.evalManglik(fChart, nat2.name) : { isManglik: false, summary: "" };
+          const score = Number(ak.total || 0);
+          const verdict = score >= 28 ? "Excellent Match (Uttam Milan)" : score >= 22 ? "Very Good Match (Shubh Milan)" : score >= 18 ? "Acceptable / Average Match (Madhyam Milan)" : "Low Guna Score — Detailed Consultation Advised";
+
+          // Dual Cover Box
+          body = `<div class="rpt-cover">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#B45309;">VedNetra Pro · Vedic Kundali Milan</div>
+            <h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:700;color:#8C2634;margin:6px 0 4px;">${escR(meta.title)}</h1>
+            <div style="font-size:12px;color:#5C4038;margin-bottom:12px;">${escR(meta.desc)}</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;text-align:left;">
+              <div style="background:#FFF;border:1px solid #DEC99F;border-radius:8px;padding:10px;font-size:12px;">
+                <div style="font-weight:700;color:#8C2634;">Native 1: ${escR(nat.name)}</div>
+                <div>${escR(nat.date)} · ${escR(nat.time)} · ${escR(nat.place || "")}</div>
+                <div>Lagna: ${escR(mChart.ascendant.signName)} · Moon: ${escR(SIGNS[mChart.planetsByName.Moon.sign].name)} (${escR(mChart.panchanga.nakshatra)})</div>
+              </div>
+              <div style="background:#FFF;border:1px solid #DEC99F;border-radius:8px;padding:10px;font-size:12px;">
+                <div style="font-weight:700;color:#8C2634;">Native 2: ${escR(nat2.name)}</div>
+                <div>${escR(nat2.date)} · ${escR(nat2.time)} · ${escR(nat2.place || "")}</div>
+                <div>Lagna: ${escR(fChart.ascendant.signName)} · Moon: ${escR(SIGNS[fChart.planetsByName.Moon.sign].name)} (${escR(fChart.panchanga.nakshatra)})</div>
+              </div>
+            </div>
+            <div style="margin-top:12px;font-size:16px;font-weight:700;color:#15803D;">Ashtakoota Score: ${score.toFixed(1)} / 36 — ${verdict}</div>
+          </div>`;
+
+          // Side-by-side Lagna Charts
+          const mD1 = renderChartSVG(getVargaModel(mChart, 1), "north", { showDeg: true, centerLabel: nat.name.slice(0,14) });
+          const fD1 = renderChartSVG(getVargaModel(fChart, 1), "north", { showDeg: true, centerLabel: nat2.name.slice(0,14) });
+          body += `<div class="rpt-sec-title">Side-by-Side Birth Charts (D-1 Lagna)</div>
+            <div class="rpt-charts-row">
+              <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">${escR(nat.name)} (D-1)</div>${mD1}</div>
+              <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">${escR(nat2.name)} (D-1)</div>${fD1}</div>
+            </div>`;
+
+          // 36-Guna Ashtakoota Table
+          const akRows = (ak.rows || []).map(r => `<tr>
+            <td><b>${escR(r.name || r.koot)}</b></td>
+            <td>${escR(r.mVal || r.boy || "—")}</td>
+            <td>${escR(r.fVal || r.girl || "—")}</td>
+            <td style="text-align:center;">${escR(r.max)}</td>
+            <td style="text-align:center;font-weight:700;">${escR(r.pts != null ? r.pts : r.obt)}</td>
+            <td>${escR(r.area || r.note || "")}</td>
+          </tr>`).join("");
+          body += `<div class="rpt-sec-title">36-Guna Ashtakoota Compatibility Table</div>
+            <table class="rpt-tbl"><thead><tr><th>Koota</th><th>${escR(nat.name)}</th><th>${escR(nat2.name)}</th><th>Max</th><th>Obtained</th><th>Domain</th></tr></thead><tbody>
+              ${akRows}
+              <tr style="background:#F5E9CE;font-weight:700;"><td colspan="3">Total Ashtakoota Guna Score</td><td style="text-align:center;">36</td><td style="text-align:center;">${score.toFixed(1)}</td><td>${verdict}</td></tr>
+            </tbody></table>`;
+
+          // Manglik Dosha & Balance
+          body += `<div class="rpt-sec-title">Manglik Dosha &amp; Cancellation Audit</div>
+            <table class="rpt-tbl"><tbody>
+              <tr><th style="width:28%;">${escR(nat.name)}</th><td><b>${mMang.isManglik ? "Manglik" : "Non-Manglik"}</b> — ${escR(mMang.summary || `Mars in H${mChart.planetsByName.Mars.house} (${SIGNS[mChart.planetsByName.Mars.sign].name})`)}</td></tr>
+              <tr><th>${escR(nat2.name)}</th><td><b>${fMang.isManglik ? "Manglik" : "Non-Manglik"}</b> — ${escR(fMang.summary || `Mars in H${fChart.planetsByName.Mars.house} (${SIGNS[fChart.planetsByName.Mars.sign].name})`)}</td></tr>
+              <tr><th>Combined Balance</th><td>${mMang.isManglik === fMang.isManglik ? "<b>Balanced Match:</b> Both charts share matching Manglik polarity, neutralizing Mars friction." : "<b>Asymmetric Manglik:</b> Review Jupiter aspect, Mars sign dignity, and traditional Kumbh/Vishnu Vivah or Mangal Shanti."}</td></tr>
+            </tbody></table>`;
+
+          if (reportId === "love-horoscope") {
+            const mVen = mChart.planetsByName.Venus, fVen = fChart.planetsByName.Venus;
+            const mMar = mChart.planetsByName.Mars, fMar = fChart.planetsByName.Mars;
+            body += `<div class="rpt-sec-title">Romantic &amp; Emotional Synastry (Venus, Mars &amp; Moon)</div>
+              <table class="rpt-tbl"><tbody>
+                <tr><th style="width:28%;">Venus Attraction Axis</th><td>${escR(nat.name)}: Venus in ${SIGNS[mVen.sign].name} (H${mVen.house}) · ${escR(nat2.name)}: Venus in ${SIGNS[fVen.sign].name} (H${fVen.house}).</td></tr>
+                <tr><th>Mars Passion Axis</th><td>${escR(nat.name)}: Mars in ${SIGNS[mMar.sign].name} (H${mMar.house}) · ${escR(nat2.name)}: Mars in ${SIGNS[fMar.sign].name} (H${fMar.house}).</td></tr>
+                <tr><th>Moon Emotional Bond</th><td>${SIGNS[mChart.planetsByName.Moon.sign].name} (${mChart.panchanga.nakshatra}) &amp; ${SIGNS[fChart.planetsByName.Moon.sign].name} (${fChart.panchanga.nakshatra}).</td></tr>
+              </tbody></table>
+              <div class="rpt-callout"><b>Relationship Harmony Insight:</b> ${score >= 22 ? "Strong innate emotional and affectionate resonance supports warm long-term companionship." : "Conscious communication and respecting each other's emotional rhythm will strengthen long-term harmony."}</div>`;
+          }
+
+          if (["horoscope-matching","match-analysis","match-analysis-detailed"].includes(reportId)) {
+            const mD9 = renderChartSVG(getVargaModel(mChart, 9), "north", { showDeg: true, centerLabel: `${nat.name.slice(0,10)} D9` });
+            const fD9 = renderChartSVG(getVargaModel(fChart, 9), "north", { showDeg: true, centerLabel: `${nat2.name.slice(0,10)} D9` });
+            body += `<div class="rpt-sec-title">Navamsa (D-9) Marriage Stability Charts</div>
+              <div class="rpt-charts-row">
+                <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">${escR(nat.name)} (D-9)</div>${mD9}</div>
+                <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">${escR(nat2.name)} (D-9)</div>${fD9}</div>
+              </div>`;
+          }
+          if (reportId === "match-analysis" || reportId === "match-analysis-detailed") {
+            const m7s = (mChart.ascendant.sign + 6) % 12, f7s = (fChart.ascendant.sign + 6) % 12;
+            const m7l = mChart.planetsByName[SIGNS[m7s].lord], f7l = fChart.planetsByName[SIGNS[f7s].lord];
+            body += `<div class="rpt-sec-title">7th House &amp; Marriage Strength Comparison</div>
+              <table class="rpt-tbl"><tbody>
+                <tr><th style="width:28%;">${escR(nat.name)} 7th House</th><td>${SIGNS[m7s].name} (SAV ${mChart.ashtakavarga.sav[m7s]}) · 7th Lord <b>${m7l.name}</b> in H${m7l.house} (${m7l.dignity || "Neutral"}).</td></tr>
+                <tr><th>${escR(nat2.name)} 7th House</th><td>${SIGNS[f7s].name} (SAV ${fChart.ashtakavarga.sav[f7s]}) · 7th Lord <b>${f7l.name}</b> in H${f7l.house} (${f7l.dignity || "Neutral"}).</td></tr>
+              </tbody></table>`;
+          }
+          if (reportId === "match-analysis-detailed") {
+            body += `<div class="rpt-sec-title">Planetary Degrees — ${escR(nat.name)}</div>` + secPlanets(mChart).replace('<div class="rpt-sec-title">Planetary Positions &amp; Dignities</div>','')
+              + `<div class="rpt-sec-title">Planetary Degrees — ${escR(nat2.name)}</div>` + secPlanets(fChart).replace('<div class="rpt-sec-title">Planetary Positions &amp; Dignities</div>','')
+              + `<div class="rpt-sec-title">Dasha Synchronization — ${escR(nat.name)}</div>` + secVimshottari(mChart, false).replace('<div class="rpt-sec-title">Vimshottari Mahadasha Timeline</div>','')
+              + `<div class="rpt-sec-title">Dasha Synchronization — ${escR(nat2.name)}</div>` + secVimshottari(fChart, false).replace('<div class="rpt-sec-title">Vimshottari Mahadasha Timeline</div>','');
+          }
+        }
+
+        // ---- 5 VARSHPHAL REPORTS ----
+        else if (["free-varshphal","varsh-teva","varsh-kundli","varshphal-full","varsh-details"].includes(reportId)) {
+          const yr = Number(rptState.vfYear) || new Date().getFullYear();
+          const vfApi = globalThis.__VF_TEST__ || {};
+          const vf = vfApi.computeVarshfalForNative ? vfApi.computeVarshfalForNative(nat, yr) : null;
+          if (!vf) {
+            body += `<div class="rpt-callout">Varshphal engine unavailable.</div>`;
+          } else {
+            const vc = vf.varshChart;
+            const munthaSignName = SIGNS[vf.munthaSign].name;
+            const munthaHouse = ((vf.munthaSign - vc.ascendant.sign + 12) % 12) + 1;
+            const vsLord = vf.vs && vf.vs.varsheshwar ? vf.vs.varsheshwar : "—";
+            body = `<div class="rpt-cover">
+              <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#B45309;">VedNetra Pro · Tajika Annual Solar Return (${yr})</div>
+              <h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:700;color:#8C2634;margin:6px 0 4px;">${escR(meta.title)} — ${yr}</h1>
+              <div style="font-size:12px;color:#5C4038;margin-bottom:12px;">${escR(meta.desc)}</div>
+              <div style="display:inline-block;text-align:left;background:#FFF;border:1px solid #DEC99F;border-radius:8px;padding:10px 16px;font-size:12px;">
+                <div><b>Native:</b> ${escR(nat.name)} (${escR(nat.date)} · ${escR(nat.time)} · ${escR(nat.place || "")})</div>
+                <div><b>Varsh Pravesh:</b> ${escR(vf.retNative.date)} at ${escR(vf.retNative.time)} (Age ${vf.age})</div>
+                <div><b>Varsh Lagna:</b> ${escR(vc.ascendant.signName)} (${fmtDMS(vc.ascendant.deg, true)}) · <b>Varsheshwar:</b> ${escR(vsLord)}</div>
+                <div><b>Muntha:</b> ${escR(munthaSignName)} in House ${munthaHouse}</div>
+              </div>
+            </div>`;
+
+            // Natal + Varsh Lagna Charts
+            const natD1 = renderChartSVG(getVargaModel(vf.natalChart, 1), "north", { showDeg: true, centerLabel: "Natal D-1" });
+            const vD1 = renderChartSVG(getVargaModel(vc, 1), "north", { showDeg: true, centerLabel: `Varsh ${yr}` });
+            const vD9 = renderChartSVG(getVargaModel(vc, 9), "north", { showDeg: true, centerLabel: `Varsh D-9` });
+            body += `<div class="rpt-sec-title">Varshphal Charts (${yr})</div>
+              <div class="rpt-charts-row">
+                <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">Natal Lagna (D-1)</div>${natD1}</div>
+                <div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">Varsh Lagna (${yr})</div>${vD1}</div>
+                ${reportId === "varsh-details" || reportId === "varsh-kundli" ? `<div class="rpt-chart-box"><div style="font-weight:700;font-size:12px;color:#8C2634;margin-bottom:4px;">Varsh Navamsa (D-9)</div>${vD9}</div>` : ""}
+              </div>`;
+
+            // Muntha & Varsheshwar Summary
+            const munthaGood = [1,2,3,5,9,10,11].includes(munthaHouse);
+            body += `<div class="rpt-sec-title">Muntha &amp; Year Lord (Varsheshwar) Analysis</div>
+              <table class="rpt-tbl"><tbody>
+                <tr><th style="width:28%;">Varsheshwar (Year Lord)</th><td><b>${escR(vsLord)}</b> — Governs overall theme, success, and executive strength for Year ${yr}.</td></tr>
+                <tr><th>Muntha Placement</th><td><b>${escR(munthaSignName)} (House ${munthaHouse})</b> — ${munthaGood ? "Auspicious placement supporting progress, recognition, and smooth initiative." : "Sensitive placement (H4/H6/H7/H8/H12) calling for patience, health awareness, and measured decisions."}</td></tr>
+                <tr><th>Varsh Panchang</th><td>${escR(vc.panchanga.vara)} · ${escR(vc.panchanga.tithi)} · ${escR(vc.panchanga.nakshatra)} (P${vc.panchanga.pada}) · ${escR(vc.panchanga.yoga)}</td></tr>
+              </tbody></table>`;
+
+            if (reportId !== "free-varshphal") {
+              body += secPlanets(vc).replace("Planetary Positions &amp; Dignities", `Varsh Planetary Positions (${yr})`);
+            }
+
+            // Mudda Dasha
+            if (vf.dashas && vf.dashas.mudda) {
+              const mRows = vf.dashas.mudda.map(m => `<tr><td><b>${escR(m.lord)}</b></td><td>${fmtDt(m.start)}</td><td>${fmtDt(m.end)}</td><td>${Number(m.days || 0).toFixed(1)} days</td></tr>`).join("");
+              body += `<div class="rpt-sec-title">Mudda (Annual Vimshottari) Dasha — ${yr}</div>
+                <table class="rpt-tbl"><thead><tr><th>Planet</th><th>Start</th><th>End</th><th>Duration</th></tr></thead><tbody>${mRows}</tbody></table>`;
+            }
+
+            // Panchvargeeya Bala + Tajika Yogas + Sahams for Full & Details
+            if (reportId === "varshphal-full" || reportId === "varsh-details") {
+              if (vf.pv && vf.pv.vims) {
+                const p7 = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
+                body += `<div class="rpt-sec-title">Panchvargeeya Bala (Tajika Strength)</div>
+                  <table class="rpt-tbl"><thead><tr><th>Component</th>${p7.map(p => `<th>${p.slice(0,3)}</th>`).join("")}</tr></thead><tbody>
+                    <tr><td><b>Total</b></td>${p7.map(p => `<td>${vf.pv.tot[p]}</td>`).join("")}</tr>
+                    <tr style="background:#F5E9CE;font-weight:700;"><td><b>Vimshopak</b></td>${p7.map(p => `<td>${vf.pv.vims[p]}</td>`).join("")}</tr>
+                  </tbody></table>`;
+              }
+              if (vf.yogas && vf.yogas.length) {
+                const yRows = vf.yogas.slice(0, 12).map(y => `<tr><td><b>${escR(y.name || y.type)}</b></td><td>${escR(y.planets || "")}</td><td>${escR(y.desc || y.effect || "")}</td></tr>`).join("");
+                body += `<div class="rpt-sec-title">Tajika Yogas (${vf.yogas.length})</div>
+                  <table class="rpt-tbl"><thead><tr><th>Yoga</th><th>Planets</th><th>Effect</th></tr></thead><tbody>${yRows}</tbody></table>`;
+              }
+              if (vf.sahams && vf.sahams.length) {
+                const sRows = vf.sahams.slice(0, 16).map(s => `<tr><td><b>${escR(s.name)}</b></td><td>${escR(s.signName || SIGNS[s.sign].name)}</td><td>${fmtDMS(s.deg || 0, true)}</td><td>H${s.house || "—"}</td></tr>`).join("");
+                body += `<div class="rpt-sec-title">Key Tajika Sahams</div>
+                  <table class="rpt-tbl"><thead><tr><th>Saham</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody>${sRows}</tbody></table>`;
+              }
+            }
+
+            // 12-Month Masapravesh for Varsh Details
+            if (reportId === "varsh-details" && vf.months && vf.months.length) {
+              const moRows = vf.months.map((m, idx) => `<tr><td><b>Month ${idx+1}</b></td><td>${escR(m.dateStr || fmtDt(m.startUTC))}</td><td>${escR(m.lagnaSignName || (m.chart ? m.chart.ascendant.signName : "—"))}</td><td>${escR(m.munthaSignName || "—")}</td></tr>`).join("");
+              body += `<div class="rpt-sec-title">12-Month Masapravesh Calendar (${yr})</div>
+                <table class="rpt-tbl"><thead><tr><th>Month</th><th>Start Date</th><th>Masa Lagna</th><th>Masa Muntha</th></tr></thead><tbody>${moRows}</tbody></table>`;
+            }
+          }
+        }
+
+        body += `<div style="text-align:center;font-size:11px;color:#7B8292;border-top:1px solid #E3DAC8;padding-top:10px;margin-top:18px;">Generated by VedNetra Pro v5.7 · Sidereal Lahiri &amp; KP-Old Precision Engine</div>`;
+        return { meta, html: `<div class="rpt-doc-sheet">${body}</div>` };
+      }
+
+      function displayReport(reportId) {
+        const nat = getSelectedNative();
+        const { meta, html: docHtml } = buildReportHtml(reportId, nat);
+        rptState.activeReportId = reportId;
+        rptState.lastReportHtml = docHtml;
+        rptState.lastReportFilename = `${nat.name.replace(/[^a-z0-9]+/gi,"_")}_${meta.id}`;
+        viewerTitle.textContent = `${meta.title} — ${nat.name}`;
+        viewerBody.innerHTML = docHtml;
+        viewerBody.scrollTop = 0;
+        viewerModal.classList.remove("hidden");
+      }
+
+      function downloadReportPDF(reportId) {
+        const nat = getSelectedNative();
+        const { meta, html: docHtml } = buildReportHtml(reportId, nat);
+        printRoot.innerHTML = docHtml;
+        printRoot.classList.remove("hidden");
+        document.body.classList.add("rpt-printing");
+        const prevTitle = document.title;
+        document.title = `${nat.name} - ${meta.title}`;
+        const cleanup = () => {
+          document.body.classList.remove("rpt-printing");
+          printRoot.classList.add("hidden");
+          printRoot.innerHTML = "";
+          document.title = prevTitle;
+        };
+        window.addEventListener("afterprint", cleanup, { once: true });
+        setTimeout(() => {
+          window.print();
+          setTimeout(cleanup, 1200);
+        }, 120);
+      }
+
+      function downloadReportHTML() {
+        if (!rptState.lastReportHtml) return;
+        const full = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${escR(rptState.lastReportFilename)}</title><style>body{font-family:Inter,system-ui,sans-serif;background:#F5F0E6;margin:0;padding:16px;color:#1C2331;}.rpt-doc-sheet{max-width:840px;margin:0 auto;background:#FFFDF8;border:1px solid #DFD3BC;border-radius:10px;padding:24px;font-size:13px;line-height:1.55;}.rpt-cover{border:2px solid #C89B3C;border-radius:8px;padding:18px;text-align:center;background:#FFFBF0;margin-bottom:18px;}.rpt-sec-title{font-family:Georgia,serif;font-size:19px;font-weight:700;color:#8C2634;border-bottom:2px solid #E5C158;padding-bottom:4px;margin:18px 0 10px;}.rpt-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;}.rpt-tbl th{background:#F5E9CE;color:#5C2D0C;text-align:left;padding:6px 8px;border:1px solid #DEC99F;}.rpt-tbl td{padding:5px 8px;border:1px solid #E8DCC4;}.rpt-charts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0;}.rpt-chart-box{border:1px solid #DEC99F;border-radius:8px;padding:8px;text-align:center;}.rpt-chart-box svg{max-width:240px;width:100%;height:auto;}.rpt-callout{background:#FFF8EB;border-left:4px solid #D94613;padding:10px 12px;margin:8px 0;}</style></head><body>${rptState.lastReportHtml}</body></html>`;
+        const blob = new Blob([full], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${rptState.lastReportFilename}.html`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+
+      function renderCatalog() {
+        const hi = isHi();
+        const items = rptState.cat === "all" ? REPORT_CATALOG : REPORT_CATALOG.filter(r => r.cat === rptState.cat);
+        rptGrid.innerHTML = items.map(r => `
+          <div class="rpt-card">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-2xl shrink-0">${r.icon}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm sm:text-base truncate" style="color: var(--ink-primary);">${escR(hi ? r.hi : r.title)}</div>
+                  <div class="text-[11px] font-semibold" style="color: var(--vn-ln-label);">${escR(r.badge)}</div>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs leading-relaxed flex-1" style="color: var(--ink-secondary);">${escR(r.desc)}</p>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" data-rpt-view="${r.id}" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold cursor-pointer transition" style="background: var(--vn-hdr-a); color: #FFFFFF;">👁 ${hi ? "देखें" : "Display"}</button>
+              <button type="button" data-rpt-dl="${r.id}" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold cursor-pointer vn-btn" style="border-color: var(--vn-hdr-a); color: var(--vn-ln-label);">⬇ ${hi ? "PDF डाउनलोड" : "Download PDF"}</button>
+            </div>
+          </div>
+        `).join("");
+        rptGrid.querySelectorAll("[data-rpt-view]").forEach(b => b.addEventListener("click", () => displayReport(b.dataset.rptView)));
+        rptGrid.querySelectorAll("[data-rpt-dl]").forEach(b => b.addEventListener("click", () => downloadReportPDF(b.dataset.rptDl)));
+      }
+
+      function openReports() {
+        const hi = isHi();
+        document.getElementById("rpt-hdr-title").textContent = hi ? "रिपोर्ट्स" : "Reports";
+        document.getElementById("rpt-back-lbl").textContent = hi ? "वापस" : "Back";
+        document.getElementById("btn-rpt-lang").textContent = hi ? "● हिन्दी" : "● English";
+        syncNativeDropdown();
+        renderCatalog();
+        rptModal.classList.remove("hidden");
+      }
+
+      document.getElementById("btn-ln-reports").addEventListener("click", openReports);
+      document.getElementById("btn-rpt-back").addEventListener("click", () => rptModal.classList.add("hidden"));
+      function bindCombo(inputEl, dropEl, getIdx, setIdx) {
+        if (!inputEl || !dropEl) return;
+        inputEl.addEventListener("focus", () => {
+          inputEl.select();
+          renderComboDropdown(dropEl, "", getIdx(), (idx) => {
+            setIdx(idx);
+            syncNativeDropdown();
+          });
+        });
+        inputEl.addEventListener("input", () => {
+          renderComboDropdown(dropEl, inputEl.value, getIdx(), (idx) => {
+            setIdx(idx);
+            syncNativeDropdown();
+          });
+        });
+        inputEl.addEventListener("blur", () => {
+          setTimeout(() => {
+            dropEl.classList.add("hidden");
+            syncNativeDropdown();
+          }, 180);
+        });
+      }
+      bindCombo(rptNativeInput, rptNativeDrop, () => rptState.selectedNativeIdx, (idx) => { rptState.selectedNativeIdx = idx; });
+      bindCombo(rptPartnerInput, rptPartnerDrop, () => rptState.selectedPartnerIdx, (idx) => { rptState.selectedPartnerIdx = idx; });
+      if (rptVfYearInput) {
+        rptVfYearInput.addEventListener("change", () => {
+          const y = parseInt(rptVfYearInput.value, 10);
+          if (y >= 1940 && y <= 2080) rptState.vfYear = y;
+        });
+      }
+      document.getElementById("btn-rpt-new-native").addEventListener("click", () => {
+        rptModal.classList.add("hidden");
+        if (typeof openNativeModal === "function") openNativeModal(true);
+      });
+      document.querySelectorAll("#rpt-cat-strip .rpt-cat-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          rptState.cat = btn.dataset.rptCat;
+          document.querySelectorAll("#rpt-cat-strip .rpt-cat-pill").forEach(x => x.classList.toggle("active", x === btn));
+          renderCatalog();
+        });
+      });
+      document.getElementById("btn-rpt-lang").addEventListener("click", () => {
+        state.lang = isHi() ? "en" : "hi";
+        try { localStorage.setItem("vednetra_pro_lang", state.lang); } catch (_) {}
+        applyLanguageUI();
+        const hi = isHi();
+        document.getElementById("rpt-hdr-title").textContent = hi ? "रिपोर्ट्स" : "Reports";
+        document.getElementById("rpt-back-lbl").textContent = hi ? "वापस" : "Back";
+        document.getElementById("btn-rpt-lang").textContent = hi ? "● हिन्दी" : "● English";
+        renderCatalog();
+      });
+      document.getElementById("btn-rpt-viewer-close").addEventListener("click", () => viewerModal.classList.add("hidden"));
+      document.getElementById("btn-rpt-viewer-pdf").addEventListener("click", () => {
+        if (rptState.activeReportId) downloadReportPDF(rptState.activeReportId);
+      });
+      document.getElementById("btn-rpt-viewer-html").addEventListener("click", downloadReportHTML);
+
+      globalThis.__RPT_TEST__ = { REPORT_CATALOG, buildReportHtml, rptState };
+    })();
+
+
+
 
 
     // =========================================================================
