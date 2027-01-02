@@ -10996,6 +10996,10 @@
         if (isStrictMangalik && (guruAsta || shukraAsta || isKharmas)) {
           return { rating: 0, blockReason: guruAsta ? "Guru Asta" : (shukraAsta ? "Shukra Asta" : "Kharmas") };
         }
+        // Money Matters subcategory Vara rules (Muhurta Chintamani / Rin-Dana standard)
+        if (profKey === "money" && /give loan|lend money/i.test(subName) && dow === 3) {
+          return { rating: 0, blockReason: "Wednesday (Rin Dana)" };
+        }
         if (profKey === "journey") {
           for (const [dir, badDays] of Object.entries(DISHA_SHOOL)) {
             if (subName.includes(dir) && badDays.includes(dow)) return { rating: 0, blockReason: "Disha Shool" };
@@ -11005,8 +11009,9 @@
         if (isPanchak && /foundation|construction|house-warming|roof/i.test(subName)) {
           return { rating: 0, blockReason: "Panchak" };
         }
-        if (rule.badTithi.includes(tNum)) return { rating: 0 };
-        if (isVishti && !["court","medical"].includes(profKey)) return { rating: 0 };
+        // Strict Rikta tithi (4,9,14,30) & Bhadra hard-block only for Mangalik/strict events; penalize gently for routine money/day-to-day activities
+        if (isStrictMangalik && rule.badTithi.includes(tNum)) return { rating: 0 };
+        if (isVishti && !["court","medical","money"].includes(profKey)) return { rating: 0 };
 
         // 2. Lagna Shuddhi (8th House Cleanliness, Modality, Kendra Benefics)
         const hSun = hOf(sunLon), hMon = hOf(moonLon), hMar = hOf(marLon), hMer = hOf(merLon);
@@ -11018,11 +11023,20 @@
         // Ashtama Shuddhi: strict Mangalik ceremonies strictly avoid malefic/Moon in 8th house of Lagna
         if (isStrictMangalik && (maleficIn8 || moonIn8)) return { rating: 0 };
 
-        let score = 58;
+        let score = (profKey === "money" && /give loan|lend money/i.test(subName)) ? 74 : 58;
         // Vara, Nakshatra, Yoga Shuddhi
-        if (rule.days.includes(dow)) score += 10; else score -= 12;
-        if (rule.naks.includes(nIdx)) score += 16; else score -= 14;
-        if (!BAD_YOGAS.includes(yIdx)) score += 6; else score -= 12;
+        if (profKey === "money" && /give loan|lend money/i.test(subName)) {
+          if (dow !== 3) score += 6;
+          if (rule.naks.includes(nIdx)) score += 8; else score -= 4;
+          if (!BAD_YOGAS.includes(yIdx)) score += 4; else score -= 4;
+          if (rule.badTithi.includes(tNum)) score -= 4;
+          if (isVishti) score -= 6;
+        } else {
+          if (rule.days.includes(dow)) score += 10; else score -= 12;
+          if (rule.naks.includes(nIdx)) score += 16; else score -= 14;
+          if (!BAD_YOGAS.includes(yIdx)) score += 6; else score -= 12;
+          if (rule.badTithi.includes(tNum)) score -= 8;
+        }
 
         // Lagna Modality & Benefic Kendra-Trikona Shuddhi
         const wantFixed = ["house","temple","industry"].includes(profKey) || /marriage ceremony|foundation/i.test(subName);
@@ -11085,19 +11099,24 @@
             if ([1, 3, 6, 7, 10, 11].includes(hMoon)) adj += 10; // Strong Chandrabala
             else adj -= 4; // 2, 5, 9 moderate
           }
-          // B. Tarabala (Transit Moon Nakshatra from Natal Moon Nakshatra) — Hard Gate on Vipat(3), Pratyak(5), Naidhana(7), 22nd Vainashika
+          // B. Tarabala (Transit Moon Nakshatra from Natal Moon Nakshatra)
+          // Strict Mangalik ceremonies hard-reject Vipat(3)/Pratyak(5)/Naidhana(7)/Vainashika; routine Muhurats apply weighted penalty so strong Chandrabala/Lagna days are preserved.
           const nakDist = (typeof p.nak === "number") ? ((nIdx - p.nak + 27) % 27) : null;
           const tara = (nakDist !== null) ? ((nakDist % 9) + 1) : null;
           if (tara !== null) {
-            if ([3, 5, 7].includes(tara) || nakDist === 21) { natalBlocked = true; return -100; } // Hard reject Vipat/Pratyak/Naidhana/Vainashika
-            if (tara === 1) adj -= 10; // Janma Tara caution
-            else adj += 12; // Sampat, Kshema, Sadhana, Mitra, Ati-Mitra
+            if (isStrictMangalik && ([3, 5, 7].includes(tara) || nakDist === 21)) { natalBlocked = true; return -100; }
+            if ([3, 5, 7].includes(tara) || nakDist === 21) adj -= (profKey === "money" ? 6 : 12);
+            else if (tara === 1) adj -= (profKey === "money" ? 4 : 10);
+            else adj += 10; // Sampat, Kshema, Sadhana, Mitra, Ati-Mitra
           }
           // C. Natal Lagna Harmony & Event-House Activation (when full natal chart is loaded)
           let lagNote = "";
           if (typeof p.lagnaSign === "number") {
             const mLagFromNat = ((ascSign - p.lagnaSign + 12) % 12) + 1;
-            if (mLagFromNat === 8) { natalBlocked = true; return -100; } // Hard reject Muhurat Lagna in Natal 8th House
+            if (mLagFromNat === 8) {
+              if (isStrictMangalik) { natalBlocked = true; return -100; }
+              adj -= 8;
+            }
             if (mLagFromNat === 12 || (mLagFromNat === 6 && !["court","medical","service"].includes(profKey))) adj -= 16;
             else if ([1, 4, 5, 7, 9, 10, 11].includes(mLagFromNat)) adj += 8;
             const evH = EVENT_HOUSES[profKey] || EVENT_HOUSES.general;
@@ -11153,7 +11172,7 @@
             const ev = inRahu ? { rating: 0 } : muhEvalInstant(muhLocalToJD(y, m0, d, mid, city.tz), dow, city, catObj, subName);
             if (ev.blockReason) advisories.add(ev.blockReason);
             if (ev.rating >= 74) {
-              if (cur && Math.abs(cur.rating - ev.rating) <= 3 && Math.abs(cur.endH - h) < 0.05) {
+              if (cur && Math.abs(cur.rating - ev.rating) <= 6 && Math.abs(cur.endH - h) < 0.05) {
                 cur.endH = hEnd;
                 if (ev.rating > cur.rating) { cur.rating = ev.rating; cur.detail = ev.detail; }
               } else {
